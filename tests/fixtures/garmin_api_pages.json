@@ -1,0 +1,18 @@
+{
+  "2026-12-10:2026-12-12": [
+    [
+      {"activityId": 1001, "activityType": {"typeKey": "running"}, "sportType": {"typeKey": "RUNNING"}, "startTimeGMT": "2026-12-10 08:00:00", "startTimeLocal": "2026-12-10 09:00:00", "distance": 5000.0, "duration": 1500.0, "averageHR": 145},
+      {"activityId": 1002, "activityType": {"typeKey": "running"}, "startTimeGMT": "2026-12-11 08:00:00", "startTimeLocal": "2026-12-11 09:00:00", "distance": 7000.0, "duration": 2100.0}
+    ],
+    [
+      {"activityId": 1004, "activityType": {"typeKey": "cycling"}, "startTimeGMT": "2026-12-12 08:00:00", "startTimeLocal": "2026-12-12 09:00:00"}
+    ],
+    []
+  ],
+  "2026-12-13:2026-12-15": [
+    [
+      {"activityId": 1003, "activityType": {"typeKey": "running"}, "startTimeGMT": "2026-12-14 08:00:00", "startTimeLocal": "2026-12-14 09:00:00", "distance": 3000.0, "duration": 900.0}
+    ],
+    []
+  ]
+}

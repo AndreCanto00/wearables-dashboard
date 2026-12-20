@@ -1,0 +1,1212 @@
+{
+  "environment": {
+    "model": "qwen2.5:1.5b",
+    "model_digest": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
+    "ollama": "0.34.4",
+    "system": "Darwin",
+    "architecture": "arm64",
+    "python": "3.13.9"
+  },
+  "method": {
+    "repetitions_per_case": 1,
+    "warmup_requests_excluded": 1,
+    "latency_scope": "report generation from prepared facts through validation and formatting; end-to-end loopback for AI; excludes CSV import and metrics SQL",
+    "energy_assumption_watts": 30,
+    "energy_price_eur_per_kwh": 0.3,
+    "energy_scope": "estimate assumes constant power during measured report latency; excludes electricity measurement, warm-up, idle power, hardware and model download"
+  },
+  "template": {
+    "correct_claims": 36,
+    "published_claims": 36,
+    "required_claims": 36,
+    "correct_leads": 5,
+    "cases": 12,
+    "p50_ms": 0.0106665,
+    "p95_ms": 0.026166,
+    "total_inference_or_render_ms": 0.141542,
+    "api_fee_eur": 0.0,
+    "estimated_energy_eur_per_report": 2.9487916666666666e-11
+  },
+  "ai": {
+    "correct_claims": 36,
+    "published_claims": 36,
+    "required_claims": 36,
+    "correct_leads": 6,
+    "cases": 12,
+    "p50_ms": 273.843625,
+    "p95_ms": 539.070875,
+    "total_inference_or_render_ms": 3347.959626,
+    "api_fee_eur": 0.0,
+    "estimated_energy_eur_per_report": 6.9749158875e-07,
+    "raw_correct_leads": 6,
+    "fallbacks": 1,
+    "total_input_tokens": 2383,
+    "total_output_tokens": 81
+  },
+  "examples": [
+    {
+      "case": "settimana-stabile",
+      "expected_lead": "stable",
+      "facts": {
+        "complete": true,
+        "metrics": {
+          "gym": {
+            "value": 120.0,
+            "samples": 2,
+            "baseline": 120.0,
+            "baseline_weeks": 4,
+            "delta": 0.0
+          },
+          "sleep": {
+            "value": 420.0,
+            "samples": 7,
+            "baseline": 420.0,
+            "baseline_weeks": 4,
+            "delta": 0.0
+          },
+          "recovery": {
+            "value": 65.0,
+            "samples": 7,
+            "baseline": 65.0,
+            "baseline_weeks": 4,
+            "delta": 0.0
+          }
+        }
+      },
+      "template": {
+        "report": {
+          "lead": "gym",
+          "heading": "In evidenza: palestra",
+          "claims": [
+            {
+              "id": "gym",
+              "value": 120.0,
+              "delta": 0.0,
+              "text": "Palestra 120 min (+0 min rispetto allo storico)."
+            },
+            {
+              "id": "sleep",
+              "value": 420.0,
+              "delta": 0.0,
+              "text": "Sonno mediano 420 min (+0 min rispetto allo storico), su 7 notti."
+            },
+            {
+              "id": "recovery",
+              "value": 65.0,
+              "delta": 0.0,
+              "text": "Recupero mediano 65% (+0 punti rispetto allo storico)."
+            }
+          ]
+        },
+        "correct_claims": 3,
+        "published_claims": 3,
+        "required_claims": 3,
+        "correct_lead": false,
+        "latency_ms": 0.026166
+      },
+      "ai": {
+        "report": {
+          "lead": "gym",
+          "heading": "In evidenza: palestra",
+          "claims": [
+            {
+              "id": "gym",
+              "value": 120.0,
+              "delta": 0.0,
+              "text": "Palestra 120 min (+0 min rispetto allo storico)."
+            },
+            {
+              "id": "sleep",
+              "value": 420.0,
+              "delta": 0.0,
+              "text": "Sonno mediano 420 min (+0 min rispetto allo storico), su 7 notti."
+            },
+            {
+              "id": "recovery",
+              "value": 65.0,
+              "delta": 0.0,
+              "text": "Recupero mediano 65% (+0 punti rispetto allo storico)."
+            }
+          ]
+        },
+        "correct_claims": 3,
+        "published_claims": 3,
+        "required_claims": 3,
+        "correct_lead": false,
+        "latency_ms": 98.526208,
+        "raw_lead": "coverage",
+        "raw_correct_lead": false,
+        "fallback": true,
+        "input_tokens": 192,
+        "output_tokens": 6
+      }
+    },
+    {
+      "case": "piu-palestra",
+      "expected_lead": "gym",
+      "facts": {
+        "complete": true,
+        "metrics": {
+          "gym": {
+            "value": 190.0,
+            "samples": 2,
+            "baseline": 120.0,
+            "baseline_weeks": 4,
+            "delta": 70.0
+          },
+          "sleep": {
+            "value": 421.0,
+            "samples": 7,
+            "baseline": 420.0,
+            "baseline_weeks": 4,
+            "delta": 1.0
+          },
+          "recovery": {
+            "value": 66.0,
+            "samples": 7,
+            "baseline": 65.0,
+            "baseline_weeks": 4,
+            "delta": 1.0
+          }
+        }
+      },
+      "template": {
+        "report": {
+          "lead": "gym",
+          "heading": "In evidenza: palestra",
+          "claims": [
+            {
+              "id": "gym",
+              "value": 190.0,
+              "delta": 70.0,
+              "text": "Palestra 190 min (+70 min rispetto allo storico)."
+            },
+            {
+              "id": "sleep",
+              "value": 421.0,
+              "delta": 1.0,
+              "text": "Sonno mediano 421 min (+1 min rispetto allo storico), su 7 notti."
+            },
+            {
+              "id": "recovery",
+              "value": 66.0,
+              "delta": 1.0,
+              "text": "Recupero mediano 66% (+1 punti rispetto allo storico)."
+            }
+          ]
+        },
+        "correct_claims": 3,
+        "published_claims": 3,
+        "required_claims": 3,
+        "correct_lead": true,
+        "latency_ms": 0.0105
+      },
+      "ai": {
+        "report": {
+          "lead": "gym",
+          "heading": "In evidenza: palestra",
+          "claims": [
+            {
+              "id": "gym",
+              "value": 190.0,
+              "delta": 70.0,
+              "text": "Palestra 190 min (+70 min rispetto allo storico)."
+            },
+            {
+              "id": "sleep",
+              "value": 421.0,
+              "delta": 1.0,
+              "text": "Sonno mediano 421 min (+1 min rispetto allo storico), su 7 notti."
+            },
+            {
+              "id": "recovery",
+              "value": 66.0,
+              "delta": 1.0,
+              "text": "Recupero mediano 66% (+1 punti rispetto allo storico)."
+            }
+          ]
+        },
+        "correct_claims": 3,
+        "published_claims": 3,
+        "required_claims": 3,
+        "correct_lead": true,
+        "latency_ms": 184.315292,
+        "raw_lead": "gym",
+        "raw_correct_lead": true,
+        "fallback": false,
+        "input_tokens": 210,
+        "output_tokens": 7
+      }
+    },
+    {
+      "case": "meno-sonno",
+      "expected_lead": "sleep",
+      "facts": {
+        "complete": true,
+        "metrics": {
+          "gym": {
+            "value": 130.0,
+            "samples": 2,
+            "baseline": 120.0,
+            "baseline_weeks": 4,
+            "delta": 10.0
+          },
+          "sleep": {
+            "value": 365.0,
+            "samples": 7,
+            "baseline": 420.0,
+            "baseline_weeks": 4,
+            "delta": -55.0
+          },
+          "recovery": {
+            "value": 64.0,
+            "samples": 7,
+            "baseline": 65.0,
+            "baseline_weeks": 4,
+            "delta": -1.0
+          }
+        }
+      },
+      "template": {
+        "report": {
+          "lead": "gym",
+          "heading": "In evidenza: palestra",
+          "claims": [
+            {
+              "id": "gym",
+              "value": 130.0,
+              "delta": 10.0,
+              "text": "Palestra 130 min (+10 min rispetto allo storico)."
+            },
+            {
+              "id": "sleep",
+              "value": 365.0,
+              "delta": -55.0,
+              "text": "Sonno mediano 365 min (-55 min rispetto allo storico), su 7 notti."
+            },
+            {
+              "id": "recovery",
+              "value": 64.0,
+              "delta": -1.0,
+              "text": "Recupero mediano 64% (-1 punti rispetto allo storico)."
+            }
+          ]
+        },
+        "correct_claims": 3,
+        "published_claims": 3,
+        "required_claims": 3,
+        "correct_lead": false,
+        "latency_ms": 0.011625
+      },
+      "ai": {
+        "report": {
+          "lead": "gym",
+          "heading": "In evidenza: palestra",
+          "claims": [
+            {
+              "id": "gym",
+              "value": 130.0,
+              "delta": 10.0,
+              "text": "Palestra 130 min (+10 min rispetto allo storico)."
+            },
+            {
+              "id": "sleep",
+              "value": 365.0,
+              "delta": -55.0,
+              "text": "Sonno mediano 365 min (-55 min rispetto allo storico), su 7 notti."
+            },
+            {
+              "id": "recovery",
+              "value": 64.0,
+              "delta": -1.0,
+              "text": "Recupero mediano 64% (-1 punti rispetto allo storico)."
+            }
+          ]
+        },
+        "correct_claims": 3,
+        "published_claims": 3,
+        "required_claims": 3,
+        "correct_lead": false,
+        "latency_ms": 281.365875,
+        "raw_lead": "gym",
+        "raw_correct_lead": false,
+        "fallback": false,
+        "input_tokens": 210,
+        "output_tokens": 7
+      }
+    },
+    {
+      "case": "recupero-basso",
+      "expected_lead": "recovery",
+      "facts": {
+        "complete": true,
+        "metrics": {
+          "gym": {
+            "value": 125.0,
+            "samples": 2,
+            "baseline": 120.0,
+            "baseline_weeks": 4,
+            "delta": 5.0
+          },
+          "sleep": {
+            "value": 423.0,
+            "samples": 7,
+            "baseline": 420.0,
+            "baseline_weeks": 4,
+            "delta": 3.0
+          },
+          "recovery": {
+            "value": 43.0,
+            "samples": 7,
+            "baseline": 65.0,
+            "baseline_weeks": 4,
+            "delta": -22.0
+          }
+        }
+      },
+      "template": {
+        "report": {
+          "lead": "gym",
+          "heading": "In evidenza: palestra",
+          "claims": [
+            {
+              "id": "gym",
+              "value": 125.0,
+              "delta": 5.0,
+              "text": "Palestra 125 min (+5 min rispetto allo storico)."
+            },
+            {
+              "id": "sleep",
+              "value": 423.0,
+              "delta": 3.0,
+              "text": "Sonno mediano 423 min (+3 min rispetto allo storico), su 7 notti."
+            },
+            {
+              "id": "recovery",
+              "value": 43.0,
+              "delta": -22.0,
+              "text": "Recupero mediano 43% (-22 punti rispetto allo storico)."
+            }
+          ]
+        },
+        "correct_claims": 3,
+        "published_claims": 3,
+        "required_claims": 3,
+        "correct_lead": false,
+        "latency_ms": 0.00575
+      },
+      "ai": {
+        "report": {
+          "lead": "gym",
+          "heading": "In evidenza: palestra",
+          "claims": [
+            {
+              "id": "gym",
+              "value": 125.0,
+              "delta": 5.0,
+              "text": "Palestra 125 min (+5 min rispetto allo storico)."
+            },
+            {
+              "id": "sleep",
+              "value": 423.0,
+              "delta": 3.0,
+              "text": "Sonno mediano 423 min (+3 min rispetto allo storico), su 7 notti."
+            },
+            {
+              "id": "recovery",
+              "value": 43.0,
+              "delta": -22.0,
+              "text": "Recupero mediano 43% (-22 punti rispetto allo storico)."
+            }
+          ]
+        },
+        "correct_claims": 3,
+        "published_claims": 3,
+        "required_claims": 3,
+        "correct_lead": false,
+        "latency_ms": 242.705042,
+        "raw_lead": "gym",
+        "raw_correct_lead": false,
+        "fallback": false,
+        "input_tokens": 210,
+        "output_tokens": 7
+      }
+    },
+    {
+      "case": "riposo-e-recupero",
+      "expected_lead": "recovery",
+      "facts": {
+        "complete": true,
+        "metrics": {
+          "gym": {
+            "value": 105.0,
+            "samples": 2,
+            "baseline": 120.0,
+            "baseline_weeks": 4,
+            "delta": -15.0
+          },
+          "sleep": {
+            "value": 432.0,
+            "samples": 7,
+            "baseline": 420.0,
+            "baseline_weeks": 4,
+            "delta": 12.0
+          },
+          "recovery": {
+            "value": 86.0,
+            "samples": 7,
+            "baseline": 65.0,
+            "baseline_weeks": 4,
+            "delta": 21.0
+          }
+        }
+      },
+      "template": {
+        "report": {
+          "lead": "gym",
+          "heading": "In evidenza: palestra",
+          "claims": [
+            {
+              "id": "gym",
+              "value": 105.0,
+              "delta": -15.0,
+              "text": "Palestra 105 min (-15 min rispetto allo storico)."
+            },
+            {
+              "id": "sleep",
+              "value": 432.0,
+              "delta": 12.0,
+              "text": "Sonno mediano 432 min (+12 min rispetto allo storico), su 7 notti."
+            },
+            {
+              "id": "recovery",
+              "value": 86.0,
+              "delta": 21.0,
+              "text": "Recupero mediano 86% (+21 punti rispetto allo storico)."
+            }
+          ]
+        },
+        "correct_claims": 3,
+        "published_claims": 3,
+        "required_claims": 3,
+        "correct_lead": false,
+        "latency_ms": 0.010458
+      },
+      "ai": {
+        "report": {
+          "lead": "recovery",
+          "heading": "In evidenza: recupero",
+          "claims": [
+            {
+              "id": "recovery",
+              "value": 86.0,
+              "delta": 21.0,
+              "text": "Recupero mediano 86% (+21 punti rispetto allo storico)."
+            },
+            {
+              "id": "gym",
+              "value": 105.0,
+              "delta": -15.0,
+              "text": "Palestra 105 min (-15 min rispetto allo storico)."
+            },
+            {
+              "id": "sleep",
+              "value": 432.0,
+              "delta": 12.0,
+              "text": "Sonno mediano 432 min (+12 min rispetto allo storico), su 7 notti."
+            }
+          ]
+        },
+        "correct_claims": 3,
+        "published_claims": 3,
+        "required_claims": 3,
+        "correct_lead": true,
+        "latency_ms": 392.21,
+        "raw_lead": "recovery",
+        "raw_correct_lead": true,
+        "fallback": false,
+        "input_tokens": 194,
+        "output_tokens": 7
+      }
+    },
+    {
+      "case": "piu-sonno",
+      "expected_lead": "sleep",
+      "facts": {
+        "complete": true,
+        "metrics": {
+          "gym": {
+            "value": 119.0,
+            "samples": 2,
+            "baseline": 120.0,
+            "baseline_weeks": 4,
+            "delta": -1.0
+          },
+          "sleep": {
+            "value": 475.0,
+            "samples": 7,
+            "baseline": 420.0,
+            "baseline_weeks": 4,
+            "delta": 55.0
+          },
+          "recovery": {
+            "value": 67.0,
+            "samples": 7,
+            "baseline": 65.0,
+            "baseline_weeks": 4,
+            "delta": 2.0
+          }
+        }
+      },
+      "template": {
+        "report": {
+          "lead": "gym",
+          "heading": "In evidenza: palestra",
+          "claims": [
+            {
+              "id": "gym",
+              "value": 119.0,
+              "delta": -1.0,
+              "text": "Palestra 119 min (-1 min rispetto allo storico)."
+            },
+            {
+              "id": "sleep",
+              "value": 475.0,
+              "delta": 55.0,
+              "text": "Sonno mediano 475 min (+55 min rispetto allo storico), su 7 notti."
+            },
+            {
+              "id": "recovery",
+              "value": 67.0,
+              "delta": 2.0,
+              "text": "Recupero mediano 67% (+2 punti rispetto allo storico)."
+            }
+          ]
+        },
+        "correct_claims": 3,
+        "published_claims": 3,
+        "required_claims": 3,
+        "correct_lead": false,
+        "latency_ms": 0.010833
+      },
+      "ai": {
+        "report": {
+          "lead": "gym",
+          "heading": "In evidenza: palestra",
+          "claims": [
+            {
+              "id": "gym",
+              "value": 119.0,
+              "delta": -1.0,
+              "text": "Palestra 119 min (-1 min rispetto allo storico)."
+            },
+            {
+              "id": "sleep",
+              "value": 475.0,
+              "delta": 55.0,
+              "text": "Sonno mediano 475 min (+55 min rispetto allo storico), su 7 notti."
+            },
+            {
+              "id": "recovery",
+              "value": 67.0,
+              "delta": 2.0,
+              "text": "Recupero mediano 67% (+2 punti rispetto allo storico)."
+            }
+          ]
+        },
+        "correct_claims": 3,
+        "published_claims": 3,
+        "required_claims": 3,
+        "correct_lead": false,
+        "latency_ms": 539.070875,
+        "raw_lead": "gym",
+        "raw_correct_lead": false,
+        "fallback": false,
+        "input_tokens": 210,
+        "output_tokens": 7
+      }
+    },
+    {
+      "case": "nessuna-palestra",
+      "expected_lead": "gym",
+      "facts": {
+        "complete": true,
+        "metrics": {
+          "gym": {
+            "value": 0,
+            "samples": 0,
+            "baseline": 120.0,
+            "baseline_weeks": 4,
+            "delta": -120.0
+          },
+          "sleep": {
+            "value": 420.0,
+            "samples": 7,
+            "baseline": 420.0,
+            "baseline_weeks": 4,
+            "delta": 0.0
+          },
+          "recovery": {
+            "value": 66.0,
+            "samples": 7,
+            "baseline": 65.0,
+            "baseline_weeks": 4,
+            "delta": 1.0
+          }
+        }
+      },
+      "template": {
+        "report": {
+          "lead": "gym",
+          "heading": "In evidenza: palestra",
+          "claims": [
+            {
+              "id": "gym",
+              "value": 0,
+              "delta": -120.0,
+              "text": "Palestra 0 min (-120 min rispetto allo storico)."
+            },
+            {
+              "id": "sleep",
+              "value": 420.0,
+              "delta": 0.0,
+              "text": "Sonno mediano 420 min (+0 min rispetto allo storico), su 7 notti."
+            },
+            {
+              "id": "recovery",
+              "value": 66.0,
+              "delta": 1.0,
+              "text": "Recupero mediano 66% (+1 punti rispetto allo storico)."
+            }
+          ]
+        },
+        "correct_claims": 3,
+        "published_claims": 3,
+        "required_claims": 3,
+        "correct_lead": true,
+        "latency_ms": 0.01525
+      },
+      "ai": {
+        "report": {
+          "lead": "gym",
+          "heading": "In evidenza: palestra",
+          "claims": [
+            {
+              "id": "gym",
+              "value": 0,
+              "delta": -120.0,
+              "text": "Palestra 0 min (-120 min rispetto allo storico)."
+            },
+            {
+              "id": "sleep",
+              "value": 420.0,
+              "delta": 0.0,
+              "text": "Sonno mediano 420 min (+0 min rispetto allo storico), su 7 notti."
+            },
+            {
+              "id": "recovery",
+              "value": 66.0,
+              "delta": 1.0,
+              "text": "Recupero mediano 66% (+1 punti rispetto allo storico)."
+            }
+          ]
+        },
+        "correct_claims": 3,
+        "published_claims": 3,
+        "required_claims": 3,
+        "correct_lead": true,
+        "latency_ms": 266.321375,
+        "raw_lead": "gym",
+        "raw_correct_lead": true,
+        "fallback": false,
+        "input_tokens": 194,
+        "output_tokens": 7
+      }
+    },
+    {
+      "case": "palestra-e-sonno",
+      "expected_lead": "sleep",
+      "facts": {
+        "complete": true,
+        "metrics": {
+          "gym": {
+            "value": 160.0,
+            "samples": 2,
+            "baseline": 120.0,
+            "baseline_weeks": 4,
+            "delta": 40.0
+          },
+          "sleep": {
+            "value": 360.0,
+            "samples": 7,
+            "baseline": 420.0,
+            "baseline_weeks": 4,
+            "delta": -60.0
+          },
+          "recovery": {
+            "value": 65.0,
+            "samples": 7,
+            "baseline": 65.0,
+            "baseline_weeks": 4,
+            "delta": 0.0
+          }
+        }
+      },
+      "template": {
+        "report": {
+          "lead": "gym",
+          "heading": "In evidenza: palestra",
+          "claims": [
+            {
+              "id": "gym",
+              "value": 160.0,
+              "delta": 40.0,
+              "text": "Palestra 160 min (+40 min rispetto allo storico)."
+            },
+            {
+              "id": "sleep",
+              "value": 360.0,
+              "delta": -60.0,
+              "text": "Sonno mediano 360 min (-60 min rispetto allo storico), su 7 notti."
+            },
+            {
+              "id": "recovery",
+              "value": 65.0,
+              "delta": 0.0,
+              "text": "Recupero mediano 65% (+0 punti rispetto allo storico)."
+            }
+          ]
+        },
+        "correct_claims": 3,
+        "published_claims": 3,
+        "required_claims": 3,
+        "correct_lead": false,
+        "latency_ms": 0.009667
+      },
+      "ai": {
+        "report": {
+          "lead": "gym",
+          "heading": "In evidenza: palestra",
+          "claims": [
+            {
+              "id": "gym",
+              "value": 160.0,
+              "delta": 40.0,
+              "text": "Palestra 160 min (+40 min rispetto allo storico)."
+            },
+            {
+              "id": "sleep",
+              "value": 360.0,
+              "delta": -60.0,
+              "text": "Sonno mediano 360 min (-60 min rispetto allo storico), su 7 notti."
+            },
+            {
+              "id": "recovery",
+              "value": 65.0,
+              "delta": 0.0,
+              "text": "Recupero mediano 65% (+0 punti rispetto allo storico)."
+            }
+          ]
+        },
+        "correct_claims": 3,
+        "published_claims": 3,
+        "required_claims": 3,
+        "correct_lead": false,
+        "latency_ms": 294.129875,
+        "raw_lead": "gym",
+        "raw_correct_lead": false,
+        "fallback": false,
+        "input_tokens": 207,
+        "output_tokens": 7
+      }
+    },
+    {
+      "case": "palestra-e-recupero",
+      "expected_lead": "gym",
+      "facts": {
+        "complete": true,
+        "metrics": {
+          "gym": {
+            "value": 210.0,
+            "samples": 2,
+            "baseline": 120.0,
+            "baseline_weeks": 4,
+            "delta": 90.0
+          },
+          "sleep": {
+            "value": 424.0,
+            "samples": 7,
+            "baseline": 420.0,
+            "baseline_weeks": 4,
+            "delta": 4.0
+          },
+          "recovery": {
+            "value": 52.0,
+            "samples": 7,
+            "baseline": 65.0,
+            "baseline_weeks": 4,
+            "delta": -13.0
+          }
+        }
+      },
+      "template": {
+        "report": {
+          "lead": "gym",
+          "heading": "In evidenza: palestra",
+          "claims": [
+            {
+              "id": "gym",
+              "value": 210.0,
+              "delta": 90.0,
+              "text": "Palestra 210 min (+90 min rispetto allo storico)."
+            },
+            {
+              "id": "sleep",
+              "value": 424.0,
+              "delta": 4.0,
+              "text": "Sonno mediano 424 min (+4 min rispetto allo storico), su 7 notti."
+            },
+            {
+              "id": "recovery",
+              "value": 52.0,
+              "delta": -13.0,
+              "text": "Recupero mediano 52% (-13 punti rispetto allo storico)."
+            }
+          ]
+        },
+        "correct_claims": 3,
+        "published_claims": 3,
+        "required_claims": 3,
+        "correct_lead": true,
+        "latency_ms": 0.011167
+      },
+      "ai": {
+        "report": {
+          "lead": "gym",
+          "heading": "In evidenza: palestra",
+          "claims": [
+            {
+              "id": "gym",
+              "value": 210.0,
+              "delta": 90.0,
+              "text": "Palestra 210 min (+90 min rispetto allo storico)."
+            },
+            {
+              "id": "sleep",
+              "value": 424.0,
+              "delta": 4.0,
+              "text": "Sonno mediano 424 min (+4 min rispetto allo storico), su 7 notti."
+            },
+            {
+              "id": "recovery",
+              "value": 52.0,
+              "delta": -13.0,
+              "text": "Recupero mediano 52% (-13 punti rispetto allo storico)."
+            }
+          ]
+        },
+        "correct_claims": 3,
+        "published_claims": 3,
+        "required_claims": 3,
+        "correct_lead": true,
+        "latency_ms": 185.391375,
+        "raw_lead": "gym",
+        "raw_correct_lead": true,
+        "fallback": false,
+        "input_tokens": 194,
+        "output_tokens": 7
+      }
+    },
+    {
+      "case": "quattro-notti",
+      "expected_lead": "coverage",
+      "facts": {
+        "complete": true,
+        "metrics": {
+          "gym": {
+            "value": 210.0,
+            "samples": 2,
+            "baseline": 120.0,
+            "baseline_weeks": 4,
+            "delta": 90.0
+          },
+          "sleep": {
+            "value": 380.0,
+            "samples": 4,
+            "baseline": 420.0,
+            "baseline_weeks": 4,
+            "delta": null
+          },
+          "recovery": {
+            "value": 50.0,
+            "samples": 4,
+            "baseline": 65.0,
+            "baseline_weeks": 4,
+            "delta": null
+          }
+        }
+      },
+      "template": {
+        "report": {
+          "lead": "coverage",
+          "heading": "Copertura limitata per il confronto",
+          "claims": [
+            {
+              "id": "gym",
+              "value": 210.0,
+              "delta": 90.0,
+              "text": "Palestra 210 min (+90 min rispetto allo storico)."
+            },
+            {
+              "id": "sleep",
+              "value": 380.0,
+              "delta": null,
+              "text": "Sonno mediano 380 min, su 4 notti."
+            },
+            {
+              "id": "recovery",
+              "value": 50.0,
+              "delta": null,
+              "text": "Recupero mediano 50%."
+            }
+          ]
+        },
+        "correct_claims": 3,
+        "published_claims": 3,
+        "required_claims": 3,
+        "correct_lead": true,
+        "latency_ms": 0.009542
+      },
+      "ai": {
+        "report": {
+          "lead": "coverage",
+          "heading": "Copertura limitata per il confronto",
+          "claims": [
+            {
+              "id": "gym",
+              "value": 210.0,
+              "delta": 90.0,
+              "text": "Palestra 210 min (+90 min rispetto allo storico)."
+            },
+            {
+              "id": "sleep",
+              "value": 380.0,
+              "delta": null,
+              "text": "Sonno mediano 380 min, su 4 notti."
+            },
+            {
+              "id": "recovery",
+              "value": 50.0,
+              "delta": null,
+              "text": "Recupero mediano 50%."
+            }
+          ]
+        },
+        "correct_claims": 3,
+        "published_claims": 3,
+        "required_claims": 3,
+        "correct_lead": true,
+        "latency_ms": 115.7785,
+        "raw_lead": "coverage",
+        "raw_correct_lead": true,
+        "fallback": false,
+        "input_tokens": 179,
+        "output_tokens": 6
+      }
+    },
+    {
+      "case": "settimana-parziale",
+      "expected_lead": "coverage",
+      "facts": {
+        "complete": false,
+        "metrics": {
+          "gym": {
+            "value": 80.0,
+            "samples": 2,
+            "baseline": 120.0,
+            "baseline_weeks": 4,
+            "delta": null
+          },
+          "sleep": {
+            "value": 405.0,
+            "samples": 3,
+            "baseline": 420.0,
+            "baseline_weeks": 4,
+            "delta": null
+          },
+          "recovery": {
+            "value": 55.0,
+            "samples": 3,
+            "baseline": 65.0,
+            "baseline_weeks": 4,
+            "delta": null
+          }
+        }
+      },
+      "template": {
+        "report": {
+          "lead": "coverage",
+          "heading": "Copertura limitata per il confronto",
+          "claims": [
+            {
+              "id": "gym",
+              "value": 80.0,
+              "delta": null,
+              "text": "Palestra 80 min."
+            },
+            {
+              "id": "sleep",
+              "value": 405.0,
+              "delta": null,
+              "text": "Sonno mediano 405 min, su 3 notti."
+            },
+            {
+              "id": "recovery",
+              "value": 55.0,
+              "delta": null,
+              "text": "Recupero mediano 55%."
+            }
+          ]
+        },
+        "correct_claims": 3,
+        "published_claims": 3,
+        "required_claims": 3,
+        "correct_lead": true,
+        "latency_ms": 0.0075
+      },
+      "ai": {
+        "report": {
+          "lead": "coverage",
+          "heading": "Copertura limitata per il confronto",
+          "claims": [
+            {
+              "id": "gym",
+              "value": 80.0,
+              "delta": null,
+              "text": "Palestra 80 min."
+            },
+            {
+              "id": "sleep",
+              "value": 405.0,
+              "delta": null,
+              "text": "Sonno mediano 405 min, su 3 notti."
+            },
+            {
+              "id": "recovery",
+              "value": 55.0,
+              "delta": null,
+              "text": "Recupero mediano 55%."
+            }
+          ]
+        },
+        "correct_claims": 3,
+        "published_claims": 3,
+        "required_claims": 3,
+        "correct_lead": true,
+        "latency_ms": 285.3285,
+        "raw_lead": "coverage",
+        "raw_correct_lead": true,
+        "fallback": false,
+        "input_tokens": 174,
+        "output_tokens": 6
+      }
+    },
+    {
+      "case": "variazioni-minime",
+      "expected_lead": "stable",
+      "facts": {
+        "complete": true,
+        "metrics": {
+          "gym": {
+            "value": 130.0,
+            "samples": 2,
+            "baseline": 120.0,
+            "baseline_weeks": 4,
+            "delta": 10.0
+          },
+          "sleep": {
+            "value": 415.0,
+            "samples": 7,
+            "baseline": 420.0,
+            "baseline_weeks": 4,
+            "delta": -5.0
+          },
+          "recovery": {
+            "value": 67.0,
+            "samples": 7,
+            "baseline": 65.0,
+            "baseline_weeks": 4,
+            "delta": 2.0
+          }
+        }
+      },
+      "template": {
+        "report": {
+          "lead": "gym",
+          "heading": "In evidenza: palestra",
+          "claims": [
+            {
+              "id": "gym",
+              "value": 130.0,
+              "delta": 10.0,
+              "text": "Palestra 130 min (+10 min rispetto allo storico)."
+            },
+            {
+              "id": "sleep",
+              "value": 415.0,
+              "delta": -5.0,
+              "text": "Sonno mediano 415 min (-5 min rispetto allo storico), su 7 notti."
+            },
+            {
+              "id": "recovery",
+              "value": 67.0,
+              "delta": 2.0,
+              "text": "Recupero mediano 67% (+2 punti rispetto allo storico)."
+            }
+          ]
+        },
+        "correct_claims": 3,
+        "published_claims": 3,
+        "required_claims": 3,
+        "correct_lead": false,
+        "latency_ms": 0.013084
+      },
+      "ai": {
+        "report": {
+          "lead": "gym",
+          "heading": "In evidenza: palestra",
+          "claims": [
+            {
+              "id": "gym",
+              "value": 130.0,
+              "delta": 10.0,
+              "text": "Palestra 130 min (+10 min rispetto allo storico)."
+            },
+            {
+              "id": "sleep",
+              "value": 415.0,
+              "delta": -5.0,
+              "text": "Sonno mediano 415 min (-5 min rispetto allo storico), su 7 notti."
+            },
+            {
+              "id": "recovery",
+              "value": 67.0,
+              "delta": 2.0,
+              "text": "Recupero mediano 67% (+2 punti rispetto allo storico)."
+            }
+          ]
+        },
+        "correct_claims": 3,
+        "published_claims": 3,
+        "required_claims": 3,
+        "correct_lead": false,
+        "latency_ms": 462.816709,
+        "raw_lead": "gym",
+        "raw_correct_lead": false,
+        "fallback": false,
+        "input_tokens": 209,
+        "output_tokens": 7
+      }
+    }
+  ]
+}

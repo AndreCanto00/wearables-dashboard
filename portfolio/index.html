@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="it">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Report settimanale · Benchmark</title>
+<style>
+* { box-sizing: border-box }
+body { margin: 0; background: #f5f6f1; color: #242a24; font: 16px/1.5 system-ui, sans-serif }
+main { max-width: 930px; margin: auto; padding: 48px 22px }
+h1 { font-size: clamp(2.2rem, 5vw, 3.5rem); margin: 0; line-height: 1.05; letter-spacing: -.05em }
+h2 { margin: 2rem 0 .65rem }
+p { margin: .65rem 0 }
+a { color: #245537 }
+table { border-collapse: collapse; width: 100%; background: white; font-variant-numeric: tabular-nums }
+th, td { text-align: left; padding: .65rem .8rem; border-bottom: 1px solid #dce1d7 }
+thead { background: #e7eee2 }
+small { color: #4a574d }
+details { border: 1px solid #dce1d7; border-radius: 8px; background: white; margin-bottom: 8px }
+summary { padding: .9rem; cursor: pointer; font-weight: 650 }
+summary small { margin-left: .5rem; font-weight: 450 }
+.reports { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 0 12px 12px }
+article { padding: 12px; background: #f5f6f1; border-radius: 6px }
+article h3 { margin: 0 }
+article ul { padding-left: 1.2rem }
+@media (max-width: 600px) { .reports { grid-template-columns: 1fr } }
+</style></head>
+<body><main>
+<h1>Report settimanale</h1>
+<p>Confronto tra template fisso e selezione AI della priorità su 12 casi sintetici.</p>
+<h2>Risultati</h2>
+<table><thead><tr><th scope="col">Misura</th><th scope="col">Template</th><th scope="col">AI</th></tr></thead>
+<tbody><tr><th scope='row'>Fatti corretti / richiesti</th><td>36/36</td><td>36/36</td></tr><tr><th scope='row'>Priorità corretta</th><td>5/12</td><td>6/12</td></tr><tr><th scope='row'>Latenza p50</th><td>0.011 ms</td><td>273.8 ms</td></tr><tr><th scope='row'>Latenza p95</th><td>0.026 ms</td><td>539.1 ms</td></tr><tr><th scope='row'>Tariffa API / report</th><td>€0 (locale)</td><td>€0 (locale)</td></tr><tr><th scope='row'>Energia stimata / report</th><td>€0.0000000000</td><td>€0.00000070</td></tr></tbody></table>
+<p>Il modello qwen2.5:1.5b ha scelto la priorità attesa in 6/12 casi prima della validazione.
+Fallback attivati in 1/12 casi. Totale token · 2383 in ingresso e 81 in uscita.</p>
+<p><small>Una richiesta per caso dopo una di riscaldamento. La latenza include generazione, validazione e formattazione dal momento in cui i fatti sono pronti. L'energia è una stima a 30 W e €0.3/kWh, senza misurazione elettrica.</small></p>
+<h2>Casi e report</h2>
+<details>
+    <summary>Settimana stabile
+      <small>Atteso: Indicatori stabili · AI: Copertura · fallback attivato</small>
+    </summary>
+    <div class="reports"><article><h3>Template</h3><p><strong>In evidenza: palestra</strong></p><ul><li>Palestra 120 min (+0 min rispetto allo storico).</li><li>Sonno mediano 420 min (+0 min rispetto allo storico), su 7 notti.</li><li>Recupero mediano 65% (+0 punti rispetto allo storico).</li></ul></article><article><h3>AI</h3><p><strong>In evidenza: palestra</strong></p><ul><li>Palestra 120 min (+0 min rispetto allo storico).</li><li>Sonno mediano 420 min (+0 min rispetto allo storico), su 7 notti.</li><li>Recupero mediano 65% (+0 punti rispetto allo storico).</li></ul></article></div>
+    </details><details>
+    <summary>Piu palestra
+      <small>Atteso: Palestra · AI: Palestra</small>
+    </summary>
+    <div class="reports"><article><h3>Template</h3><p><strong>In evidenza: palestra</strong></p><ul><li>Palestra 190 min (+70 min rispetto allo storico).</li><li>Sonno mediano 421 min (+1 min rispetto allo storico), su 7 notti.</li><li>Recupero mediano 66% (+1 punti rispetto allo storico).</li></ul></article><article><h3>AI</h3><p><strong>In evidenza: palestra</strong></p><ul><li>Palestra 190 min (+70 min rispetto allo storico).</li><li>Sonno mediano 421 min (+1 min rispetto allo storico), su 7 notti.</li><li>Recupero mediano 66% (+1 punti rispetto allo storico).</li></ul></article></div>
+    </details><details>
+    <summary>Meno sonno
+      <small>Atteso: Sonno · AI: Palestra</small>
+    </summary>
+    <div class="reports"><article><h3>Template</h3><p><strong>In evidenza: palestra</strong></p><ul><li>Palestra 130 min (+10 min rispetto allo storico).</li><li>Sonno mediano 365 min (-55 min rispetto allo storico), su 7 notti.</li><li>Recupero mediano 64% (-1 punti rispetto allo storico).</li></ul></article><article><h3>AI</h3><p><strong>In evidenza: palestra</strong></p><ul><li>Palestra 130 min (+10 min rispetto allo storico).</li><li>Sonno mediano 365 min (-55 min rispetto allo storico), su 7 notti.</li><li>Recupero mediano 64% (-1 punti rispetto allo storico).</li></ul></article></div>
+    </details><details>
+    <summary>Recupero basso
+      <small>Atteso: Recupero · AI: Palestra</small>
+    </summary>
+    <div class="reports"><article><h3>Template</h3><p><strong>In evidenza: palestra</strong></p><ul><li>Palestra 125 min (+5 min rispetto allo storico).</li><li>Sonno mediano 423 min (+3 min rispetto allo storico), su 7 notti.</li><li>Recupero mediano 43% (-22 punti rispetto allo storico).</li></ul></article><article><h3>AI</h3><p><strong>In evidenza: palestra</strong></p><ul><li>Palestra 125 min (+5 min rispetto allo storico).</li><li>Sonno mediano 423 min (+3 min rispetto allo storico), su 7 notti.</li><li>Recupero mediano 43% (-22 punti rispetto allo storico).</li></ul></article></div>
+    </details><details>
+    <summary>Riposo e recupero
+      <small>Atteso: Recupero · AI: Recupero</small>
+    </summary>
+    <div class="reports"><article><h3>Template</h3><p><strong>In evidenza: palestra</strong></p><ul><li>Palestra 105 min (-15 min rispetto allo storico).</li><li>Sonno mediano 432 min (+12 min rispetto allo storico), su 7 notti.</li><li>Recupero mediano 86% (+21 punti rispetto allo storico).</li></ul></article><article><h3>AI</h3><p><strong>In evidenza: recupero</strong></p><ul><li>Recupero mediano 86% (+21 punti rispetto allo storico).</li><li>Palestra 105 min (-15 min rispetto allo storico).</li><li>Sonno mediano 432 min (+12 min rispetto allo storico), su 7 notti.</li></ul></article></div>
+    </details><details>
+    <summary>Piu sonno
+      <small>Atteso: Sonno · AI: Palestra</small>
+    </summary>
+    <div class="reports"><article><h3>Template</h3><p><strong>In evidenza: palestra</strong></p><ul><li>Palestra 119 min (-1 min rispetto allo storico).</li><li>Sonno mediano 475 min (+55 min rispetto allo storico), su 7 notti.</li><li>Recupero mediano 67% (+2 punti rispetto allo storico).</li></ul></article><article><h3>AI</h3><p><strong>In evidenza: palestra</strong></p><ul><li>Palestra 119 min (-1 min rispetto allo storico).</li><li>Sonno mediano 475 min (+55 min rispetto allo storico), su 7 notti.</li><li>Recupero mediano 67% (+2 punti rispetto allo storico).</li></ul></article></div>
+    </details><details>
+    <summary>Nessuna palestra
+      <small>Atteso: Palestra · AI: Palestra</small>
+    </summary>
+    <div class="reports"><article><h3>Template</h3><p><strong>In evidenza: palestra</strong></p><ul><li>Palestra 0 min (-120 min rispetto allo storico).</li><li>Sonno mediano 420 min (+0 min rispetto allo storico), su 7 notti.</li><li>Recupero mediano 66% (+1 punti rispetto allo storico).</li></ul></article><article><h3>AI</h3><p><strong>In evidenza: palestra</strong></p><ul><li>Palestra 0 min (-120 min rispetto allo storico).</li><li>Sonno mediano 420 min (+0 min rispetto allo storico), su 7 notti.</li><li>Recupero mediano 66% (+1 punti rispetto allo storico).</li></ul></article></div>
+    </details><details>
+    <summary>Palestra e sonno
+      <small>Atteso: Sonno · AI: Palestra</small>
+    </summary>
+    <div class="reports"><article><h3>Template</h3><p><strong>In evidenza: palestra</strong></p><ul><li>Palestra 160 min (+40 min rispetto allo storico).</li><li>Sonno mediano 360 min (-60 min rispetto allo storico), su 7 notti.</li><li>Recupero mediano 65% (+0 punti rispetto allo storico).</li></ul></article><article><h3>AI</h3><p><strong>In evidenza: palestra</strong></p><ul><li>Palestra 160 min (+40 min rispetto allo storico).</li><li>Sonno mediano 360 min (-60 min rispetto allo storico), su 7 notti.</li><li>Recupero mediano 65% (+0 punti rispetto allo storico).</li></ul></article></div>
+    </details><details>
+    <summary>Palestra e recupero
+      <small>Atteso: Palestra · AI: Palestra</small>
+    </summary>
+    <div class="reports"><article><h3>Template</h3><p><strong>In evidenza: palestra</strong></p><ul><li>Palestra 210 min (+90 min rispetto allo storico).</li><li>Sonno mediano 424 min (+4 min rispetto allo storico), su 7 notti.</li><li>Recupero mediano 52% (-13 punti rispetto allo storico).</li></ul></article><article><h3>AI</h3><p><strong>In evidenza: palestra</strong></p><ul><li>Palestra 210 min (+90 min rispetto allo storico).</li><li>Sonno mediano 424 min (+4 min rispetto allo storico), su 7 notti.</li><li>Recupero mediano 52% (-13 punti rispetto allo storico).</li></ul></article></div>
+    </details><details>
+    <summary>Quattro notti
+      <small>Atteso: Copertura · AI: Copertura</small>
+    </summary>
+    <div class="reports"><article><h3>Template</h3><p><strong>Copertura limitata per il confronto</strong></p><ul><li>Palestra 210 min (+90 min rispetto allo storico).</li><li>Sonno mediano 380 min, su 4 notti.</li><li>Recupero mediano 50%.</li></ul></article><article><h3>AI</h3><p><strong>Copertura limitata per il confronto</strong></p><ul><li>Palestra 210 min (+90 min rispetto allo storico).</li><li>Sonno mediano 380 min, su 4 notti.</li><li>Recupero mediano 50%.</li></ul></article></div>
+    </details><details>
+    <summary>Settimana parziale
+      <small>Atteso: Copertura · AI: Copertura</small>
+    </summary>
+    <div class="reports"><article><h3>Template</h3><p><strong>Copertura limitata per il confronto</strong></p><ul><li>Palestra 80 min.</li><li>Sonno mediano 405 min, su 3 notti.</li><li>Recupero mediano 55%.</li></ul></article><article><h3>AI</h3><p><strong>Copertura limitata per il confronto</strong></p><ul><li>Palestra 80 min.</li><li>Sonno mediano 405 min, su 3 notti.</li><li>Recupero mediano 55%.</li></ul></article></div>
+    </details><details>
+    <summary>Variazioni minime
+      <small>Atteso: Indicatori stabili · AI: Palestra</small>
+    </summary>
+    <div class="reports"><article><h3>Template</h3><p><strong>In evidenza: palestra</strong></p><ul><li>Palestra 130 min (+10 min rispetto allo storico).</li><li>Sonno mediano 415 min (-5 min rispetto allo storico), su 7 notti.</li><li>Recupero mediano 67% (+2 punti rispetto allo storico).</li></ul></article><article><h3>AI</h3><p><strong>In evidenza: palestra</strong></p><ul><li>Palestra 130 min (+10 min rispetto allo storico).</li><li>Sonno mediano 415 min (-5 min rispetto allo storico), su 7 notti.</li><li>Recupero mediano 67% (+2 punti rispetto allo storico).</li></ul></article></div>
+    </details>
+<p><a href="benchmark.json">Dati del benchmark per caso</a></p>
+</main></body></html>

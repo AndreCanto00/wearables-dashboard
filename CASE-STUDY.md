@@ -17,6 +17,7 @@ The initial WHOOP import came from CSV. Before enabling API v2, reconciliation u
 | Automated tests | **69 passed** | Fixtures and simulated clients; no real account |
 | Frontend build | Succeeded with Vite | Public code |
 | Two-source demo | UI and API views respond; 5 km, one run in the total | Synthetic data only |
+| Clean checkout smoke | Demo generation, frontend build, week detail, and both device views responded | Synthetic data in a temporary checkout |
 | First private WHOOP API snapshot | 452 cycles, 451 recoveries, 455 sleeps, 429 workouts | Aggregate counts only |
 | First scheduled WHOOP run, 20 December 2026 | One successful task; new active version, unchanged counts | Private cloud; no records or tokens published |
 

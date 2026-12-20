@@ -16,7 +16,6 @@ from .whoop_api_read_model import materialize_api_snapshot
 from .whoop_api_projection import project_api_to_dashboard
 from .whoop_api_snapshot import decode_snapshot
 
-PROJECT = os.environ.get("WEARABLES_GCP_PROJECT")
 DATABASE = Path("/tmp/wearables-private.duckdb")
 
 
@@ -107,13 +106,15 @@ model = None
 
 @app.middleware("http")
 async def refresh_private_read_model(request, call_next):
-    if request.url.path.startswith("/api/"):
+    # Status reads the manifest directly; CSV upload publishes its own snapshot.
+    # Neither needs the DuckDB read model, especially during a cold start.
+    if request.url.path.startswith("/api/") and request.url.path not in (
+        "/api/source-status", "/api/whoop/import",
+    ):
         global model
         if model is None:
             from google.cloud import firestore
-            if not PROJECT:
-                return JSONResponse({"detail": "Cloud project not configured"}, status_code=503)
-            model = CloudReadModel(firestore.Client(project=PROJECT))
+            model = CloudReadModel(firestore.Client(project=os.environ["WEARABLES_GCP_PROJECT"]))
         try:
             model.refresh()
         except Exception:

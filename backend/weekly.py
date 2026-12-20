@@ -17,7 +17,7 @@ NIGHT_METRICS = {
     "hrv": "hrv",
     "resting_hr": "resting_hr",
 }
-COMPARISON_METRICS = ("gym_minutes", "sleep_minutes", "recovery")
+COMPARISON_METRICS = ("gym_minutes", "sleep_minutes", "recovery", "hrv", "resting_hr")
 
 
 def monday(day):

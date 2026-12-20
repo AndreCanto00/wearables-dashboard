@@ -1,0 +1,32 @@
+# Interview guide
+
+## Two-minute story
+
+I built a private training dashboard that combines Garmin running with WHOOP workouts, sleep, and recovery. The problem was not drawing charts: it was making weekly numbers trustworthy across two providers. I started from local exports, reconciled WHOOP API v2 against the CSV history, and used stable API IDs so replay updates records without duplicating them. The public repository uses fictional data only, but exercises the same import, weekly metrics, and interface code.
+
+The dashboard shows six weekly trends and a day-by-day source view. Running totals come only from Garmin; other activity types come from WHOOP. Missing measurements remain missing. I also benchmarked a local LLM against a fixed template for choosing a report headline. Both rendered 36/36 numerical facts correctly in 12 synthetic cases; the AI chose the expected headline in 6/12 cases versus 5/12 for the template, while adding far more latency. I kept the template as the default.
+
+## Five-minute demo
+
+1. Run the synthetic dashboard using the commands in [README.md](README.md#run-the-dashboard-without-an-account-or-credentials). Open the week of 2 February 2026. Show the six trend charts and the daily timeline.
+2. Show that the fictional 5 km run is present in both provider views, but counts once in the Garmin weekly total. Show that WHOOP weight training contributes to gym time.
+3. Open [ARCHITECTURE.md](ARCHITECTURE.md). Explain API identity, versioned snapshots, cursor publication, and the private/public data boundary.
+4. Open [CASE-STUDY.md](CASE-STUDY.md). Separate synthetic test evidence from private aggregate observations. Explain the one-hour CSV/API offset findings and why a global time shift would be wrong.
+5. Open the [offline benchmark](portfolio/index.html). Compare the fixed template and local AI on accuracy and latency, then state why the template remains the product default.
+
+## Questions to be ready for
+
+| Question | Evidence and answer |
+| --- | --- |
+| How do you avoid duplicates? | Garmin and WHOOP API IDs are the upsert keys. Snapshot and cursor publication are atomic; replay updates mutable fields. A duplicate fictional run across providers contributes once to running metrics. |
+| How do you handle time zones? | Keep UTC instants and record offsets. Historical CSV/API reconciliation identified one-hour differences linked to offsets, daylight-saving changes, and travel. No blanket one-hour correction is applied to new API data. |
+| What does “no data” mean? | It stays distinct from a measured zero. The weekly view requires enough observations for a comparison; trend charts leave missing points blank. |
+| How is personal data protected? | The public demo and CI use synthetic fixtures. The private dashboard uses IAP, scoped service identities, and personal Firestore snapshots. No credentials or health records enter this repository. |
+| Did AI help? | On 12 declared synthetic cases, AI gained one expected headline over the fixed template, with much higher latency. This is insufficient to replace the deterministic default; a stronger deterministic editorial baseline is still planned. |
+| What would you improve next? | Measure and reduce private cold-start latency, link weekly values to exact source records, add focused boundary tests, and record actual cloud cost and a Mac-off scheduled run. |
+
+## Before the interview
+
+- Confirm the public CI is green and run the synthetic demo from a clean checkout. Use the private dashboard only if the interview setting permits personal data on screen.
+- Rehearse the five-minute path and the two-minute story. Keep one concrete failure and recovery example ready: an injected Garmin sync failure preserved the previous snapshot and cursor, then replay completed without duplicates.
+- Keep limitations explicit: one historical WHOOP API workout and one recovery remain unclassified; second-user IAP denial, Mac-off operation, actual costs, and provider-side failures need further evidence.

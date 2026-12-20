@@ -5,7 +5,7 @@ from datetime import date, datetime, timedelta, timezone
 from backend.devices import device_records
 from backend.garmin import add_running_detail
 from backend.storage import connect, initialize
-from backend.weekly import weekly_report
+from backend.weekly import recent_comparison, weekly_report, weeks
 
 
 def test_same_run_in_garmin_and_whoop_counts_once(tmp_path):
@@ -67,3 +67,27 @@ def test_week_shows_other_whoop_activities_and_counts_lowercase_gym(tmp_path):
         assert report["metrics"]["gym_minutes"]["delta"] == 30
         assert displayed == ["weightlifting", "walking", "cycling", "dance"]
         assert whoop["total"] == 9  # The WHOOP source view retains its run.
+
+
+def test_weekly_trends_include_hrv_and_resting_hr_without_inventing_missing_values(tmp_path):
+    with connect(tmp_path / "trends.duckdb") as db:
+        initialize(db)
+        monday = date(2026, 12, 7)
+        for index in range(7):
+            wake = datetime.combine(monday + timedelta(days=index), datetime.min.time()).replace(hour=7)
+            onset = wake - timedelta(hours=8)
+            values = [wake, "UTC+01:00", None, onset, wake,
+                      50.0 + index if index < 5 else None,
+                      60.0 + index if index < 5 else None,
+                      40.0 + index if index < 5 else None]
+            db.execute("INSERT INTO whoop_cycles VALUES (?, ?, ?, ?, ?, ?, ?, ?)", values)
+            db.execute("INSERT INTO whoop_sleeps VALUES (?, ?, ?, ?, ?, ?)",
+                       [wake, "UTC+01:00", onset, wake, 420.0, False])
+
+        result = recent_comparison(db, weeks(db, today=date(2026, 12, 20))["weeks"],
+                                   today=date(2026, 12, 20))
+        assert len(result) == 1
+        assert result[0]["metrics"]["hrv"]["value"] == 62
+        assert result[0]["metrics"]["resting_hr"]["value"] == 42
+        assert result[0]["metrics"]["hrv"]["samples"] == 5
+        assert result[0]["metrics"]["hrv"]["delta"] is None

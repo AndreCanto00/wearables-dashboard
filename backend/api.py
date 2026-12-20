@@ -14,6 +14,10 @@ from .weekly import current_day, monday, recent_comparison, weekly_report, weeks
 app = FastAPI(title="Training and Recovery Dashboard")
 
 
+def cloud_project():
+    return os.environ["WEARABLES_GCP_PROJECT"]
+
+
 @app.get("/api/weeks")
 def get_weeks():
     if not database_path().is_file():
@@ -59,7 +63,7 @@ if os.environ.get("WEARABLES_CLOUD") == "1":
     def source_status():
         from google.cloud import firestore
 
-        manifest = firestore.Client(project=os.environ["WEARABLES_GCP_PROJECT"]).collection("wearables").document("manifest").get()
+        manifest = firestore.Client(project=cloud_project()).collection("wearables").document("manifest").get()
         if not manifest.exists:
             raise HTTPException(status_code=503, detail="Private data temporarily unavailable")
         state = manifest.to_dict()
@@ -108,7 +112,7 @@ if os.environ.get("WEARABLES_CLOUD") == "1":
                 compressed, checksum = encode_batch(batch)
             except (OSError, ValueError) as error:
                 raise HTTPException(status_code=422, detail=str(error)) from None
-        return FirestoreWhoopStore(firestore.Client(project=os.environ["WEARABLES_GCP_PROJECT"])).publish(compressed, checksum)
+        return FirestoreWhoopStore(firestore.Client(project=cloud_project())).publish(compressed, checksum)
 
 
 frontend = Path(__file__).resolve().parents[1] / "frontend/dist"

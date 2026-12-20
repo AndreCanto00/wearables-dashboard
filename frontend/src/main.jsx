@@ -32,6 +32,76 @@ const comparisonColumns = [
   { ...metricList[2], label: "Median recovery" },
 ];
 
+const trendColumns = [runMetric, ...metricList];
+
+function TrendChart({ column, weeks, selection }) {
+  const history = [...weeks].reverse();
+  const values = history.map((week) => week.metrics[column.key]?.value ?? null);
+  const present = values.filter((value) => value !== null);
+  const floor = present.length
+    ? Math.min(...present, ...(column.key === "run_km" || column.key === "gym_minutes" ? [0] : [])) : 0;
+  const ceiling = present.length ? Math.max(...present) : 0;
+  const span = Math.max(ceiling - floor, 1);
+  const points = values.map((value, index) => value === null ? null : ({
+    x: 16 + index * 268 / Math.max(history.length - 1, 1),
+    y: 108 - (value - floor) / span * 80,
+    value,
+  }));
+  const segments = [];
+  for (const [index, point] of points.entries()) {
+    if (point) {
+      if (!segments.length || points[index - 1] === null) segments.push([]);
+      segments[segments.length - 1].push(point);
+    }
+  }
+  const description = history.map((week, index) =>
+    `${week.start}: ${values[index] === null ? "no data" : column.format(values[index])}`,
+  ).join("; ");
+
+  return (
+    <figure className="trend-card">
+      <figcaption>{column.label}</figcaption>
+      {present.length ? (
+        <>
+          <div className="trend-headline">{values.at(-1) === null ? "No data this week" : column.format(values.at(-1))}</div>
+          <svg viewBox="0 0 300 130" role="img" aria-label={`${column.label}, weekly values: ${description}`}>
+            <path d="M16 108H284" className="trend-axis" />
+            {segments.map((segment, index) => segment.length > 1 && (
+              <polyline key={index} points={segment.map(({ x, y }) => `${x},${y}`).join(" ")} className="trend-line" />
+            ))}
+            {points.map((point, index) => point && (
+              <circle key={history[index].start} cx={point.x} cy={point.y}
+                r={history[index].start === selection ? 5 : 3.5}
+                className={history[index].start === selection ? "trend-dot selected" : "trend-dot"}>
+                <title>{`${weekLabel(history[index])}: ${column.format(point.value)}`}</title>
+              </circle>
+            ))}
+          </svg>
+          <div className="trend-range"><span>{dateFormat(shortDate, history[0].start)}</span>
+            <span>{dateFormat(shortDate, history.at(-1).start)}</span></div>
+          <p className="trend-scale">Range: {column.format(floor)} to {column.format(ceiling)}</p>
+        </>
+      ) : <p className="trend-empty">No data in this period</p>}
+    </figure>
+  );
+}
+
+function WeeklyTrends({ weeks, selection }) {
+  if (!weeks.length) return null;
+  const columns = trendColumns.filter(({ key }) => weeks.some((week) => key in week.metrics));
+  return (
+    <section className="weekly-trends" aria-labelledby="trends-title">
+      <div className="trends-heading"><span className="eyebrow">History / 02</span>
+        <h2 id="trends-title">Weekly trends</h2>
+        <p>Absolute weekly values across the last {weeks.length} complete weeks. Sleep, recovery, HRV and resting HR use the weekly median.</p>
+      </div>
+      <div className="trend-grid">{columns.map((column) => (
+        <TrendChart key={column.key} column={column} weeks={weeks} selection={selection} />
+      ))}</div>
+    </section>
+  );
+}
+
 function MetricChart({ column, weeks, selection, onSelect }) {
   const scale = Math.max(1, ...weeks.map((week) => Math.abs(week.metrics[column.key].delta ?? 0)));
   const limit = Math.ceil(scale);
@@ -82,7 +152,7 @@ function WeekComparison({ weeks, selection, onSelect }) {
     <section className="week-comparison" aria-labelledby="comparison-title">
       <div className="comparison-heading">
         <div>
-          <span className="eyebrow">History / 03</span>
+          <span className="eyebrow">History / 04</span>
           <h2 id="comparison-title">Weekly comparison</h2>
           <p>{weeks.length === 1 ? "Latest complete week" : `Last ${weeks.length} complete weeks`}. Changes are measured against the median of the previous four weeks.</p>
         </div>
@@ -231,7 +301,7 @@ function Timeline({ days, showRuns }) {
   return (
     <section className="timeline" aria-labelledby="timeline-title">
       <div className="timeline-heading">
-        <div><span className="eyebrow">Activity / 02</span><h2 id="timeline-title">Day by day</h2></div>
+        <div><span className="eyebrow">Activity / 03</span><h2 id="timeline-title">Day by day</h2></div>
         <p>WHOOP activities excluding runs. Sleep is shown on the day you wake up.</p>
       </div>
       <table className={showRuns ? "with-runs" : undefined}>
@@ -345,6 +415,7 @@ function WeekView() {
                 {detailMetrics.map((definition) => <MetricCard key={definition.key} definition={definition}
                   metric={selectedWeek.metrics[definition.key]} />)}
               </div>
+              <WeeklyTrends weeks={comparison} selection={selection} />
               <Timeline days={selectedWeek.days} showRuns={hasGarmin} />
               {!!comparison.length && <WeekComparison weeks={comparison} selection={selection} onSelect={openComparisonWeek} />}
               <footer>

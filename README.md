@@ -1,8 +1,8 @@
 # Training and recovery
 
-A weekly dashboard for Garmin running, WHOOP workouts, sleep, and recovery. This repository contains **code, tests, and synthetic data only**. Personal dashboard data and credentials are private.
+A weekly dashboard for Garmin running, WHOOP workouts, sleep, and recovery. Six trend charts show weekly running, gym time, sleep, recovery, HRV, and resting heart rate. This repository contains **code, tests, and synthetic data only**. Personal dashboard data and credentials are private.
 
-[Case study](CASE-STUDY.md) · [Architecture](ARCHITECTURE.md) · [Offline benchmark](portfolio/index.html) · [Per-case results](portfolio/benchmark.json)
+[Case study](CASE-STUDY.md) · [Interview guide](INTERVIEW.md) · [Architecture](ARCHITECTURE.md) · [Offline benchmark](portfolio/index.html) · [Per-case results](portfolio/benchmark.json)
 
 Published under the [MIT license](LICENSE).
 
@@ -40,7 +40,7 @@ npm --prefix frontend ci
 npm --prefix frontend run build
 ```
 
-The 65 tests use fixtures and simulated clients. GitHub Actions runs these checks and generates the synthetic demo database; it has no secrets or access to personal accounts.
+The 69 tests use fixtures and simulated clients. GitHub Actions runs these checks and generates the synthetic demo database; it has no secrets or access to personal accounts.
 
 ## How it works
 

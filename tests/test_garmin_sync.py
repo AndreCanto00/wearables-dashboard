@@ -75,7 +75,7 @@ def test_sync_upsert_resume_and_rollback(tmp_path):
 
 
 def test_repeated_page_rejected():
-    with pytest.raises(ValueError, match="ripetuto"):
+    with pytest.raises(ValueError, match="[Rr]epeated"):
         fetch_recent(Client(repeat=True), date(2026, 12, 10), date(2026, 12, 12))
 
 
@@ -136,6 +136,6 @@ def test_concurrent_cursor_change_rejected(tmp_path):
                        [date(2026, 12, 12), datetime.now(timezone.utc)])
         return {1002: PAGES["2026-12-10:2026-12-12"][0][1]}
 
-    with pytest.raises(RuntimeError, match="concorrente"):
+    with pytest.raises(RuntimeError, match="Concurrent"):
         sync_window(Client(), path, end=date(2026, 12, 12), overlap_days=0, fetch=competing_fetch)
     assert snapshot(path) == ([(1001, 5000.0)], [(date(2026, 12, 12), 1)])

@@ -30,7 +30,7 @@ def build_database(path, garmin_rows, whoop_batch=None, whoop_api_state=None,
                 "INSERT INTO garmin_activities VALUES (?, ?, ?, ?, ?, ?, ?, ?)", garmin_rows,
             )
         if whoop_api_active and whoop_api_state is None:
-            raise ValueError("Snapshot WHOOP API attivo mancante")
+            raise ValueError("Active WHOOP API snapshot is missing")
         visible_whoop = (project_api_to_dashboard(whoop_api_state, whoop_batch)
                          if whoop_api_active else whoop_batch)
         for kind, rows in (visible_whoop or {}).items():
@@ -52,43 +52,43 @@ class CloudReadModel:
         with self.lock:
             manifest = self.client.collection("wearables").document("manifest").get()
             if not manifest.exists:
-                raise ValueError("Manifest Garmin assente")
+                raise ValueError("Garmin manifest is missing")
             state = manifest.to_dict()
             identifier = state.get("garmin_active")
             if not identifier:
-                raise ValueError("Snapshot Garmin assente")
+                raise ValueError("Garmin snapshot is missing")
             whoop_identifier = state.get("whoop_active")
             api_identifier = state.get("whoop_api_active")
             presentation_csv = (state.get("whoop_api_presentation_csv")
                                 if api_identifier else whoop_identifier)
             if api_identifier and not presentation_csv:
-                raise ValueError("Riferimento CSV di presentazione WHOOP mancante")
+                raise ValueError("WHOOP presentation CSV reference is missing")
             version = (identifier, presentation_csv, api_identifier)
             if version == self.active and self.path.is_file():
                 return
             snapshot = self.client.collection("garmin_snapshots").document(identifier).get()
             if not snapshot.exists:
-                raise ValueError("Snapshot Garmin attivo assente")
+                raise ValueError("Active Garmin snapshot is missing")
             data = snapshot.to_dict()
             compressed = data.get("compressed")
             if not isinstance(compressed, bytes) or hashlib.sha256(compressed).hexdigest() != data.get("sha256"):
-                raise ValueError("Checksum snapshot Garmin non valido")
+                raise ValueError("Invalid Garmin snapshot checksum")
             rows = decode_rows(compressed)
             whoop_batch = None
             if presentation_csv:
                 whoop = self.client.collection("whoop_snapshots").document(presentation_csv).get()
                 if not whoop.exists:
-                    raise ValueError("Snapshot WHOOP attivo assente")
+                    raise ValueError("Active WHOOP snapshot is missing")
                 whoop_data = whoop.to_dict()
                 whoop_compressed = whoop_data.get("compressed")
                 if not isinstance(whoop_compressed, bytes) or hashlib.sha256(whoop_compressed).hexdigest() != whoop_data.get("sha256"):
-                    raise ValueError("Checksum snapshot WHOOP non valido")
+                    raise ValueError("Invalid WHOOP snapshot checksum")
                 whoop_batch = decode_batch(whoop_compressed)
             whoop_api_state = None
             if api_identifier:
                 api = self.client.collection("whoop_api_snapshots").document(api_identifier).get()
                 if not api.exists:
-                    raise ValueError("Snapshot WHOOP API attivo assente")
+                    raise ValueError("Active WHOOP API snapshot is missing")
                 api_data = api.to_dict()
                 whoop_api_state = decode_snapshot(api_data.get("compressed"), api_data.get("sha256"))
             self.path.parent.mkdir(parents=True, exist_ok=True)
@@ -118,5 +118,5 @@ async def refresh_private_read_model(request, call_next):
             model.refresh()
         except Exception:
             # Keep source records and credentials out of HTTP responses.
-            return JSONResponse({"detail": "Dati privati temporaneamente non disponibili"}, status_code=503)
+            return JSONResponse({"detail": "Private data temporarily unavailable"}, status_code=503)
     return await call_next(request)

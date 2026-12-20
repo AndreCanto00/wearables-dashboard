@@ -69,7 +69,7 @@ def test_candidate_publication_keeps_csv_pointer_and_rejects_stale_version(monke
     assert version == 1 and state == empty_state()
     assert client.data[("wearables", "manifest")]["garmin_active"] == "synthetic-garmin"
     before = len(client.data)
-    with pytest.raises(RuntimeError, match="concorrente"):
+    with pytest.raises(RuntimeError, match="Concurrent"):
         store.publish_candidate(expected_version=0, compressed=blob, checksum=checksum)
     assert len(client.data) == before
     assert store.purge_candidate(expected_version=1) == 1
@@ -92,7 +92,7 @@ def test_activation_followup_sync_rollback_and_active_deletion(monkeypatch):
     blob, checksum = encode_snapshot(state)
     store.publish_candidate(expected_version=0, compressed=blob, checksum=checksum)
     first = client.data[("wearables", "manifest")]["whoop_api_candidate"]
-    with pytest.raises(ValueError, match="cambiato"):
+    with pytest.raises(ValueError, match="changed"):
         store.activate_candidate(expected_version=0)
     store.activate_candidate(expected_version=1)
     assert client.data[("wearables", "manifest")]["whoop_api_active"] == first

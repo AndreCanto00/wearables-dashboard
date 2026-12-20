@@ -30,13 +30,13 @@ def exchange_code(client_id, client_secret, code, redirect_uri, *, opener=urllib
     except urllib.error.HTTPError as error:
         raise ValueError(oauth_error_summary(error)) from None
     except (OSError, ValueError, TypeError):
-        raise ValueError("WHOOP OAuth authorization non valida") from None
+        raise ValueError("Invalid WHOOP OAuth authorization") from None
     return _validated_bundle(body)
 
 
 def _validated_bundle(body):
     if not isinstance(body, dict):
-        raise ValueError("WHOOP OAuth risposta non valida")
+        raise ValueError("Invalid WHOOP OAuth response")
     access = body.get("access_token")
     renewed = body.get("refresh_token")
     expires = body.get("expires_in")
@@ -70,7 +70,7 @@ def refresh_tokens(client_id, client_secret, refresh_token, *, opener=urllib.req
     except urllib.error.HTTPError as error:
         raise ValueError(oauth_error_summary(error)) from None
     except (OSError, ValueError, TypeError):
-        raise ValueError("WHOOP OAuth refresh non valido") from None
+        raise ValueError("Invalid WHOOP OAuth refresh") from None
     try:
         return _validated_bundle(body)
     except ValueError:

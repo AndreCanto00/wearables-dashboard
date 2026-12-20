@@ -19,7 +19,7 @@ def require_scheduler_stopped(*, run=subprocess.run):
     jobs = json.loads(result.stdout)
     for job in jobs:
         if job.get("name", "").endswith("/jobs/wearables-whoop-1000") and job.get("state") != "PAUSED":
-            raise RuntimeError("Scheduler WHOOP deve essere sospeso prima della cancellazione")
+            raise RuntimeError("Pause WHOOP Scheduler before deletion")
 
 
 def delete_candidate(client, secrets_client, *, lease_class=FirestoreWhoopLease,
@@ -42,7 +42,7 @@ def main():
     parser.add_argument("--confirm-delete", action="store_true")
     args = parser.parse_args()
     if not args.confirm_delete:
-        parser.exit(2, "Richiesto --confirm-delete; nessuna modifica eseguita.\n")
+        parser.exit(2, "--confirm-delete is required; no changes were made.\n")
     guard()
     require_scheduler_stopped()
     from google.cloud import firestore, secretmanager

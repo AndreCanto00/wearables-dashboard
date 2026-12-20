@@ -20,24 +20,24 @@ REPLAY_DAYS = 30
 def history_start_from_csv(batch):
     starts = [row[0] for kind in ("cycles", "sleeps", "workouts") for row in batch[kind]]
     if not starts:
-        raise ValueError("Storico CSV WHOOP vuoto")
+        raise ValueError("WHOOP CSV history is empty")
     return (min(starts).date() - timedelta(days=2)).isoformat() + "T00:00:00Z"
 
 
 def cloud_history_start(client):
     manifest = client.collection("wearables").document("manifest").get()
     if not manifest.exists:
-        raise ValueError("Manifest WHOOP mancante")
+        raise ValueError("WHOOP manifest is missing")
     active = manifest.to_dict().get("whoop_active")
     if not active:
-        raise ValueError("Snapshot WHOOP CSV mancante")
+        raise ValueError("WHOOP CSV snapshot is missing")
     snapshot = client.collection("whoop_snapshots").document(active).get()
     if not snapshot.exists:
-        raise ValueError("Snapshot WHOOP CSV assente")
+        raise ValueError("WHOOP CSV snapshot is missing")
     value = snapshot.to_dict()
     compressed = value.get("compressed")
     if not isinstance(compressed, bytes) or hashlib.sha256(compressed).hexdigest() != value.get("sha256"):
-        raise ValueError("Checksum WHOOP CSV non valido")
+        raise ValueError("Invalid WHOOP CSV checksum")
     return history_start_from_csv(decode_batch(compressed))
 
 
@@ -48,7 +48,7 @@ def sync_start(history_start, cursor, now):
         return historical.isoformat()
     previous = datetime.fromisoformat(cursor.replace("Z", "+00:00"))
     if previous.tzinfo is None or now.tzinfo is None or previous > now:
-        raise ValueError("Cursore WHOOP API non valido")
+        raise ValueError("Invalid WHOOP API cursor")
     return max(historical, previous - timedelta(days=REPLAY_DAYS)).isoformat()
 
 

@@ -68,7 +68,7 @@ def project_api_to_dashboard(state, csv_batch):
     sleeps = []
     for api_id, sleep in records["sleeps"].items():
         if sleep["cycle_api_id"] not in cycle_keys:
-            raise ValueError("Sonno API senza ciclo")
+            raise ValueError("API sleep has no cycle")
         old = sleep_csv.get(api_id)
         start, end = (old[0], old[1]) if old else (
             _local(sleep["start_utc"]), _local(sleep["end_utc"]),
@@ -80,9 +80,9 @@ def project_api_to_dashboard(state, csv_batch):
     recovery = {}
     for row in records["recovery"].values():
         if row["cycle_api_id"] not in cycle_keys or row["sleep_api_id"] not in sleep_times:
-            raise ValueError("Recupero API senza ciclo o sonno")
+            raise ValueError("API recovery has no cycle or sleep")
         if row["cycle_api_id"] in recovery:
-            raise ValueError("Recupero API duplicato")
+            raise ValueError("Duplicate API recovery")
         recovery[row["cycle_api_id"]] = row
 
     cycle_rows = []
@@ -117,5 +117,5 @@ def project_api_to_dashboard(state, csv_batch):
     for kind, rows, key_size in (("cycles", cycle_rows, 2),
                                  ("sleeps", sleeps, 4), ("workouts", workouts, 5)):
         if len({row[:key_size] for row in rows}) != len(rows):
-            raise ValueError(f"Proiezione WHOOP {kind} non univoca")
+            raise ValueError(f"Nonunique WHOOP {kind} projection")
     return {"cycles": cycle_rows, "sleeps": sleeps, "workouts": workouts}

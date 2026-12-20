@@ -71,7 +71,7 @@ def test_bootstrap_snapshot_is_valid_and_private(tmp_path):
     os.chmod(path, 0o600)
     assert read_private_snapshot(path) == compressed
     os.chmod(path, 0o644)
-    with pytest.raises(ValueError, match="non privato"):
+    with pytest.raises(ValueError, match="not private"):
         read_private_snapshot(path)
 
 
@@ -165,5 +165,5 @@ def test_complete_whoop_csv_batch_is_required(tmp_path):
     assert {kind: len(rows) for kind, rows in batch.items()} == {"cycles": 1, "sleeps": 1, "workouts": 1}
     assert decode_batch(encode_batch(batch)[0]) == batch
     (tmp_path / "sleeps.csv").write_text("Cycle start time,Cycle timezone,Sleep onset,Wake onset,Asleep duration (min),Nap\n")
-    with pytest.raises(ValueError, match="senza cicli o sonni"):
+    with pytest.raises(ValueError, match="no cycles or sleeps"):
         parse_batch(tmp_path)

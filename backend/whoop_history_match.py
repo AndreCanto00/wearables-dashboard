@@ -27,7 +27,7 @@ def match_history(api_rows, csv_rows, *, csv_offset_index, allow_csv_unmatched=F
     for api in api_rows:
         api_id = api["api_id"]
         if api_id in seen_ids:
-            raise ValueError("ID API WHOOP ripetuto")
+            raise ValueError("Repeated WHOOP API ID")
         seen_ids.add(api_id)
         start = datetime.fromisoformat(api["start_local_api"]).replace(microsecond=0)
         end = datetime.fromisoformat(api["end_local_api"]).replace(microsecond=0)
@@ -37,14 +37,14 @@ def match_history(api_rows, csv_rows, *, csv_offset_index, allow_csv_unmatched=F
             candidates = [index for index in shifted if
                           _offset_minutes(csv_rows[index][csv_offset_index]) - _offset_minutes(api["api_offset"]) == 60]
         if len(candidates) > 1:
-            raise ValueError("Abbinamento WHOOP ambiguo")
+            raise ValueError("Ambiguous WHOOP match")
         if not candidates:
             extras.append(api_id)
             continue
         index = candidates[0]
         if index in matched:
-            raise ValueError("Due ID API WHOOP per lo stesso record CSV")
+            raise ValueError("Two WHOOP API IDs for one CSV record")
         matched[index] = api_id
     if not allow_csv_unmatched and len(matched) != len(csv_rows):
-        raise ValueError("Record CSV WHOOP senza ID API")
+        raise ValueError("WHOOP CSV record has no API ID")
     return matched, extras

@@ -25,6 +25,6 @@ def test_repeated_window_and_corrected_time_keep_one_api_record():
 
 def test_extra_api_record_is_kept_and_invalid_batch_is_atomic():
     state = merge_by_api_id(empty(), batch(workouts=[{"api_id": "synthetic-extra", "start": "09:00"}]))
-    with pytest.raises(ValueError, match="ripetuto"):
+    with pytest.raises(ValueError, match="[Rr]epeated"):
         merge_by_api_id(state, batch(workouts=[{"api_id": "synthetic-2"}, {"api_id": "synthetic-2"}]))
     assert set(state["workouts"]) == {"synthetic-extra"}

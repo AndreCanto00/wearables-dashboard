@@ -28,5 +28,5 @@ def test_replay_never_starts_before_history_and_rejects_future_cursor():
     history = "2026-12-01T00:00:00Z"
     now = datetime(2026, 12, 20, 9, tzinfo=timezone.utc)
     assert sync_start(history, "2026-12-10T09:00:00Z", now) == "2026-12-01T00:00:00+00:00"
-    with pytest.raises(ValueError, match="Cursore"):
+    with pytest.raises(ValueError, match="cursor"):
         sync_start(history, "2026-12-21T09:00:00Z", now)

@@ -34,7 +34,7 @@ def test_token_rotation_keeps_new_version_and_destroys_old():
     assert new.endswith("/2")
     assert client.destroyed == {1}
     assert store.read_latest() == (new, "synthetic-new")
-    with pytest.raises(RuntimeError, match="altro run"):
+    with pytest.raises(RuntimeError, match="another run"):
         store.rotate(old, "synthetic-third")
 
 

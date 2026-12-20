@@ -42,9 +42,9 @@ def test_lease_rejects_overlap_and_stale_release(monkeypatch):
     monkeypatch.setattr(firestore, "transactional", lambda function: function)
     lease = FirestoreWhoopLease(Client())
     owner = lease.acquire()
-    with pytest.raises(RuntimeError, match="già in esecuzione"):
+    with pytest.raises(RuntimeError, match="already running"):
         lease.acquire()
-    with pytest.raises(RuntimeError, match="non più posseduta"):
+    with pytest.raises(RuntimeError, match="no longer owned"):
         lease.release("different-owner")
     lease.release(owner)
     assert lease.acquire() != owner

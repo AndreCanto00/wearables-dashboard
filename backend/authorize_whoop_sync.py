@@ -16,9 +16,9 @@ def authorize(*, path=TOKEN_PATH, get_code=oauth_code, exchange=exchange_code):
     config = credentials()
     path = Path(path).expanduser().resolve()
     if path.exists():
-        raise ValueError("Token WHOOP sync locale già presente; non sovrascritto")
+        raise ValueError("Local WHOOP sync token already exists; it was not overwritten")
     if not path.parent.is_dir() or path.parent.stat().st_mode & 0o077:
-        raise ValueError("Directory credenziali WHOOP non privata")
+        raise ValueError("WHOOP credentials directory is not private")
     with tempfile.TemporaryDirectory(prefix="whoop-oauth-") as temp:
         cert, key = Path(temp) / "cert.pem", Path(temp) / "key.pem"
         subprocess.run([
@@ -40,8 +40,8 @@ def main():
     try:
         path = authorize()
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
-        raise SystemExit(f"Autorizzazione WHOOP sync non completata: {error}") from None
-    print(f"Refresh token WHOOP salvato solo nel file privato {path}; nessun upload cloud.")
+        raise SystemExit(f"WHOOP sync authorization did not complete: {error}") from None
+    print(f"WHOOP refresh token saved only in the private file {path}; no cloud upload.")
 
 
 if __name__ == "__main__":

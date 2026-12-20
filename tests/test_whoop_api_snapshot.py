@@ -23,8 +23,8 @@ def test_snapshot_is_deterministic_and_contains_only_normalized_fields():
 def test_snapshot_rejects_unexpected_fields_and_bad_checksum():
     state = empty_state()
     state["records"]["recovery"]["7"] = {"api_id": "7", "token": "synthetic-secret"}
-    with pytest.raises(ValueError, match="Campi"):
+    with pytest.raises(ValueError, match="fields"):
         encode_snapshot(state)
     blob, _ = encode_snapshot(empty_state())
-    with pytest.raises(ValueError, match="Checksum"):
+    with pytest.raises(ValueError, match="checksum"):
         decode_snapshot(blob, "wrong")

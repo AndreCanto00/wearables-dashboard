@@ -14,11 +14,11 @@ ROOT = Path(__file__).resolve().parents[1]
 def read_private_snapshot(path):
     path = path.expanduser().resolve(strict=True)
     if path.is_relative_to(ROOT):
-        raise ValueError("Lo snapshot personale deve stare fuori dal progetto")
+        raise ValueError("The personal snapshot must stay outside the project")
     if not path.is_file() or path.stat().st_size > MAX_COMPRESSED:
-        raise ValueError("Snapshot Garmin mancante o troppo grande")
+        raise ValueError("Garmin snapshot is missing or too large")
     if path.stat().st_uid != os.getuid() or path.stat().st_mode & 0o077:
-        raise ValueError("Snapshot Garmin non privato: richiesti proprietario corrente e permessi 0600")
+        raise ValueError("Garmin snapshot is not private: current owner and 0600 permissions are required")
     content = path.read_bytes()
     decode_rows(content)
     return content
@@ -28,10 +28,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--snapshot", type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument("--confirm-transfer", action="store_true",
-                        help="Usare solo dopo l'approvazione del trasferimento personale a GCP")
+                        help="Use only after approval of the personal data transfer to GCP")
     args = parser.parse_args()
     if not args.confirm_transfer:
-        parser.error("Manca --confirm-transfer: nessun dato è stato inviato")
+        parser.error("Missing --confirm-transfer: no data was sent")
     try:
         content = read_private_snapshot(args.snapshot)
     except (OSError, ValueError) as error:

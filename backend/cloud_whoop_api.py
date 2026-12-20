@@ -16,17 +16,17 @@ class FirestoreWhoopApiStore:
     def read_candidate(self):
         manifest = self.manifest.get()
         if not manifest.exists:
-            raise ValueError("Manifest cloud mancante")
+            raise ValueError("Cloud manifest is missing")
         metadata = manifest.to_dict()
         version = metadata.get("whoop_api_candidate_version", 0)
         identifier = metadata.get("whoop_api_candidate")
         if not identifier:
             if version != 0:
-                raise ValueError("Versione WHOOP API senza snapshot")
+                raise ValueError("WHOOP API version has no snapshot")
             return 0, empty_state()
         snapshot = self.snapshots.document(identifier).get()
         if not snapshot.exists:
-            raise ValueError("Snapshot WHOOP API candidato assente")
+            raise ValueError("Candidate WHOOP API snapshot is missing")
         data = snapshot.to_dict()
         return version, decode_snapshot(data.get("compressed"), data.get("sha256"))
 
@@ -42,11 +42,11 @@ class FirestoreWhoopApiStore:
         def commit(tx):
             current = self.manifest.get(transaction=tx)
             if not current.exists or current.to_dict().get("whoop_api_candidate_version", 0) != expected_version:
-                raise RuntimeError("Sync WHOOP API concorrente: versione cambiata")
+                raise RuntimeError("Concurrent WHOOP API sync: version changed")
             previous = current.to_dict().get("whoop_api_candidate")
             active = current.to_dict().get("whoop_api_active")
             if active and active != previous:
-                raise RuntimeError("Snapshot WHOOP API attivo diverso dal candidato")
+                raise RuntimeError("Active WHOOP API snapshot differs from the candidate")
             tx.set(reference, {"compressed": compressed, "sha256": checksum,
                                "schema_version": 2, "created_at": datetime.now(timezone.utc)})
             update = {"whoop_api_candidate": identifier,
@@ -66,17 +66,17 @@ class FirestoreWhoopApiStore:
 
         version, state = self.read_candidate()
         if version != expected_version or not state["records"]["cycles"]:
-            raise ValueError("Candidato WHOOP API mancante o cambiato")
+            raise ValueError("WHOOP API candidate is missing or changed")
 
         @firestore.transactional
         def commit(tx):
             current = self.manifest.get(transaction=tx)
             if not current.exists:
-                raise ValueError("Manifest WHOOP mancante")
+                raise ValueError("WHOOP manifest is missing")
             data = current.to_dict()
             if (data.get("whoop_api_candidate_version", 0) != expected_version
                     or not data.get("whoop_api_candidate") or not data.get("whoop_active")):
-                raise RuntimeError("Candidato WHOOP API cambiato o CSV assente")
+                raise RuntimeError("WHOOP API candidate changed or CSV is missing")
             tx.set(self.manifest, {"whoop_api_active": data["whoop_api_candidate"],
                                    "whoop_api_presentation_csv": data["whoop_active"],
                                    "whoop_api_activated_at": datetime.now(timezone.utc)}, merge=True)
@@ -91,7 +91,7 @@ class FirestoreWhoopApiStore:
         def commit(tx):
             current = self.manifest.get(transaction=tx)
             if not current.exists or not current.to_dict().get("whoop_active"):
-                raise ValueError("Snapshot WHOOP CSV assente")
+                raise ValueError("WHOOP CSV snapshot is missing")
             tx.set(self.manifest, {"whoop_api_active": None,
                                    "whoop_api_presentation_csv": None}, merge=True)
 
@@ -105,7 +105,7 @@ class FirestoreWhoopApiStore:
         def clear(tx):
             current = self.manifest.get(transaction=tx)
             if not current.exists or current.to_dict().get("whoop_api_candidate_version", 0) != expected_version:
-                raise RuntimeError("WHOOP API cambiata durante la cancellazione")
+                raise RuntimeError("WHOOP API state changed during deletion")
             tx.set(self.manifest, {"whoop_api_active": None,
                                    "whoop_api_presentation_csv": None,
                                    "whoop_api_candidate": None,
@@ -128,9 +128,9 @@ class FirestoreWhoopApiStore:
         def clear(tx):
             current = self.manifest.get(transaction=tx)
             if not current.exists or current.to_dict().get("whoop_api_candidate_version", 0) != expected_version:
-                raise RuntimeError("WHOOP API cambiata durante la cancellazione")
+                raise RuntimeError("WHOOP API state changed during deletion")
             if current.to_dict().get("whoop_api_active"):
-                raise RuntimeError("Snapshot WHOOP API attivo: cancellazione non sicura")
+                raise RuntimeError("Active WHOOP API snapshot makes deletion unsafe")
             tx.set(self.manifest, {"whoop_api_candidate": None,
                                    "whoop_api_candidate_version": 0,
                                    "whoop_api_candidate_cursor": None,

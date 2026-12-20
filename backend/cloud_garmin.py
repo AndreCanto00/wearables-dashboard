@@ -11,10 +11,10 @@ from .sync_garmin import decode_api_activity
 
 def sync_cloud(client, store, *, end, overlap_days=7, window_days=30, fetch=fetch_recent):
     if overlap_days < 0 or not 1 <= window_days <= 90:
-        raise ValueError("Finestra o sovrapposizione non valida")
+        raise ValueError("Invalid window or overlap")
     version, cursor, existing = store.read()
     if cursor is None:
-        raise ValueError("Snapshot Garmin iniziale mancante")
+        raise ValueError("Initial Garmin snapshot is missing")
     start = cursor - timedelta(days=overlap_days - 1)
     if start > end:
         start = end - timedelta(days=overlap_days)
@@ -26,7 +26,7 @@ def sync_cloud(client, store, *, end, overlap_days=7, window_days=30, fetch=fetc
         for raw in fetch(client, start, finish).values():
             record = decode_api_activity(raw)
             if record[0] in batch and batch[record[0]] != record:
-                raise ValueError("activityId API ripetuto con valori diversi")
+                raise ValueError("Repeated API activityId with different values")
             batch[record[0]] = record
         start = finish + timedelta(days=1)
     merged = {row[0]: row for row in existing}
@@ -47,18 +47,18 @@ class FirestoreGarminStore:
     def read(self):
         manifest = self.manifest.get()
         if not manifest.exists:
-            raise ValueError("Manifest cloud mancante: importa prima lo snapshot verificato")
+            raise ValueError("Cloud manifest is missing: import the verified snapshot first")
         state = manifest.to_dict()
         active = state.get("garmin_active")
         if not active:
-            raise ValueError("Snapshot Garmin iniziale mancante")
+            raise ValueError("Initial Garmin snapshot is missing")
         snapshot = self.snapshots.document(active).get()
         if not snapshot.exists:
-            raise ValueError("Snapshot Garmin attivo mancante")
+            raise ValueError("Active Garmin snapshot is missing")
         data = snapshot.to_dict()
         compressed = data.get("compressed")
         if hashlib.sha256(compressed).hexdigest() != data.get("sha256"):
-            raise ValueError("Checksum snapshot Garmin non valido")
+            raise ValueError("Invalid Garmin snapshot checksum")
         from datetime import date
         return state["garmin_version"], date.fromisoformat(state["garmin_cursor"]), decode_rows(compressed)
 
@@ -66,7 +66,7 @@ class FirestoreGarminStore:
         from google.cloud import firestore
 
         if hashlib.sha256(compressed).hexdigest() != checksum:
-            raise ValueError("Checksum Garmin non valido")
+            raise ValueError("Invalid Garmin checksum")
         decode_rows(compressed)
         identifier = uuid.uuid4().hex
         snapshot_ref = self.snapshots.document(identifier)
@@ -76,7 +76,7 @@ class FirestoreGarminStore:
         def commit(tx):
             current = self.manifest.get(transaction=tx)
             if not current.exists or current.to_dict().get("garmin_version") != expected_version:
-                raise RuntimeError("Sync Garmin concorrente: versione cambiata")
+                raise RuntimeError("Concurrent Garmin sync: version changed")
             tx.set(snapshot_ref, {"compressed": compressed, "sha256": checksum,
                                   "schema_version": 1, "created_at": datetime.now(timezone.utc)})
             tx.set(self.manifest, {"garmin_active": identifier,
@@ -101,7 +101,7 @@ class FirestoreGarminStore:
         def commit(tx):
             current = self.manifest.get(transaction=tx)
             if current.exists and current.to_dict().get("garmin_active"):
-                raise RuntimeError("Snapshot Garmin cloud già presente")
+                raise RuntimeError("A cloud Garmin snapshot already exists")
             tx.set(snapshot_ref, {"compressed": compressed, "sha256": checksum,
                                   "schema_version": 1, "created_at": datetime.now(timezone.utc)})
             tx.set(self.manifest, {"garmin_active": identifier, "garmin_version": 1,

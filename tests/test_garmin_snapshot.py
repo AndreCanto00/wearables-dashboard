@@ -27,5 +27,5 @@ def test_snapshot_is_minimal_deterministic_and_private(tmp_path):
 def test_personal_snapshot_cannot_be_written_under_project(tmp_path):
     db_path = tmp_path / "sample.duckdb"
     db_with_archive(db_path)
-    with pytest.raises(ValueError, match="fuori dal progetto"):
+    with pytest.raises(ValueError, match="outside the project"):
         export_snapshot(db_path, __import__("pathlib").Path(__file__).parents[1] / "unsafe.gz")

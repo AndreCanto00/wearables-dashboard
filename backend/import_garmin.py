@@ -17,17 +17,17 @@ def numeric(value):
     if value is None:
         return None
     if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0:
-        raise ValueError("atteso un numero finito e non negativo")
+        raise ValueError("expected a finite nonnegative number")
     return value
 
 
 def decode_activity(raw):
     identifier = raw["activityId"]
     if isinstance(identifier, bool) or not isinstance(identifier, int) or identifier <= 0:
-        raise ValueError("activityId non valido")
+        raise ValueError("Invalid activityId")
     kind = raw["activityType"]
     if not isinstance(kind, str) or not kind.strip():
-        raise ValueError("activityType non valido")
+        raise ValueError("Invalid activityType")
     absolute = datetime.fromtimestamp(numeric(raw["startTimeGmt"]) / 1000, tz=timezone.utc)
     local_value = numeric(raw.get("startTimeLocal"))
     local = (
@@ -48,7 +48,7 @@ def decode_activity(raw):
 def import_garmin(folder, target):
     paths = sorted(folder.rglob("*_summarizedActivities.json"))
     if not paths:
-        raise ValueError("Nessun file *_summarizedActivities.json trovato nell'archivio Garmin.")
+        raise ValueError("No *_summarizedActivities.json file found in the Garmin archive.")
     batch = {}
     for number, path in enumerate(paths, start=1):
         try:
@@ -58,12 +58,12 @@ def import_garmin(folder, target):
                     record = decode_activity(raw)
                     key = record[0]
                     if key in batch and batch[key] != record:
-                        raise ValueError("activityId duplicato con dati diversi")
+                        raise ValueError("Duplicate activityId with different data")
                     batch[key] = record
         except (KeyError, TypeError, ValueError, OverflowError) as error:
-            raise ValueError(f"Riepilogo Garmin {number}: {error}") from None
+            raise ValueError(f"Garmin summary {number}: {error}") from None
     if not batch:
-        raise ValueError("I file Garmin non contengono attività.")
+        raise ValueError("Garmin files contain no activities.")
     target.parent.mkdir(parents=True, exist_ok=True)
     with connect(target) as connection:
         connection.begin()
@@ -87,7 +87,7 @@ def main():
         activities, runs = import_garmin(args.folder.expanduser(), args.db.expanduser())
     except (OSError, ValueError) as error:
         parser.exit(1, f"{error}\n")
-    print(f"Import Garmin completato · {activities} attività · {runs} corse")
+    print(f"Garmin import complete · {activities} activities · {runs} runs")
 
 
 if __name__ == "__main__":

@@ -13,7 +13,7 @@ def empty_state():
 def _utc(value):
     parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
     if parsed.tzinfo is None:
-        raise ValueError("Cursore WHOOP senza fuso")
+        raise ValueError("WHOOP cursor has no timezone")
     return parsed.astimezone(timezone.utc)
 
 
@@ -23,11 +23,11 @@ def apply_complete_window(state, raw_batch, *, end_utc, complete):
     The storage layer must publish this result and its cursor in one transaction.
     """
     if set(complete) != set(COLLECTIONS) or not all(complete.values()):
-        raise ValueError("Finestra WHOOP incompleta")
+        raise ValueError("Incomplete WHOOP window")
     end = _utc(end_utc)
     old_cursor = state["cursor_end_utc"]
     if old_cursor is not None and end < _utc(old_cursor):
-        raise ValueError("Cursore WHOOP retrocesso")
+        raise ValueError("WHOOP cursor moved backward")
     normalized = normalize_batch(raw_batch)
     merged = merge_by_api_id(state["records"], normalized)
     return {"cursor_end_utc": end.isoformat(), "records": merged}

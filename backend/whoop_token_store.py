@@ -15,17 +15,17 @@ class SecretManagerWhoopTokenStore:
             value = json.loads(result.payload.data)
             token = value["refresh_token"]
         except (ValueError, KeyError, TypeError):
-            raise ValueError("Refresh token WHOOP non valido") from None
+            raise ValueError("Invalid WHOOP refresh token") from None
         if not isinstance(token, str) or not token:
-            raise ValueError("Refresh token WHOOP non valido")
+            raise ValueError("Invalid WHOOP refresh token")
         return result.name, token
 
     def rotate(self, old_version, new_token):
         if not isinstance(new_token, str) or not new_token:
-            raise ValueError("Nuovo refresh token WHOOP mancante")
+            raise ValueError("New WHOOP refresh token is missing")
         current_version, _ = self.read_latest()
         if current_version != old_version:
-            raise RuntimeError("Refresh token WHOOP modificato da un altro run")
+            raise RuntimeError("WHOOP refresh token was changed by another run")
         payload = json.dumps({"refresh_token": new_token}).encode()
         result = self.client.add_secret_version(request={
             "parent": self.parent, "payload": {"data": payload},

@@ -273,6 +273,6 @@ def test_history_pagination_reads_all_pages_and_rejects_repeated_cursor(monkeypa
     try:
         collection("synthetic-token", "cycles", "/developer/v2/cycle", "start", "end", max_pages=100)
     except ValueError as error:
-        assert "cursore ripetuto" in str(error)
+        assert "repeated cursor" in str(error)
     else:
-        raise AssertionError("Un cursore ripetuto deve interrompere il probe")
+        raise AssertionError("Un repeated cursor deve interrompere il probe")

@@ -27,18 +27,18 @@ def build_snapshot(db):
         FROM garmin_activities ORDER BY activity_id
     """).fetchall()
     if not rows or len(rows) > MAX_RECORDS:
-        raise ValueError("Numero di attività Garmin fuori limite")
+        raise ValueError("Garmin activity count is out of range")
     return encode_rows(rows)
 
 
 def encode_rows(rows):
     if not rows or len(rows) > MAX_RECORDS:
-        raise ValueError("Numero di attività Garmin fuori limite")
+        raise ValueError("Garmin activity count is out of range")
     records = []
     seen = set()
     for identifier, kind, sport, local, utc, duration, distance, hr in sorted(rows, key=lambda row: row[0]):
         if type(identifier) is not int or identifier <= 0 or identifier in seen:
-            raise ValueError("ID Garmin duplicato o invalido nello snapshot")
+            raise ValueError("Duplicate or invalid Garmin ID in snapshot")
         seen.add(identifier)
         if utc.tzinfo is None:
             utc = utc.replace(tzinfo=timezone.utc)
@@ -47,41 +47,41 @@ def encode_rows(rows):
     content = json.dumps({"schema_version": SCHEMA_VERSION, "source": "garmin",
                           "records": records}, separators=(",", ":"), ensure_ascii=False).encode()
     if len(content) > MAX_UNCOMPRESSED:
-        raise ValueError("Snapshot Garmin decompresso oltre il limite")
+        raise ValueError("Decompressed Garmin snapshot exceeds the limit")
     compressed = gzip.compress(content, compresslevel=9, mtime=0)
     if len(compressed) > MAX_COMPRESSED:
-        raise ValueError("Snapshot Garmin compresso oltre il limite Firestore")
+        raise ValueError("Compressed Garmin snapshot exceeds the Firestore limit")
     return compressed, len(rows), hashlib.sha256(compressed).hexdigest()
 
 
 def decode_rows(compressed):
     if not isinstance(compressed, bytes) or len(compressed) > MAX_COMPRESSED:
-        raise ValueError("Snapshot Garmin compresso oltre limite")
+        raise ValueError("Compressed Garmin snapshot exceeds the limit")
     try:
         with gzip.GzipFile(fileobj=BytesIO(compressed)) as stream:
             content = stream.read(MAX_UNCOMPRESSED + 1)
         if len(content) > MAX_UNCOMPRESSED:
-            raise ValueError("Snapshot Garmin decompresso oltre limite")
+            raise ValueError("Decompressed Garmin snapshot exceeds the limit")
         document = json.loads(content)
         if document.get("schema_version") != SCHEMA_VERSION or document.get("source") != "garmin":
-            raise ValueError("Schema snapshot Garmin non supportato")
+            raise ValueError("Unsupported Garmin snapshot schema")
         rows = []
         for raw in document["records"]:
             if not isinstance(raw, list) or len(raw) != 8:
-                raise ValueError("Record snapshot Garmin invalido")
+                raise ValueError("Invalid Garmin snapshot record")
             rows.append((raw[0], raw[1], raw[2], datetime.fromisoformat(raw[3]),
                          datetime.fromisoformat(raw[4]), raw[5], raw[6], raw[7]))
         # Re-encode to enforce ID uniqueness and canonical row structure.
         encode_rows(rows)
         return rows
     except (OSError, EOFError, KeyError, TypeError, UnicodeDecodeError, json.JSONDecodeError) as error:
-        raise ValueError("Snapshot Garmin invalido") from None
+        raise ValueError("Invalid Garmin snapshot") from None
 
 
 def export_snapshot(db_path, output):
     output = Path(output).expanduser().resolve()
     if output.is_relative_to(Path(__file__).resolve().parents[1]):
-        raise ValueError("Lo snapshot personale deve stare fuori dal progetto")
+        raise ValueError("The personal snapshot must stay outside the project")
     with connect(db_path, read_only=True) as db:
         compressed, count, checksum = build_snapshot(db)
     output.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
@@ -107,7 +107,7 @@ def main():
     try:
         result = export_snapshot(args.db, args.output)
     except (OSError, ValueError) as error:
-        parser.exit(1, f"Export Garmin rifiutato: {error}\n")
+        parser.exit(1, f"Garmin export rejected: {error}\n")
     print(json.dumps(result))
 
 

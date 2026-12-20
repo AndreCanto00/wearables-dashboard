@@ -28,5 +28,5 @@ def test_offline_authorization_writes_private_token_once(monkeypatch, tmp_path):
     assert authorize_whoop_sync.authorize(path=target, get_code=get_code, exchange=exchange) == target
     assert json.loads(target.read_text()) == {"refresh_token": "synthetic-refresh"}
     assert os.stat(target).st_mode & 0o077 == 0
-    with pytest.raises(ValueError, match="già presente"):
+    with pytest.raises(ValueError, match="already exists"):
         authorize_whoop_sync.authorize(path=target, get_code=get_code, exchange=exchange)

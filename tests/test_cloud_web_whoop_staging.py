@@ -79,7 +79,7 @@ def test_api_cutover_keeps_csv_wall_times_but_uses_api_values(tmp_path):
 def test_api_cutover_requires_candidate(tmp_path):
     import pytest
 
-    with pytest.raises(ValueError, match="attivo mancante"):
+    with pytest.raises(ValueError, match="Active WHOOP API snapshot is missing"):
         build_database(tmp_path / "missing.duckdb", [], {"cycles": [], "sleeps": [], "workouts": []},
                        whoop_api_active=True)
 

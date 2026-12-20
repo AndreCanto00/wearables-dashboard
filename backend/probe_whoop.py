@@ -32,7 +32,7 @@ CALLBACK_PORT = 8766
 REDIRECT_URI = f"https://localhost:{CALLBACK_PORT}/whoop/callback"
 BASE_URL = "https://api.prod.whoop.com"
 SCOPES = "read:cycles read:recovery read:sleep read:workout"
-USER_AGENT = "AllenamentoRecuperoLocalProbe/0.1"
+USER_AGENT = "TrainingRecoveryLocalProbe/0.1"
 COLLECTIONS = {
     "cycles": "/developer/v2/cycle",
     "recovery": "/developer/v2/recovery",
@@ -58,32 +58,32 @@ def oauth_error_summary(error):
         except (ValueError, UnicodeDecodeError):
             pass
     detail = f", errore OAuth {code}" if code else ""
-    return f"WHOOP HTTP {error.code} durante lo scambio del token OAuth (risposta {content_type}{detail})"
+    return f"WHOOP HTTP {error.code} during OAuth token exchange (response {content_type}{detail})"
 
 
 def setup():
     PRIVATE_DIR.mkdir(mode=0o700, parents=True, exist_ok=True)
     if CONFIG_PATH.exists():
-        raise ValueError(f"File già presente: {CONFIG_PATH}. Non è stato sovrascritto.")
+        raise ValueError(f"File already exists: {CONFIG_PATH}. It was not overwritten.")
     client_id = getpass.getpass("WHOOP Client ID (input nascosto): ").strip()
     client_secret = getpass.getpass("WHOOP Client Secret (input nascosto): ").strip()
     if not client_id or not client_secret:
-        raise ValueError("Client ID e Secret sono obbligatori")
+        raise ValueError("Client ID and Secret are required")
     flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL
     fd = os.open(CONFIG_PATH, flags, 0o600)
     with os.fdopen(fd, "w", encoding="utf-8") as file:
         json.dump({"client_id": client_id, "client_secret": client_secret}, file)
-    print(f"Credenziali salvate solo in {CONFIG_PATH} (permessi 0600).")
+    print(f"Credentials saved only in {CONFIG_PATH} (0600 permissions).")
 
 
 def credentials():
     stat = CONFIG_PATH.stat()
     if stat.st_uid != os.getuid() or stat.st_mode & 0o077:
-        raise ValueError(f"Il file {CONFIG_PATH} deve appartenere all'utente e avere permessi 0600")
+        raise ValueError(f"The file {CONFIG_PATH} must be owned by the user and have 0600 permissions")
     with CONFIG_PATH.open(encoding="utf-8") as file:
         value = json.load(file)
     if not value.get("client_id") or not value.get("client_secret"):
-        raise ValueError("Client ID o Secret mancante nel file privato")
+        raise ValueError("Client ID or Secret is missing from the private file")
     return value
 
 
@@ -143,14 +143,14 @@ def oauth_code(client_id, cert, key, *, scopes=SCOPES):
                 return
             query = urllib.parse.parse_qs(parsed.query)
             if query.get("state", [None])[0] != state:
-                result["error"] = "OAuth state non valido"
+                result["error"] = "Invalid OAuth state"
             elif "error" in query:
-                result["error"] = "Autorizzazione WHOOP rifiutata"
+                result["error"] = "WHOOP authorization was denied"
             elif "code" in query:
                 result["code"] = query["code"][0]
             else:
-                result["error"] = "Codice OAuth mancante"
-            body = b"<html><script>history.replaceState(null,'','/whoop/callback')</script><body>Autorizzazione ricevuta. Torna al Terminale per verificare l'esito.</body></html>"
+                result["error"] = "OAuth code is missing"
+            body = b"<html><script>history.replaceState(null,'','/whoop/callback')</script><body>Authorization received. Return to the terminal to check the result.</body></html>"
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Cache-Control", "no-store")
@@ -186,12 +186,12 @@ def oauth_code(client_id, cert, key, *, scopes=SCOPES):
             "scope": scopes,
             "state": state,
         })
-        print("Apro il consenso WHOOP nel browser. Conferma solo gli scope in sola lettura.", flush=True)
-        print(f"Il certificato HTTPS di localhost è temporaneo: il browser potrebbe chiedere di confermarlo su {REDIRECT_URI}.", flush=True)
+        print("Opening WHOOP consent in the browser. Approve only read-only scopes.", flush=True)
+        print(f"The localhost HTTPS certificate is temporary: the browser may ask you to confirm it at {REDIRECT_URI}.", flush=True)
         if not webbrowser.open(f"{BASE_URL}/oauth/oauth2/auth?{params}"):
-            raise RuntimeError("Browser WHOOP non aperto")
+            raise RuntimeError("WHOOP browser window did not open")
         if not done.wait(300):
-            raise TimeoutError("Nessun redirect ricevuto entro 5 minuti")
+            raise TimeoutError("No redirect was received within 5 minutes")
         if "error" in result:
             raise ValueError(result["error"])
         return result["code"]
@@ -227,7 +227,7 @@ def get_token(code, config):
         raise ValueError(oauth_error_summary(error)) from None
     token = body.get("access_token")
     if not token:
-        raise ValueError("WHOOP non ha restituito un access token")
+        raise ValueError("WHOOP did not return an access token")
     granted_scopes = set(body.get("scope", "").split())
     return token, granted_scopes
 
@@ -252,15 +252,15 @@ def collection(token, name, path, start, end, *, max_pages=10):
             with urllib.request.urlopen(request, timeout=20) as response:
                 page = json.load(response)
         except urllib.error.HTTPError as error:
-            raise ValueError(f"WHOOP HTTP {error.code} durante la lettura di {name}") from None
+            raise ValueError(f"WHOOP HTTP {error.code} while reading {name}") from None
         records.extend(page.get("records", []))
         next_token = page.get("next_token")
         if not next_token:
             return records
         if next_token in seen_tokens:
-            raise ValueError(f"Paginazione {name}: cursore ripetuto")
+            raise ValueError(f"{name} pagination: repeated cursor")
         seen_tokens.add(next_token)
-    raise ValueError(f"Paginazione {name}: superato il limite di {max_pages} pagine")
+    raise ValueError(f"{name} pagination: exceeded the {max_pages}-page limit")
 
 
 def compare(api, local, *, with_fields=False):
@@ -512,11 +512,11 @@ def shifted_field_diagnostics(pairs, *, sleep):
 def probe(db, *, history=False):
     config = credentials()
     if not db.is_file():
-        raise ValueError(f"Database CSV locale non trovato: {db}")
+        raise ValueError(f"Local CSV database not found: {db}")
     local = local_records(db)
     local_starts = [row[0] for table in local for row in table]
     if not local_starts:
-        raise ValueError("Archivio WHOOP locale vuoto")
+        raise ValueError("Local WHOOP archive is empty")
     latest = max(row[0] for row in local[0])
     earliest = min(local_starts) if history else latest - timedelta(days=30)
     start = (earliest - timedelta(days=2) if history else earliest).date().isoformat() + "T00:00:00Z"
@@ -530,16 +530,16 @@ def probe(db, *, history=False):
         ], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         key.chmod(0o600)
         code = oauth_code(config["client_id"], cert, key)
-    print("Redirect OAuth ricevuto; scambio il token.")
+    print("OAuth redirect received; exchanging the token.")
     token, granted_scopes = get_token(code, config)
     if granted_scopes:
-        print("Scope concessi:", ", ".join(sorted(granted_scopes & set(SCOPES.split()))))
+        print("Granted scopes:", ", ".join(sorted(granted_scopes & set(SCOPES.split()))))
     else:
-        print("WHOOP non ha indicato gli scope nella risposta token.")
+        print("WHOOP did not report granted scopes in the token response.")
     api = {}
     errors = []
     for name, path in COLLECTIONS.items():
-        print(f"Lettura {name}...")
+        print(f"Reading {name}...")
         try:
             api[name] = collection(token, name, path, start, end, max_pages=100 if history else 10)
         except ValueError as error:
@@ -549,7 +549,7 @@ def probe(db, *, history=False):
     for name in ("cycles", "sleeps", "workouts"):
         ids = [row["id"] for row in api[name]]
         if len(ids) != len(set(ids)):
-            raise ValueError(f"ID API duplicati nella collezione {name}")
+            raise ValueError(f"Duplicate API IDs in the {name} collection")
     results, details, hrv_diagnostic = compare(api, local, with_fields=True)
     if history:
         local_cycle_keys = {(row[0], normalized_offset(row[1])) for row in local[0]}
@@ -558,18 +558,18 @@ def probe(db, *, history=False):
             for row in api["cycles"]
         }
         print(
-            f"Archivio CSV locale: cycles {len(local[0])}, sleeps {len(local[1])}, "
+            f"Local CSV archive: cycles {len(local[0])}, sleeps {len(local[1])}, "
             f"workouts {len(local[2])}. Cycles associati {len(local_cycle_keys & api_cycle_keys)}; "
             "ID API unici nelle tre collezioni."
         )
-    print("Confronto API WHOOP v2 / CSV locale (nessun ID o valore personale stampato):")
+    print("WHOOP API v2 / local CSV comparison (no IDs or personal values printed):")
     for name, (read, matched, mismatches) in results.items():
-        print(f"  {name}: API {read}, corrispondenze CSV {matched}, differenze di campo {mismatches}")
+        print(f"  {name}: API {read}, CSV matches {matched}, field differences {mismatches}")
         changed = [f"{field} {count}" for field, count in details[name].items() if count]
         if changed:
-            print("    campi diversi: " + ", ".join(changed))
+            print("    different fields: " + ", ".join(changed))
     print(
-        "HRV (aggregato): valori " + str(hrv_diagnostic["available"])
+        "HRV (aggregate): values " + str(hrv_diagnostic["available"])
         + ", CSV=troncamento API " + str(hrv_diagnostic["csv_equals_truncated_api"])
         + ", CSV=arrotondamento API " + str(hrv_diagnostic["csv_equals_rounded_api"])
         + ", scarto <=1 ms " + str(hrv_diagnostic["within_one_ms"])
@@ -579,7 +579,7 @@ def probe(db, *, history=False):
     if history:
         sleep_gaps, workout_gaps = unmatched_time_diagnostics(api, local)
         for name, counts in (("sleeps", sleep_gaps), ("workouts", workout_gaps)):
-            print(f"Diagnosi orari {name} non associati: " + ", ".join(
+            print(f"Timestamp diagnosis for unmatched {name}: " + ", ".join(
                 f"{key} {count}" for key, count in sorted(counts.items())
             ))
         for name, api_rows, csv_rows, offset_index in (
@@ -589,26 +589,26 @@ def probe(db, *, history=False):
             counts, offsets, pairs = shifted_key_diagnostics(
                 api_rows, csv_rows, offset_index=offset_index, with_pairs=True
             )
-            print(f"Abbinamenti orari {name}: " + ", ".join(
+            print(f"Timestamp matches for {name}: " + ", ".join(
                 f"{key} {count}" for key, count in sorted(counts.items())
             ))
-            print(f"Offset scarti +1h {name}: " + ", ".join(
+            print(f"Offsets for +1h differences in {name}: " + ", ".join(
                 f"API {api_offset} CSV {csv_offset} {count}"
                 for (api_offset, csv_offset), count in sorted(offsets.items())
             ))
             differences = shifted_field_diagnostics(pairs, sleep=name == "sleeps")
-            print(f"Campi abbinati +1h {name}: " + ", ".join(
+            print(f"Fields in +1h matched {name}: " + ", ".join(
                 f"{key} {count}" for key, count in sorted(differences.items())
             ))
-    print("Lo storico cloud e i token non sono stati modificati.")
+    print("Cloud history and tokens were not changed.")
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Prova WHOOP v2 locale in sola lettura")
+    parser = argparse.ArgumentParser(description="Read-only local WHOOP v2 probe")
     mode = parser.add_mutually_exclusive_group(required=True)
-    mode.add_argument("--setup", action="store_true", help="Salva Client ID e Secret in un file locale 0600")
-    mode.add_argument("--probe", action="store_true", help="OAuth locale e confronto con il CSV già importato")
-    mode.add_argument("--history", action="store_true", help="Confronta l'intero periodo coperto dall'archivio CSV")
+    mode.add_argument("--setup", action="store_true", help="Save Client ID and Secret in a local 0600 file")
+    mode.add_argument("--probe", action="store_true", help="Local OAuth and comparison with the imported CSV")
+    mode.add_argument("--history", action="store_true", help="Compare the entire period covered by the CSV archive")
     parser.add_argument("--db", type=Path, default=database_path())
     args = parser.parse_args()
     try:
@@ -617,9 +617,9 @@ def main():
         else:
             probe(args.db.expanduser(), history=args.history)
     except urllib.error.HTTPError as error:
-        parser.exit(1, f"WHOOP ha risposto HTTP {error.code}; nessun payload o token stampato.\n")
+        parser.exit(1, f"WHOOP returned HTTP {error.code}; no payload or token was printed.\n")
     except (OSError, ValueError, TimeoutError, subprocess.CalledProcessError) as error:
-        parser.exit(1, f"Prova WHOOP interrotta: {error}\n")
+        parser.exit(1, f"WHOOP probe stopped: {error}\n")
 
 
 if __name__ == "__main__":

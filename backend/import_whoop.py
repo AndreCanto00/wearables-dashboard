@@ -11,32 +11,32 @@ from .storage import connect, database_path, initialize
 def timestamp(value):
     parsed = datetime.fromisoformat(value)
     if parsed.tzinfo is not None:
-        raise ValueError("atteso un orario locale WHOOP con offset nella colonna del ciclo")
+        raise ValueError("expected a WHOOP local time with an offset in the cycle column")
     return parsed
 
 
 def timezone(value):
     if not re.fullmatch(r"UTC(?:Z|[+-](?:0[0-9]|1[0-4]):[0-5][0-9])", value):
-        raise ValueError("offset di ciclo WHOOP non riconosciuto")
+        raise ValueError("unrecognized WHOOP cycle offset")
     return value
 
 
 def number(value):
     parsed = float(value)
     if not math.isfinite(parsed) or parsed < 0:
-        raise ValueError("atteso un numero finito e non negativo")
+        raise ValueError("expected a finite nonnegative number")
     return parsed
 
 
 def boolean(value):
     if value.lower() not in ("true", "false"):
-        raise ValueError("atteso true o false")
+        raise ValueError("expected true or false")
     return value.lower() == "true"
 
 
 def label(value):
     if not value:
-        raise ValueError("tipo di attività mancante")
+        raise ValueError("missing activity type")
     return value
 
 
@@ -81,7 +81,7 @@ def read_rows(path, key_size, columns):
         reader = csv.DictReader(file)
         missing = {name for name, _, _ in columns} - set(reader.fieldnames or [])
         if missing:
-            raise ValueError(f"{path.name}: colonne mancanti: {', '.join(sorted(missing))}")
+            raise ValueError(f"{path.name}: missing columns: {', '.join(sorted(missing))}")
         for row in reader:
             values = []
             for name, parse, required in columns:
@@ -89,11 +89,11 @@ def read_rows(path, key_size, columns):
                 try:
                     values.append(parse(value) if value or required else None)
                 except ValueError as error:
-                    raise ValueError(f"{path.name}, riga {reader.line_num}, {name}: {error}") from None
+                    raise ValueError(f"{path.name}, row {reader.line_num}, {name}: {error}") from None
             record = tuple(values)
             key = record[:key_size]
             if key in rows and rows[key] != record:
-                raise ValueError(f"{path.name}, riga {reader.line_num}: chiave duplicata con dati diversi")
+                raise ValueError(f"{path.name}, row {reader.line_num}: duplicate key with different data")
             rows[key] = record
     return list(rows.values())
 
@@ -120,7 +120,7 @@ def import_whoop(folder, target):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Importa i tre CSV WHOOP nel database locale.")
+    parser = argparse.ArgumentParser(description="Import the three WHOOP CSVs into the local database.")
     parser.add_argument("folder", type=Path)
     parser.add_argument("--db", type=Path, default=database_path())
     args = parser.parse_args()
@@ -128,7 +128,7 @@ def main():
         counts = import_whoop(args.folder.expanduser(), args.db.expanduser())
     except (OSError, ValueError) as error:
         parser.exit(1, f"{error}\n")
-    print(f"Import WHOOP completato · {counts['cycles']} cicli · {counts['sleeps']} sonni · {counts['workouts']} attività")
+    print(f"WHOOP import complete · {counts['cycles']} cycles · {counts['sleeps']} sleeps · {counts['workouts']} workouts")
 
 
 if __name__ == "__main__":

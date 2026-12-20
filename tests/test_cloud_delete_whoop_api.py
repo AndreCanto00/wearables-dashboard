@@ -9,7 +9,7 @@ from backend.cloud_delete_whoop_api import delete_candidate, require_scheduler_s
 def test_delete_requires_stopped_scheduler():
     def enabled(command, **kwargs):
         return SimpleNamespace(stdout=json.dumps([{"name": "projects/test/locations/europe-west1/jobs/wearables-whoop-1000", "state": "ENABLED"}]))
-    with pytest.raises(RuntimeError, match="sospeso"):
+    with pytest.raises(RuntimeError, match="Pause"):
         require_scheduler_stopped(run=enabled)
 
     def paused(command, **kwargs):

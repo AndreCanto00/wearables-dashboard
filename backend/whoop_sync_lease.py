@@ -13,7 +13,7 @@ class FirestoreWhoopLease:
         from google.cloud import firestore
 
         if not 1 <= minutes <= 30:
-            raise ValueError("Durata lease WHOOP non valida")
+            raise ValueError("Invalid WHOOP lease duration")
         owner = secrets.token_urlsafe(24)
         now = datetime.now(timezone.utc)
         expires = now + timedelta(minutes=minutes)
@@ -22,10 +22,10 @@ class FirestoreWhoopLease:
         def claim(tx):
             snapshot = self.manifest.get(transaction=tx)
             if not snapshot.exists:
-                raise ValueError("Manifest cloud mancante")
+                raise ValueError("Cloud manifest is missing")
             current = snapshot.to_dict().get("whoop_api_lease_until")
             if current is not None and current > now:
-                raise RuntimeError("Sync WHOOP API già in esecuzione")
+                raise RuntimeError("WHOOP API sync is already running")
             tx.set(self.manifest, {"whoop_api_lease_owner": owner,
                                    "whoop_api_lease_until": expires}, merge=True)
 
@@ -39,7 +39,7 @@ class FirestoreWhoopLease:
         def clear(tx):
             snapshot = self.manifest.get(transaction=tx)
             if not snapshot.exists or snapshot.to_dict().get("whoop_api_lease_owner") != owner:
-                raise RuntimeError("Lease WHOOP API non più posseduta")
+                raise RuntimeError("WHOOP API lease is no longer owned")
             tx.set(self.manifest, {"whoop_api_lease_owner": None,
                                    "whoop_api_lease_until": None}, merge=True)
 

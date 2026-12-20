@@ -33,10 +33,10 @@ def test_incomplete_or_invalid_window_leaves_previous_state_available():
     state = apply_complete_window(empty_state(), batch(workouts=[workout("synthetic-1")]),
                                   end_utc="2026-07-11T00:00:00Z", complete=complete())
     flags = {**complete(), "sleeps": False}
-    with pytest.raises(ValueError, match="incompleta"):
+    with pytest.raises(ValueError, match="Incomplete"):
         apply_complete_window(state, batch(workouts=[workout("synthetic-2")]),
                               end_utc="2026-07-12T00:00:00Z", complete=flags)
-    with pytest.raises(ValueError, match="ripetuto"):
+    with pytest.raises(ValueError, match="[Rr]epeated"):
         apply_complete_window(state, batch(workouts=[workout("synthetic-2"), workout("synthetic-2")]),
                               end_utc="2026-07-12T00:00:00Z", complete=complete())
     assert state["cursor_end_utc"] == "2026-07-11T00:00:00+00:00"
@@ -44,6 +44,6 @@ def test_incomplete_or_invalid_window_leaves_previous_state_available():
 
 
 def test_cursor_cannot_move_backward():
-    with pytest.raises(ValueError, match="retrocesso"):
+    with pytest.raises(ValueError, match="moved backward"):
         apply_complete_window({**empty_state(), "cursor_end_utc": "2026-07-12T00:00:00Z"}, batch(),
                               end_utc="2026-07-11T00:00:00Z", complete=complete())

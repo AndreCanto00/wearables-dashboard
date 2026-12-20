@@ -46,5 +46,5 @@ def test_correction_updates_existing_id_after_normalization():
 def test_invalid_or_unscored_response_does_not_invent_values():
     row = sample()["recovery"][0]
     assert normalize_one("recovery", {**row, "score_state": "PENDING"})["recovery"] is None
-    with pytest.raises(ValueError, match="senza fuso"):
+    with pytest.raises(ValueError, match="no timezone"):
         normalize_one("workouts", {**sample()["workouts"][0], "start": "2026-07-10T16:00:00"})

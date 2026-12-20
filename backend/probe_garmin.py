@@ -29,13 +29,13 @@ def fetch_recent(client, start, end, *, sleep=time.sleep):
         if page == []:
             return activities
         if not isinstance(page, list) or not all(isinstance(item, dict) for item in page):
-            raise ValueError("La ricerca Garmin non ha restituito un elenco di attività.")
+            raise ValueError("Garmin search did not return an activity list.")
         for item in page:
             activity_id = item.get("activityId")
             if type(activity_id) is not int or activity_id <= 0 or activity_id in activities:
-                raise ValueError("ID attività Garmin assente, invalido o ripetuto nella paginazione.")
+                raise ValueError("Missing, invalid, or repeated Garmin activity ID during pagination.")
             activities[activity_id] = item
-    raise ValueError("Limite di pagine raggiunto. Riduci l'intervallo in giorni.")
+    raise ValueError("Page limit reached. Reduce the date range.")
 
 
 def api_times(raw):
@@ -110,31 +110,31 @@ def main():
     parser.add_argument("--end", type=date.fromisoformat)
     options = parser.parse_args()
     if bool(options.start) != bool(options.end):
-        parser.error("--start e --end vanno passati insieme.")
+        parser.error("Pass --start and --end together.")
     if not 1 <= options.days <= 90:
-        parser.error("--days deve essere tra 1 e 90.")
+        parser.error("--days must be between 1 and 90.")
     if not database_path().is_file():
-        parser.exit(1, "Importa un archivio Garmin prima della verifica.\n")
+        parser.exit(1, "Import a Garmin archive before verification.\n")
     with connect(read_only=True) as db:
         if not garmin_coverage(db):
-            parser.exit(1, "Il database locale non contiene attività Garmin.\n")
+            parser.exit(1, "The local database contains no Garmin activities.\n")
 
     try:
         from garmin_personal_api import (
             GarminPersonalApiClient, GarminPersonalApiError, PersonalApiAuthenticator, resolve_api_key,
         )
     except ImportError:
-        parser.exit(1, "Usa uv run --with garmin-connect-personal-api-python python -m backend.probe_garmin.\n")
+        parser.exit(1, "Use uv run --with garmin-connect-personal-api-python python -m backend.probe_garmin.\n")
 
     try:
         key = resolve_api_key()
     except (GarminPersonalApiError, OSError):
-        parser.exit(1, "Chiave Garmin assente o illeggibile. Configurala in locale prima della verifica.\n")
+        parser.exit(1, "Garmin key is missing or unreadable. Configure it locally before verification.\n")
 
     end = options.end or current_day()
     start = options.start or end - timedelta(days=options.days - 1)
     if start > end or (end - start).days >= 90:
-        parser.error("La finestra deve coprire da 1 a 90 giorni.")
+        parser.error("The window must cover 1 to 90 days.")
     try:
         with PersonalApiAuthenticator() as authenticator:
             token = authenticator.obtain_token(key)
@@ -142,7 +142,7 @@ def main():
             activities = fetch_recent(client, start, end)
     except GarminPersonalApiError as error:
         status = getattr(error, "status_code", None)
-        parser.exit(1, f"Verifica API Garmin non riuscita (HTTP {status or 'non disponibile'}).\n")
+        parser.exit(1, f"Garmin API verification failed (HTTP {status or 'unavailable'}).\n")
     except ValueError as error:
         parser.exit(1, f"{error}\n")
 

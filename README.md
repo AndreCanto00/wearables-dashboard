@@ -1,14 +1,16 @@
-# Allenamento e recupero
+# Training and recovery
 
-Dashboard per confrontare corsa Garmin, allenamenti WHOOP, sonno e recupero su base settimanale. Questo repository contiene **solo codice, test e dati sintetici**. La dashboard personale e le credenziali non sono pubbliche.
+A weekly dashboard for Garmin running, WHOOP workouts, sleep, and recovery. This repository contains **code, tests, and synthetic data only**. Personal dashboard data and credentials are private.
 
-[Caso studio](CASE-STUDY.md) · [Architettura](ARCHITECTURE.md) · [Benchmark offline](portfolio/index.html) · [Risultati per caso](portfolio/benchmark.json)
+[Case study](CASE-STUDY.md) · [Architecture](ARCHITECTURE.md) · [Offline benchmark](portfolio/index.html) · [Per-case results](portfolio/benchmark.json)
 
-Codice pubblicato con [licenza MIT](LICENSE).
+Published under the [MIT license](LICENSE).
 
-## Prova la dashboard senza account o credenziali
+![Synthetic training dashboard preview](docs/dashboard-preview.png)
 
-Richiede Python 3.12+, [uv](https://docs.astral.sh/uv/), Node 22+ e npm. Da questa cartella:
+## Run the dashboard without an account or credentials
+
+Requires Python 3.12+, [uv](https://docs.astral.sh/uv/), Node 22+, and npm. From this directory:
 
 ```sh
 uv sync --locked
@@ -19,18 +21,18 @@ WEARABLES_DATABASE="$PWD/.demo-dashboard/dashboard.duckdb" \
   uv run --locked uvicorn backend.api:app --host 127.0.0.1 --port 8000
 ```
 
-Apri <http://127.0.0.1:8000>. Il generatore crea cinque settimane WHOOP inventate e una corsa Garmin inventata. La stessa corsa è presente anche tra le attività WHOOP: la settimana del **2 febbraio 2026** mostra **5 km e una corsa** nel totale, mentre entrambe le viste dispositivo mantengono il proprio record. Tutti i file generati stanno in `.demo-dashboard/`, esclusa da Git.
+Open <http://127.0.0.1:8000>. The generator creates five fictional WHOOP weeks and one fictional Garmin run. The same run also appears among WHOOP activities: the week of **2 February 2026** shows **5 km and one run** in the combined total, while both device views retain their own record. Generated files stay in `.demo-dashboard/`, which Git ignores.
 
-Il [benchmark HTML](portfolio/index.html) si apre anche offline e mostra i 12 report sintetici già misurati. Per **rigenerare la variante AI** serve Ollama locale con `qwen2.5:1.5b`:
+The [HTML benchmark](portfolio/index.html) opens offline and shows 12 previously measured synthetic reports. To **rerun the AI variant**, install local Ollama with `qwen2.5:1.5b`:
 
 ```sh
 ollama pull qwen2.5:1.5b
 uv run --locked python -m portfolio_demo
 ```
 
-Questo secondo comando scrive in `.demo/`; la dashboard e i test funzionano senza Ollama.
+This second command writes to `.demo/`. The dashboard and tests work without Ollama.
 
-## Controlli
+## Checks
 
 ```sh
 uv run --locked --extra cloud --with pytest python -m pytest -q
@@ -38,17 +40,17 @@ npm --prefix frontend ci
 npm --prefix frontend run build
 ```
 
-I 65 test usano fixture e client simulati. La workflow GitHub Actions esegue questi controlli e genera il database della demo; non ha segreti né accesso agli account personali.
+The 65 tests use fixtures and simulated clients. GitHub Actions runs these checks and generates the synthetic demo database; it has no secrets or access to personal accounts.
 
-## Come funziona
+## How it works
 
-- Garmin contribuisce ai chilometri e alla durata della corsa; WHOOP contribuisce a palestra, sonno e recupero. Le viste dispositivo mostrano comunque tutti i rispettivi record.
-- Una settimana si confronta con la mediana delle quattro precedenti. Le metriche del sonno e del recupero richiedono almeno cinque misure; un dato assente resta distinto dallo zero.
-- La pipeline locale importa CSV WHOOP e riepiloghi attività Garmin in DuckDB. Il codice cloud mostra snapshot versionati, cursori, upsert per ID API, pubblicazione atomica e refresh token serializzato. L'API WHOOP v2 è la fonte della dashboard **privata**; il CSV storico è conservato per rollback.
-- I dati reali non sono necessari per la demo e non devono essere copiati nel repository, nei log o nella CI.
+- Garmin supplies running distance and duration; WHOOP supplies gym time, sleep, and recovery. Device views still show all records from their respective sources.
+- Each week is compared with the median of the previous four weeks. Sleep and recovery metrics require at least five measurements; missing data stays distinct from zero.
+- The local pipeline imports WHOOP CSVs and Garmin activity summaries into DuckDB. Cloud code implements versioned snapshots, cursors, upserts by API ID, atomic publication, and serialized token refresh. WHOOP API v2 is the source of truth for the **private** dashboard; the historical CSV is retained for rollback.
+- Real data is unnecessary for the demo and must not enter this repository, logs, or CI.
 
-La configurazione del progetto GCP personale, le credenziali, gli snapshot e le procedure operative legate all'account non fanno parte di questa distribuzione. Gli entry point cloud richiedono `WEARABLES_GCP_PROJECT`; prima di qualunque uso su un altro progetto occorre configurare identità, permessi, segreti e destinazione in modo esplicito.
+Personal GCP configuration, credentials, snapshots, and account-specific operating procedures are excluded from this distribution. Cloud entry points require `WEARABLES_GCP_PROJECT`; using another project requires an explicit identity, permissions, secrets, and destination setup.
 
-## Stato e limiti
+## Status and limitations
 
-Il 20 dicembre 2026 il primo sync WHOOP programmato nel progetto privato ha completato un task e pubblicato una nuova versione dello snapshot. Il replay ha mantenuto invariati i conteggi aggregati. Il [caso studio](CASE-STUDY.md) distingue prove reali aggregate, test sintetici e punti ancora aperti. In particolare, un allenamento WHOOP API storico assente dal CSV non è ancora classificato; la demo non riproduce dati personali.
+On 20 December 2026, the first scheduled WHOOP sync in the private project completed one task and published a new snapshot version. A replay preserved the aggregate counts. The [case study](CASE-STUDY.md) separates observed aggregate results, synthetic tests, and open items. In particular, one historical WHOOP API workout absent from the CSV is still unclassified; the demo contains no personal data.

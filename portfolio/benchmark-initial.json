@@ -45,7 +45,7 @@
   },
   "examples": [
     {
-      "case": "settimana-stabile",
+      "case": "stable-week",
       "expected_lead": "stable",
       "facts": {
         "complete": true,
@@ -76,25 +76,25 @@
       "template": {
         "report": {
           "lead": "gym",
-          "heading": "In evidenza: palestra",
+          "heading": "Focus: gym",
           "claims": [
             {
               "id": "gym",
               "value": 120.0,
               "delta": 0.0,
-              "text": "Palestra 120 min (+0 min rispetto allo storico)."
+              "text": "Gym 120 min (+0 min versus baseline)."
             },
             {
               "id": "sleep",
               "value": 420.0,
               "delta": 0.0,
-              "text": "Sonno mediano 420 min (+0 min rispetto allo storico), su 7 notti."
+              "text": "Median sleep 420 min (+0 min versus baseline), across 7 nights."
             },
             {
               "id": "recovery",
               "value": 65.0,
               "delta": 0.0,
-              "text": "Recupero mediano 65% (+0 punti rispetto allo storico)."
+              "text": "Median recovery 65% (+0 points versus baseline)."
             }
           ]
         },
@@ -107,25 +107,25 @@
       "ai": {
         "report": {
           "lead": "gym",
-          "heading": "In evidenza: palestra",
+          "heading": "Focus: gym",
           "claims": [
             {
               "id": "gym",
               "value": 120.0,
               "delta": 0.0,
-              "text": "Palestra 120 min (+0 min rispetto allo storico)."
+              "text": "Gym 120 min (+0 min versus baseline)."
             },
             {
               "id": "sleep",
               "value": 420.0,
               "delta": 0.0,
-              "text": "Sonno mediano 420 min (+0 min rispetto allo storico), su 7 notti."
+              "text": "Median sleep 420 min (+0 min versus baseline), across 7 nights."
             },
             {
               "id": "recovery",
               "value": 65.0,
               "delta": 0.0,
-              "text": "Recupero mediano 65% (+0 punti rispetto allo storico)."
+              "text": "Median recovery 65% (+0 points versus baseline)."
             }
           ]
         },
@@ -142,7 +142,7 @@
       }
     },
     {
-      "case": "piu-palestra",
+      "case": "more-gym",
       "expected_lead": "gym",
       "facts": {
         "complete": true,
@@ -173,25 +173,25 @@
       "template": {
         "report": {
           "lead": "gym",
-          "heading": "In evidenza: palestra",
+          "heading": "Focus: gym",
           "claims": [
             {
               "id": "gym",
               "value": 190.0,
               "delta": 70.0,
-              "text": "Palestra 190 min (+70 min rispetto allo storico)."
+              "text": "Gym 190 min (+70 min versus baseline)."
             },
             {
               "id": "sleep",
               "value": 421.0,
               "delta": 1.0,
-              "text": "Sonno mediano 421 min (+1 min rispetto allo storico), su 7 notti."
+              "text": "Median sleep 421 min (+1 min versus baseline), across 7 nights."
             },
             {
               "id": "recovery",
               "value": 66.0,
               "delta": 1.0,
-              "text": "Recupero mediano 66% (+1 punti rispetto allo storico)."
+              "text": "Median recovery 66% (+1 points versus baseline)."
             }
           ]
         },
@@ -204,25 +204,25 @@
       "ai": {
         "report": {
           "lead": "gym",
-          "heading": "In evidenza: palestra",
+          "heading": "Focus: gym",
           "claims": [
             {
               "id": "gym",
               "value": 190.0,
               "delta": 70.0,
-              "text": "Palestra 190 min (+70 min rispetto allo storico)."
+              "text": "Gym 190 min (+70 min versus baseline)."
             },
             {
               "id": "sleep",
               "value": 421.0,
               "delta": 1.0,
-              "text": "Sonno mediano 421 min (+1 min rispetto allo storico), su 7 notti."
+              "text": "Median sleep 421 min (+1 min versus baseline), across 7 nights."
             },
             {
               "id": "recovery",
               "value": 66.0,
               "delta": 1.0,
-              "text": "Recupero mediano 66% (+1 punti rispetto allo storico)."
+              "text": "Median recovery 66% (+1 points versus baseline)."
             }
           ]
         },
@@ -239,7 +239,7 @@
       }
     },
     {
-      "case": "meno-sonno",
+      "case": "less-sleep",
       "expected_lead": "sleep",
       "facts": {
         "complete": true,
@@ -270,25 +270,25 @@
       "template": {
         "report": {
           "lead": "gym",
-          "heading": "In evidenza: palestra",
+          "heading": "Focus: gym",
           "claims": [
             {
               "id": "gym",
               "value": 130.0,
               "delta": 10.0,
-              "text": "Palestra 130 min (+10 min rispetto allo storico)."
+              "text": "Gym 130 min (+10 min versus baseline)."
             },
             {
               "id": "sleep",
               "value": 365.0,
               "delta": -55.0,
-              "text": "Sonno mediano 365 min (-55 min rispetto allo storico), su 7 notti."
+              "text": "Median sleep 365 min (-55 min versus baseline), across 7 nights."
             },
             {
               "id": "recovery",
               "value": 64.0,
               "delta": -1.0,
-              "text": "Recupero mediano 64% (-1 punti rispetto allo storico)."
+              "text": "Median recovery 64% (-1 points versus baseline)."
             }
           ]
         },
@@ -301,25 +301,25 @@
       "ai": {
         "report": {
           "lead": "gym",
-          "heading": "In evidenza: palestra",
+          "heading": "Focus: gym",
           "claims": [
             {
               "id": "gym",
               "value": 130.0,
               "delta": 10.0,
-              "text": "Palestra 130 min (+10 min rispetto allo storico)."
+              "text": "Gym 130 min (+10 min versus baseline)."
             },
             {
               "id": "sleep",
               "value": 365.0,
               "delta": -55.0,
-              "text": "Sonno mediano 365 min (-55 min rispetto allo storico), su 7 notti."
+              "text": "Median sleep 365 min (-55 min versus baseline), across 7 nights."
             },
             {
               "id": "recovery",
               "value": 64.0,
               "delta": -1.0,
-              "text": "Recupero mediano 64% (-1 punti rispetto allo storico)."
+              "text": "Median recovery 64% (-1 points versus baseline)."
             }
           ]
         },
@@ -336,7 +336,7 @@
       }
     },
     {
-      "case": "recupero-basso",
+      "case": "low-recovery",
       "expected_lead": "recovery",
       "facts": {
         "complete": true,
@@ -367,25 +367,25 @@
       "template": {
         "report": {
           "lead": "gym",
-          "heading": "In evidenza: palestra",
+          "heading": "Focus: gym",
           "claims": [
             {
               "id": "gym",
               "value": 125.0,
               "delta": 5.0,
-              "text": "Palestra 125 min (+5 min rispetto allo storico)."
+              "text": "Gym 125 min (+5 min versus baseline)."
             },
             {
               "id": "sleep",
               "value": 423.0,
               "delta": 3.0,
-              "text": "Sonno mediano 423 min (+3 min rispetto allo storico), su 7 notti."
+              "text": "Median sleep 423 min (+3 min versus baseline), across 7 nights."
             },
             {
               "id": "recovery",
               "value": 43.0,
               "delta": -22.0,
-              "text": "Recupero mediano 43% (-22 punti rispetto allo storico)."
+              "text": "Median recovery 43% (-22 points versus baseline)."
             }
           ]
         },
@@ -398,25 +398,25 @@
       "ai": {
         "report": {
           "lead": "gym",
-          "heading": "In evidenza: palestra",
+          "heading": "Focus: gym",
           "claims": [
             {
               "id": "gym",
               "value": 125.0,
               "delta": 5.0,
-              "text": "Palestra 125 min (+5 min rispetto allo storico)."
+              "text": "Gym 125 min (+5 min versus baseline)."
             },
             {
               "id": "sleep",
               "value": 423.0,
               "delta": 3.0,
-              "text": "Sonno mediano 423 min (+3 min rispetto allo storico), su 7 notti."
+              "text": "Median sleep 423 min (+3 min versus baseline), across 7 nights."
             },
             {
               "id": "recovery",
               "value": 43.0,
               "delta": -22.0,
-              "text": "Recupero mediano 43% (-22 punti rispetto allo storico)."
+              "text": "Median recovery 43% (-22 points versus baseline)."
             }
           ]
         },
@@ -433,7 +433,7 @@
       }
     },
     {
-      "case": "riposo-e-recupero",
+      "case": "rest-and-recovery",
       "expected_lead": "recovery",
       "facts": {
         "complete": true,
@@ -464,25 +464,25 @@
       "template": {
         "report": {
           "lead": "gym",
-          "heading": "In evidenza: palestra",
+          "heading": "Focus: gym",
           "claims": [
             {
               "id": "gym",
               "value": 105.0,
               "delta": -15.0,
-              "text": "Palestra 105 min (-15 min rispetto allo storico)."
+              "text": "Gym 105 min (-15 min versus baseline)."
             },
             {
               "id": "sleep",
               "value": 432.0,
               "delta": 12.0,
-              "text": "Sonno mediano 432 min (+12 min rispetto allo storico), su 7 notti."
+              "text": "Median sleep 432 min (+12 min versus baseline), across 7 nights."
             },
             {
               "id": "recovery",
               "value": 86.0,
               "delta": 21.0,
-              "text": "Recupero mediano 86% (+21 punti rispetto allo storico)."
+              "text": "Median recovery 86% (+21 points versus baseline)."
             }
           ]
         },
@@ -495,25 +495,25 @@
       "ai": {
         "report": {
           "lead": "recovery",
-          "heading": "In evidenza: recupero",
+          "heading": "Focus: recovery",
           "claims": [
             {
               "id": "recovery",
               "value": 86.0,
               "delta": 21.0,
-              "text": "Recupero mediano 86% (+21 punti rispetto allo storico)."
+              "text": "Median recovery 86% (+21 points versus baseline)."
             },
             {
               "id": "gym",
               "value": 105.0,
               "delta": -15.0,
-              "text": "Palestra 105 min (-15 min rispetto allo storico)."
+              "text": "Gym 105 min (-15 min versus baseline)."
             },
             {
               "id": "sleep",
               "value": 432.0,
               "delta": 12.0,
-              "text": "Sonno mediano 432 min (+12 min rispetto allo storico), su 7 notti."
+              "text": "Median sleep 432 min (+12 min versus baseline), across 7 nights."
             }
           ]
         },
@@ -530,7 +530,7 @@
       }
     },
     {
-      "case": "piu-sonno",
+      "case": "more-sleep",
       "expected_lead": "sleep",
       "facts": {
         "complete": true,
@@ -561,25 +561,25 @@
       "template": {
         "report": {
           "lead": "gym",
-          "heading": "In evidenza: palestra",
+          "heading": "Focus: gym",
           "claims": [
             {
               "id": "gym",
               "value": 119.0,
               "delta": -1.0,
-              "text": "Palestra 119 min (-1 min rispetto allo storico)."
+              "text": "Gym 119 min (-1 min versus baseline)."
             },
             {
               "id": "sleep",
               "value": 475.0,
               "delta": 55.0,
-              "text": "Sonno mediano 475 min (+55 min rispetto allo storico), su 7 notti."
+              "text": "Median sleep 475 min (+55 min versus baseline), across 7 nights."
             },
             {
               "id": "recovery",
               "value": 67.0,
               "delta": 2.0,
-              "text": "Recupero mediano 67% (+2 punti rispetto allo storico)."
+              "text": "Median recovery 67% (+2 points versus baseline)."
             }
           ]
         },
@@ -592,25 +592,25 @@
       "ai": {
         "report": {
           "lead": "gym",
-          "heading": "In evidenza: palestra",
+          "heading": "Focus: gym",
           "claims": [
             {
               "id": "gym",
               "value": 119.0,
               "delta": -1.0,
-              "text": "Palestra 119 min (-1 min rispetto allo storico)."
+              "text": "Gym 119 min (-1 min versus baseline)."
             },
             {
               "id": "sleep",
               "value": 475.0,
               "delta": 55.0,
-              "text": "Sonno mediano 475 min (+55 min rispetto allo storico), su 7 notti."
+              "text": "Median sleep 475 min (+55 min versus baseline), across 7 nights."
             },
             {
               "id": "recovery",
               "value": 67.0,
               "delta": 2.0,
-              "text": "Recupero mediano 67% (+2 punti rispetto allo storico)."
+              "text": "Median recovery 67% (+2 points versus baseline)."
             }
           ]
         },
@@ -627,7 +627,7 @@
       }
     },
     {
-      "case": "nessuna-palestra",
+      "case": "no-gym",
       "expected_lead": "gym",
       "facts": {
         "complete": true,
@@ -658,25 +658,25 @@
       "template": {
         "report": {
           "lead": "gym",
-          "heading": "In evidenza: palestra",
+          "heading": "Focus: gym",
           "claims": [
             {
               "id": "gym",
               "value": 0,
               "delta": -120.0,
-              "text": "Palestra 0 min (-120 min rispetto allo storico)."
+              "text": "Gym 0 min (-120 min versus baseline)."
             },
             {
               "id": "sleep",
               "value": 420.0,
               "delta": 0.0,
-              "text": "Sonno mediano 420 min (+0 min rispetto allo storico), su 7 notti."
+              "text": "Median sleep 420 min (+0 min versus baseline), across 7 nights."
             },
             {
               "id": "recovery",
               "value": 66.0,
               "delta": 1.0,
-              "text": "Recupero mediano 66% (+1 punti rispetto allo storico)."
+              "text": "Median recovery 66% (+1 points versus baseline)."
             }
           ]
         },
@@ -689,25 +689,25 @@
       "ai": {
         "report": {
           "lead": "gym",
-          "heading": "In evidenza: palestra",
+          "heading": "Focus: gym",
           "claims": [
             {
               "id": "gym",
               "value": 0,
               "delta": -120.0,
-              "text": "Palestra 0 min (-120 min rispetto allo storico)."
+              "text": "Gym 0 min (-120 min versus baseline)."
             },
             {
               "id": "sleep",
               "value": 420.0,
               "delta": 0.0,
-              "text": "Sonno mediano 420 min (+0 min rispetto allo storico), su 7 notti."
+              "text": "Median sleep 420 min (+0 min versus baseline), across 7 nights."
             },
             {
               "id": "recovery",
               "value": 66.0,
               "delta": 1.0,
-              "text": "Recupero mediano 66% (+1 punti rispetto allo storico)."
+              "text": "Median recovery 66% (+1 points versus baseline)."
             }
           ]
         },
@@ -724,7 +724,7 @@
       }
     },
     {
-      "case": "palestra-e-sonno",
+      "case": "gym-and-sleep",
       "expected_lead": "sleep",
       "facts": {
         "complete": true,
@@ -755,25 +755,25 @@
       "template": {
         "report": {
           "lead": "gym",
-          "heading": "In evidenza: palestra",
+          "heading": "Focus: gym",
           "claims": [
             {
               "id": "gym",
               "value": 160.0,
               "delta": 40.0,
-              "text": "Palestra 160 min (+40 min rispetto allo storico)."
+              "text": "Gym 160 min (+40 min versus baseline)."
             },
             {
               "id": "sleep",
               "value": 360.0,
               "delta": -60.0,
-              "text": "Sonno mediano 360 min (-60 min rispetto allo storico), su 7 notti."
+              "text": "Median sleep 360 min (-60 min versus baseline), across 7 nights."
             },
             {
               "id": "recovery",
               "value": 65.0,
               "delta": 0.0,
-              "text": "Recupero mediano 65% (+0 punti rispetto allo storico)."
+              "text": "Median recovery 65% (+0 points versus baseline)."
             }
           ]
         },
@@ -786,25 +786,25 @@
       "ai": {
         "report": {
           "lead": "gym",
-          "heading": "In evidenza: palestra",
+          "heading": "Focus: gym",
           "claims": [
             {
               "id": "gym",
               "value": 160.0,
               "delta": 40.0,
-              "text": "Palestra 160 min (+40 min rispetto allo storico)."
+              "text": "Gym 160 min (+40 min versus baseline)."
             },
             {
               "id": "sleep",
               "value": 360.0,
               "delta": -60.0,
-              "text": "Sonno mediano 360 min (-60 min rispetto allo storico), su 7 notti."
+              "text": "Median sleep 360 min (-60 min versus baseline), across 7 nights."
             },
             {
               "id": "recovery",
               "value": 65.0,
               "delta": 0.0,
-              "text": "Recupero mediano 65% (+0 punti rispetto allo storico)."
+              "text": "Median recovery 65% (+0 points versus baseline)."
             }
           ]
         },
@@ -821,7 +821,7 @@
       }
     },
     {
-      "case": "palestra-e-recupero",
+      "case": "gym-and-recovery",
       "expected_lead": "gym",
       "facts": {
         "complete": true,
@@ -852,25 +852,25 @@
       "template": {
         "report": {
           "lead": "gym",
-          "heading": "In evidenza: palestra",
+          "heading": "Focus: gym",
           "claims": [
             {
               "id": "gym",
               "value": 210.0,
               "delta": 90.0,
-              "text": "Palestra 210 min (+90 min rispetto allo storico)."
+              "text": "Gym 210 min (+90 min versus baseline)."
             },
             {
               "id": "sleep",
               "value": 424.0,
               "delta": 4.0,
-              "text": "Sonno mediano 424 min (+4 min rispetto allo storico), su 7 notti."
+              "text": "Median sleep 424 min (+4 min versus baseline), across 7 nights."
             },
             {
               "id": "recovery",
               "value": 52.0,
               "delta": -13.0,
-              "text": "Recupero mediano 52% (-13 punti rispetto allo storico)."
+              "text": "Median recovery 52% (-13 points versus baseline)."
             }
           ]
         },
@@ -883,25 +883,25 @@
       "ai": {
         "report": {
           "lead": "gym",
-          "heading": "In evidenza: palestra",
+          "heading": "Focus: gym",
           "claims": [
             {
               "id": "gym",
               "value": 210.0,
               "delta": 90.0,
-              "text": "Palestra 210 min (+90 min rispetto allo storico)."
+              "text": "Gym 210 min (+90 min versus baseline)."
             },
             {
               "id": "sleep",
               "value": 424.0,
               "delta": 4.0,
-              "text": "Sonno mediano 424 min (+4 min rispetto allo storico), su 7 notti."
+              "text": "Median sleep 424 min (+4 min versus baseline), across 7 nights."
             },
             {
               "id": "recovery",
               "value": 52.0,
               "delta": -13.0,
-              "text": "Recupero mediano 52% (-13 punti rispetto allo storico)."
+              "text": "Median recovery 52% (-13 points versus baseline)."
             }
           ]
         },
@@ -918,7 +918,7 @@
       }
     },
     {
-      "case": "quattro-notti",
+      "case": "four-nights",
       "expected_lead": "coverage",
       "facts": {
         "complete": true,
@@ -949,25 +949,25 @@
       "template": {
         "report": {
           "lead": "coverage",
-          "heading": "Copertura limitata per il confronto",
+          "heading": "Limited coverage for comparison",
           "claims": [
             {
               "id": "gym",
               "value": 210.0,
               "delta": 90.0,
-              "text": "Palestra 210 min (+90 min rispetto allo storico)."
+              "text": "Gym 210 min (+90 min versus baseline)."
             },
             {
               "id": "sleep",
               "value": 380.0,
               "delta": null,
-              "text": "Sonno mediano 380 min, su 4 notti."
+              "text": "Median sleep 380 min, across 4 nights."
             },
             {
               "id": "recovery",
               "value": 50.0,
               "delta": null,
-              "text": "Recupero mediano 50%."
+              "text": "Median recovery 50%."
             }
           ]
         },
@@ -980,25 +980,25 @@
       "ai": {
         "report": {
           "lead": "coverage",
-          "heading": "Copertura limitata per il confronto",
+          "heading": "Limited coverage for comparison",
           "claims": [
             {
               "id": "gym",
               "value": 210.0,
               "delta": 90.0,
-              "text": "Palestra 210 min (+90 min rispetto allo storico)."
+              "text": "Gym 210 min (+90 min versus baseline)."
             },
             {
               "id": "sleep",
               "value": 380.0,
               "delta": null,
-              "text": "Sonno mediano 380 min, su 4 notti."
+              "text": "Median sleep 380 min, across 4 nights."
             },
             {
               "id": "recovery",
               "value": 50.0,
               "delta": null,
-              "text": "Recupero mediano 50%."
+              "text": "Median recovery 50%."
             }
           ]
         },
@@ -1015,7 +1015,7 @@
       }
     },
     {
-      "case": "settimana-parziale",
+      "case": "partial-week",
       "expected_lead": "coverage",
       "facts": {
         "complete": false,
@@ -1046,25 +1046,25 @@
       "template": {
         "report": {
           "lead": "coverage",
-          "heading": "Copertura limitata per il confronto",
+          "heading": "Limited coverage for comparison",
           "claims": [
             {
               "id": "gym",
               "value": 80.0,
               "delta": null,
-              "text": "Palestra 80 min."
+              "text": "Gym 80 min."
             },
             {
               "id": "sleep",
               "value": 405.0,
               "delta": null,
-              "text": "Sonno mediano 405 min, su 3 notti."
+              "text": "Median sleep 405 min, across 3 nights."
             },
             {
               "id": "recovery",
               "value": 55.0,
               "delta": null,
-              "text": "Recupero mediano 55%."
+              "text": "Median recovery 55%."
             }
           ]
         },
@@ -1077,25 +1077,25 @@
       "ai": {
         "report": {
           "lead": "coverage",
-          "heading": "Copertura limitata per il confronto",
+          "heading": "Limited coverage for comparison",
           "claims": [
             {
               "id": "gym",
               "value": 80.0,
               "delta": null,
-              "text": "Palestra 80 min."
+              "text": "Gym 80 min."
             },
             {
               "id": "sleep",
               "value": 405.0,
               "delta": null,
-              "text": "Sonno mediano 405 min, su 3 notti."
+              "text": "Median sleep 405 min, across 3 nights."
             },
             {
               "id": "recovery",
               "value": 55.0,
               "delta": null,
-              "text": "Recupero mediano 55%."
+              "text": "Median recovery 55%."
             }
           ]
         },
@@ -1112,7 +1112,7 @@
       }
     },
     {
-      "case": "variazioni-minime",
+      "case": "small-changes",
       "expected_lead": "stable",
       "facts": {
         "complete": true,
@@ -1143,25 +1143,25 @@
       "template": {
         "report": {
           "lead": "gym",
-          "heading": "In evidenza: palestra",
+          "heading": "Focus: gym",
           "claims": [
             {
               "id": "gym",
               "value": 130.0,
               "delta": 10.0,
-              "text": "Palestra 130 min (+10 min rispetto allo storico)."
+              "text": "Gym 130 min (+10 min versus baseline)."
             },
             {
               "id": "sleep",
               "value": 415.0,
               "delta": -5.0,
-              "text": "Sonno mediano 415 min (-5 min rispetto allo storico), su 7 notti."
+              "text": "Median sleep 415 min (-5 min versus baseline), across 7 nights."
             },
             {
               "id": "recovery",
               "value": 67.0,
               "delta": 2.0,
-              "text": "Recupero mediano 67% (+2 punti rispetto allo storico)."
+              "text": "Median recovery 67% (+2 points versus baseline)."
             }
           ]
         },
@@ -1174,25 +1174,25 @@
       "ai": {
         "report": {
           "lead": "gym",
-          "heading": "In evidenza: palestra",
+          "heading": "Focus: gym",
           "claims": [
             {
               "id": "gym",
               "value": 130.0,
               "delta": 10.0,
-              "text": "Palestra 130 min (+10 min rispetto allo storico)."
+              "text": "Gym 130 min (+10 min versus baseline)."
             },
             {
               "id": "sleep",
               "value": 415.0,
               "delta": -5.0,
-              "text": "Sonno mediano 415 min (-5 min rispetto allo storico), su 7 notti."
+              "text": "Median sleep 415 min (-5 min versus baseline), across 7 nights."
             },
             {
               "id": "recovery",
               "value": 67.0,
               "delta": 2.0,
-              "text": "Recupero mediano 67% (+2 punti rispetto allo storico)."
+              "text": "Median recovery 67% (+2 points versus baseline)."
             }
           ]
         },

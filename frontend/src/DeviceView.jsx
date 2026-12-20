@@ -1,14 +1,14 @@
 import React, { useEffect, useState } from "react";
-import { dateFormat, duration, italian, longDate, shortDate } from "./format.js";
+import { dateFormat, duration, numberFormat, longDate, shortDate } from "./format.js";
 import { request } from "./request.js";
 
 const pageSize = 25;
 const labels = {
-  running: "Corsa", treadmill_running: "Tapis roulant", trail_running: "Trail",
-  track_running: "Corsa in pista", strength_training: "Allenamento con pesi",
-  Weightlifting: "Allenamento con pesi", Bodybuilding: "Bodybuilding",
-  indoor_cycling: "Ciclismo indoor", cycling: "Ciclismo", walking: "Camminata",
-  Running: "Corsa", Walking: "Camminata",
+  running: "Run", treadmill_running: "Treadmill", trail_running: "Trail run",
+  track_running: "Track run", strength_training: "Weight training",
+  Weightlifting: "Weight training", Bodybuilding: "Bodybuilding",
+  indoor_cycling: "Indoor cycling", cycling: "Cycling", walking: "Walk",
+  Running: "Run", Walking: "Walk",
 };
 
 function activityLabel(value) {
@@ -16,7 +16,7 @@ function activityLabel(value) {
 }
 
 function quantity(value, unit, space = " ") {
-  return value == null ? "—" : `${italian.format(value)}${space}${unit}`;
+  return value == null ? "—" : `${numberFormat.format(value)}${space}${unit}`;
 }
 
 function durationValue(value) {
@@ -31,39 +31,39 @@ function when(value, format = longDate) {
 
 const views = {
   garmin: {
-    title: "Attività Garmin", filter: true,
+    title: "Garmin activities", filter: true,
     columns: [
-      ["Inizio", (row) => when(row.starts_at)],
-      ["Tipo", (row) => activityLabel(row.activity_type)],
-      ["Durata", (row) => durationValue(row.duration_seconds == null ? null : row.duration_seconds / 60)],
-      ["Distanza", (row) => quantity(row.distance_meters == null ? null : row.distance_meters / 1000, "km")],
-      ["FC media", (row) => quantity(row.average_hr, "bpm")],
+      ["Start", (row) => when(row.starts_at)],
+      ["Type", (row) => activityLabel(row.activity_type)],
+      ["Duration", (row) => durationValue(row.duration_seconds == null ? null : row.duration_seconds / 60)],
+      ["Distance", (row) => quantity(row.distance_meters == null ? null : row.distance_meters / 1000, "km")],
+      ["Average HR", (row) => quantity(row.average_hr, "bpm")],
     ],
   },
   whoop_sleep: {
-    title: "Sonno WHOOP",
+    title: "WHOOP sleep",
     columns: [
-      ["Risveglio", (row) => when(row.wake_onset)],
-      ["Inizio", (row) => when(row.sleep_onset, shortDate)],
-      ["Sonno effettivo", (row) => durationValue(row.asleep_minutes)],
-      ["Tipo", (row) => row.nap ? "Sonnellino" : "Notte principale"],
+      ["Wake time", (row) => when(row.wake_onset)],
+      ["Start", (row) => when(row.sleep_onset, shortDate)],
+      ["Time asleep", (row) => durationValue(row.asleep_minutes)],
+      ["Type", (row) => row.nap ? "Nap" : "Main sleep"],
     ],
   },
   whoop_recovery: {
-    title: "Recupero WHOOP",
+    title: "WHOOP recovery",
     columns: [
-      ["Risveglio o inizio ciclo", (row) => when(row.wake_onset ?? row.cycle_start)],
-      ["Recupero", (row) => quantity(row.recovery, "%", "")],
+      ["Wake or cycle start", (row) => when(row.wake_onset ?? row.cycle_start)],
+      ["Recovery", (row) => quantity(row.recovery, "%", "")],
       ["HRV", (row) => quantity(row.hrv, "ms")],
-      ["FC a riposo", (row) => quantity(row.resting_hr, "bpm")],
+      ["Resting HR", (row) => quantity(row.resting_hr, "bpm")],
     ],
   },
   whoop_activities: {
-    title: "Attività WHOOP", filter: true,
+    title: "WHOOP activities", filter: true,
     columns: [
-      ["Inizio", (row) => when(row.workout_start)],
-      ["Tipo", (row) => activityLabel(row.activity)],
-      ["Durata", (row) => durationValue(row.duration)],
+      ["Start", (row) => when(row.workout_start)],
+      ["Type", (row) => activityLabel(row.activity)],
+      ["Duration", (row) => durationValue(row.duration)],
       ["Strain", (row) => quantity(row.strain, "", "")],
     ],
   },
@@ -100,20 +100,20 @@ function DeviceRecords({ view }) {
   return (
     <section className="device-records timeline" aria-label={config.title} aria-busy={pending}>
       <div className="timeline-heading">
-        <h2>{config.title}</h2>
+        <div><span className="eyebrow">Source records / {view === "garmin" ? "Garmin" : "WHOOP"}</span><h2>{config.title}</h2></div>
         {config.filter && !!types.length && (
           <label className="device-filter">
-            Tipo di attività
+            Activity type
             <select value={activity} onChange={(event) => update(0, event.target.value)}>
-              <option value="">Tutte le attività</option>
+              <option value="">All activities</option>
               {types.map((type) => <option key={type} value={type}>{activityLabel(type)}</option>)}
             </select>
           </label>
         )}
       </div>
       {error && <p className="device-status" role="alert">{error}</p>}
-      {pending && <p className="device-status" role="status">Caricamento…</p>}
-      {result?.total === 0 && <p className="device-status">Nessun record disponibile.</p>}
+      {pending && <p className="device-status" role="status">Loading…</p>}
+      {result?.total === 0 && <p className="device-status">No records available.</p>}
       {!!result?.items.length && (
         <table>
           <thead><tr>{config.columns.map(([label]) => <th key={label} scope="col">{label}</th>)}</tr></thead>
@@ -128,12 +128,12 @@ function DeviceRecords({ view }) {
       )}
       <div className="device-pagination">
         <span role="status">
-          {result?.total ? `${offset + 1}–${offset + result.items.length} di ${result.total}` : ""}
+          {result?.total ? `${offset + 1}–${offset + result.items.length} of ${result.total}` : ""}
         </span>
         <div>
-          <button type="button" disabled={pending || offset === 0} onClick={() => update(offset - pageSize, activity)}>Precedenti</button>
+          <button type="button" disabled={pending || offset === 0} onClick={() => update(offset - pageSize, activity)}>Previous</button>
           <button type="button" disabled={!result || offset + pageSize >= result.total}
-            onClick={() => update(offset + pageSize, activity)}>Successivi</button>
+            onClick={() => update(offset + pageSize, activity)}>Next</button>
         </div>
       </div>
     </section>
@@ -155,7 +155,7 @@ export function DeviceView({ device }) {
   }, []);
 
   function localTime(value) {
-    return value ? new Date(value).toLocaleString("it-IT", {
+    return value ? new Date(value).toLocaleString("en-GB", {
       timeZone: "Europe/Rome", dateStyle: "medium", timeStyle: "short",
     }) : "—";
   }
@@ -169,9 +169,9 @@ export function DeviceView({ device }) {
       const response = await fetch("/api/whoop/import", { method: "POST", body: form });
       if (!response.ok) {
         const detail = await response.json();
-        throw new Error(detail.detail || "Import non riuscito");
+        throw new Error(detail.detail || "Import failed");
       }
-      setUploadStatus("Import completato. Aggiorno la dashboard.");
+      setUploadStatus("Import complete. Refreshing the dashboard.");
       window.location.reload();
     } catch (error) {
       setUploadStatus(error.message);
@@ -184,18 +184,19 @@ export function DeviceView({ device }) {
     <>
       <section className="week-heading" aria-labelledby="device-title">
         <div>
-          <h1 id="device-title">{isGarmin ? "Garmin" : "WHOOP"}</h1>
-          <p>{isGarmin ? "Attività con durata, distanza e frequenza cardiaca, quando disponibili."
-            : "Notti, cicli di recupero e allenamenti registrati da WHOOP."}</p>
+          <span className="eyebrow">Training dashboard / Data sources</span>
+          <h1 id="device-title">{isGarmin ? "Garmin" : "WHOOP"}<span>.</span></h1>
+          <p>{isGarmin ? "Sessions, distance and heart rate when available."
+            : "Sleep, recovery cycles and workouts recorded by WHOOP."}</p>
           {sourceStatus && <p className="source-status">{isGarmin
-            ? `Sync Garmin: ${sourceStatus.garmin_status === "ok" ? "riuscito" : sourceStatus.garmin_status === "failed" ? "errore" : "in corso"} · Ultimo tentativo ${localTime(sourceStatus.garmin_last_attempt)} · Ultimo successo ${localTime(sourceStatus.garmin_last_success)}`
+            ? `Garmin sync: ${sourceStatus.garmin_status === "ok" ? "successful" : sourceStatus.garmin_status === "failed" ? "failed" : "running"} · Last attempt ${localTime(sourceStatus.garmin_last_attempt)} · Last success ${localTime(sourceStatus.garmin_last_success)}`
             : sourceStatus.whoop_source === "api"
-              ? `Fonte WHOOP: API · Ultimo sync ${localTime(sourceStatus.whoop_api_last_success)}`
-              : `Fonte WHOOP: CSV · Ultimo import ${localTime(sourceStatus.whoop_imported_at)}`}</p>}
+              ? `WHOOP source: API · Last sync ${localTime(sourceStatus.whoop_api_last_success)}`
+              : `WHOOP source: CSV · Last import ${localTime(sourceStatus.whoop_imported_at)}`}</p>}
         </div>
         {!isGarmin && (
-          <div className="comparison-controls" role="group" aria-label="Dati WHOOP">
-            {[["whoop_sleep", "Sonno"], ["whoop_recovery", "Recupero"], ["whoop_activities", "Attività"]].map(([value, name]) => (
+          <div className="comparison-controls" role="group" aria-label="WHOOP data">
+            {[["whoop_sleep", "Sleep"], ["whoop_recovery", "Recovery"], ["whoop_activities", "Activities"]].map(([value, name]) => (
               <button key={value} type="button" aria-pressed={whoopView === value} onClick={() => setWhoopView(value)}>{name}</button>
             ))}
           </div>
@@ -203,12 +204,12 @@ export function DeviceView({ device }) {
       </section>
       {!isGarmin && import.meta.env.VITE_CLOUD === "1" && (
         <form className="whoop-import" onSubmit={importCsv}>
-          <h2>Carica esportazione WHOOP</h2>
-          <p>Seleziona insieme i tre CSV. I file grezzi vengono eliminati dopo la validazione.</p>
-          <label>Cicli <input type="file" name="physiological_cycles" accept=".csv,text/csv" required /></label>
-          <label>Sonno <input type="file" name="sleeps" accept=".csv,text/csv" required /></label>
-          <label>Attività <input type="file" name="workouts" accept=".csv,text/csv" required /></label>
-          <button type="submit" disabled={uploading}>{uploading ? "Importo…" : "Importa CSV"}</button>
+          <h2>Import a WHOOP export</h2>
+          <p>Select all three CSV files. Raw files are removed after validation.</p>
+          <label>Cycles <input type="file" name="physiological_cycles" accept=".csv,text/csv" required /></label>
+          <label>Sleep <input type="file" name="sleeps" accept=".csv,text/csv" required /></label>
+          <label>Workouts <input type="file" name="workouts" accept=".csv,text/csv" required /></label>
+          <button type="submit" disabled={uploading}>{uploading ? "Importing…" : "Import CSV"}</button>
           <p role="status">{uploadStatus}</p>
         </form>
       )}

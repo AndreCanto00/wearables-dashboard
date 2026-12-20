@@ -1,34 +1,34 @@
-# Architettura e confini
+# Architecture and data boundaries
 
 ```mermaid
 flowchart LR
-    GC[Garmin Personal API] --> GJ[Job Garmin]
-    WA[WHOOP API v2] --> WJ[Job WHOOP]
-    GJ --> FS[(Firestore privato)]
+    GC[Garmin Personal API] --> GJ[Garmin job]
+    WA[WHOOP API v2] --> WJ[WHOOP job]
+    GJ --> FS[(Private Firestore)]
     WJ --> FS
-    FS --> WEB[FastAPI + React, accesso privato]
-    CSV[Export WHOOP storico] --> R[Import e riconciliazione]
+    FS --> WEB[FastAPI + React, private access]
+    CSV[Historical WHOOP export] --> R[Import and reconciliation]
     R --> FS
-    FIX[Fixture sintetiche] --> DB[(DuckDB demo)] --> API[FastAPI + React demo]
-    DB --> BM[Benchmark template / Ollama locale]
+    FIX[Synthetic fixtures] --> DB[(Demo DuckDB)] --> API[Demo FastAPI + React]
+    DB --> BM[Template benchmark / local Ollama]
 ```
 
-## Modello e invarianti
+## Data model and invariants
 
-- **Una sorgente per metrica.** Garmin determina i chilometri di corsa; WHOOP determina palestra, sonno e recupero. Una corsa registrata da entrambi contribuisce una sola volta al totale di corsa.
-- **Identità stabile.** Gli ID API WHOOP e Garmin guidano gli upsert cloud. Un replay può aggiornare i campi mutabili, ma non aggiunge una seconda copia dello stesso ID. Il CSV storico usa chiavi composte solo nel percorso di import manuale e nella presentazione degli orari già riconciliati.
-- **Tempo e provenienza.** Istante UTC e offset WHOOP vengono conservati separatamente. Il sonno è attribuito al giorno locale del risveglio. La riconciliazione del CSV ha rilevato scarti di un'ora legati agli offset osservati, inclusi cambi d'ora e un soggiorno in un altro fuso; il sync API non applica una correzione globale di un'ora.
-- **Pubblicazione atomica.** I job validano paginazione, schema, ID, dimensione e checksum prima di pubblicare. Snapshot, cursore e puntatore attivo sono aggiornati insieme; un errore lascia consultabile la versione precedente. L'assenza di un ID in una finestra di replay non lo cancella.
-- **Separazione dei dati.** La demo genera record inventati in DuckDB. Il benchmark AI riceve solo fatti derivati da fixture. Snapshot personali, OAuth, account e autorizzazioni cloud restano fuori da repo e CI.
+- **One source per metric.** Garmin determines running distance; WHOOP determines gym time, sleep, and recovery. A run recorded by both contributes once to the combined running total.
+- **Stable identity.** WHOOP and Garmin API IDs drive cloud upserts. A replay can update mutable fields without creating another copy of the same ID. The historical CSV uses composite keys only for manual import and display of reconciled times.
+- **Time and provenance.** UTC instants and WHOOP offsets are stored separately. Sleep belongs to the local wake-up day. CSV reconciliation found one-hour differences tied to observed offsets, including daylight saving transitions and travel across time zones; the API sync applies no blanket one-hour correction.
+- **Atomic publication.** Jobs validate pagination, schema, IDs, size, and checksum before publication. Snapshot, cursor, and active pointer change together; a failure leaves the previous version readable. An ID missing from a replay window is not deleted.
+- **Data separation.** The demo generates fictional records in DuckDB. The AI benchmark receives only facts derived from fixtures. Personal snapshots, OAuth credentials, accounts, and cloud permissions stay outside the repository and CI.
 
-## Percorsi nel codice
+## Code map
 
-| Area | Moduli principali |
+| Area | Main modules |
 | --- | --- |
-| Import e metriche locali | `backend/import_whoop.py`, `backend/import_garmin.py`, `backend/weekly.py`, `backend/devices.py` |
-| API e dashboard | `backend/api.py`, `frontend/src/` |
-| Identità e snapshot WHOOP API | `backend/whoop_api_identity.py`, `backend/whoop_api_window.py`, `backend/whoop_api_snapshot.py` |
-| Sync cloud e lettura privata | `backend/cloud_sync_garmin.py`, `backend/cloud_sync_whoop.py`, `backend/cloud_web.py` |
-| Demo e benchmark | `portfolio_demo/synthetic_dashboard.py`, `portfolio_demo/fixtures.py`, `portfolio_demo/reports.py` |
+| Local imports and metrics | `backend/import_whoop.py`, `backend/import_garmin.py`, `backend/weekly.py`, `backend/devices.py` |
+| API and dashboard | `backend/api.py`, `frontend/src/` |
+| WHOOP API identity and snapshots | `backend/whoop_api_identity.py`, `backend/whoop_api_window.py`, `backend/whoop_api_snapshot.py` |
+| Cloud sync and private reads | `backend/cloud_sync_garmin.py`, `backend/cloud_sync_whoop.py`, `backend/cloud_web.py` |
+| Demo and benchmark | `portfolio_demo/synthetic_dashboard.py`, `portfolio_demo/fixtures.py`, `portfolio_demo/reports.py` |
 
-Il codice cloud è incluso per mostrare le scelte implementative e i test sintetici. Il deploy personale e la sua configurazione Terraform sono esclusi da questa copia pubblica. Avvia la [demo locale](README.md#prova-la-dashboard-senza-account-o-credenziali) per un percorso riproducibile senza provider esterni.
+Cloud code is included to show implementation decisions and synthetic tests. Personal deployment and its Terraform configuration are excluded from this public copy. Run the [local demo](README.md#run-the-dashboard-without-an-account-or-credentials) for a reproducible path without external providers.

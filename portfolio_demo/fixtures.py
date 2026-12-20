@@ -26,18 +26,18 @@ class Case:
 # The four reference weeks always have 120 min of gym, 420 min of sleep and 65% recovery.
 # Each expected lead is a rubric label, independent of the SQL and the model.
 CASES = (
-    Case("settimana-stabile", 120, 420, 65, "stable"),
-    Case("piu-palestra", 190, 421, 66, "gym"),
-    Case("meno-sonno", 130, 365, 64, "sleep"),
-    Case("recupero-basso", 125, 423, 43, "recovery"),
-    Case("riposo-e-recupero", 105, 432, 86, "recovery"),
-    Case("piu-sonno", 119, 475, 67, "sleep"),
-    Case("nessuna-palestra", 0, 420, 66, "gym"),
-    Case("palestra-e-sonno", 160, 360, 65, "sleep"),
-    Case("palestra-e-recupero", 210, 424, 52, "gym"),
-    Case("quattro-notti", 210, 380, 50, "coverage", nights=4),
-    Case("settimana-parziale", 80, 405, 55, "coverage", nights=3, recorded_days=3),
-    Case("variazioni-minime", 130, 415, 67, "stable"),
+    Case("stable-week", 120, 420, 65, "stable"),
+    Case("more-gym", 190, 421, 66, "gym"),
+    Case("less-sleep", 130, 365, 64, "sleep"),
+    Case("low-recovery", 125, 423, 43, "recovery"),
+    Case("rest-and-recovery", 105, 432, 86, "recovery"),
+    Case("more-sleep", 119, 475, 67, "sleep"),
+    Case("no-gym", 0, 420, 66, "gym"),
+    Case("gym-and-sleep", 160, 360, 65, "sleep"),
+    Case("gym-and-recovery", 210, 424, 52, "gym"),
+    Case("four-nights", 210, 380, 50, "coverage", nights=4),
+    Case("partial-week", 80, 405, 55, "coverage", nights=3, recorded_days=3),
+    Case("small-changes", 130, 415, 67, "stable"),
 )
 
 

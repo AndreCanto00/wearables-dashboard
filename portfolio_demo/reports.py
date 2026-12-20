@@ -4,9 +4,9 @@ import json
 from urllib.request import Request, urlopen
 
 METRICS = (
-    ("gym", "gym_minutes", "Palestra", "min"),
-    ("sleep", "sleep_minutes", "Sonno mediano", "min"),
-    ("recovery", "recovery", "Recupero mediano", "%"),
+    ("gym", "gym_minutes", "Gym", "min"),
+    ("sleep", "sleep_minutes", "Median sleep", "min"),
+    ("recovery", "recovery", "Median recovery", "%"),
 )
 LEADS = ("gym", "sleep", "recovery", "coverage", "stable")
 MATERIAL_THRESHOLDS = {"gym": 30, "sleep": 20, "recovery": 8}
@@ -51,18 +51,18 @@ def render_report(facts, lead):
             continue
         description = f"{label} {value:g}{unit if unit == '%' else ' ' + unit}"
         if delta is not None:
-            delta_unit = " punti" if key == "recovery" else " min"
-            description += f" ({delta:+g}{delta_unit} rispetto allo storico)"
+            delta_unit = " points" if key == "recovery" else " min"
+            description += f" ({delta:+g}{delta_unit} versus baseline)"
         if key == "sleep":
-            description += f", su {metric['samples']} notti"
+            description += f", across {metric['samples']} nights"
         claims.append({"id": key, "value": value, "delta": delta, "text": description + "."})
 
     headings = {
-        "coverage": "Copertura limitata per il confronto",
-        "stable": "Indicatori nella fascia abituale",
-        "gym": "In evidenza: palestra",
-        "sleep": "In evidenza: sonno",
-        "recovery": "In evidenza: recupero",
+        "coverage": "Limited coverage for comparison",
+        "stable": "Metrics in the usual range",
+        "gym": "Focus: gym",
+        "sleep": "Focus: sleep",
+        "recovery": "Focus: recovery",
     }
     claims.sort(key=lambda claim: claim["id"] != lead)
     return {"lead": lead, "heading": headings[lead], "claims": claims}

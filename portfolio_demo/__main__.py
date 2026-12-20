@@ -86,7 +86,7 @@ def aggregate(rows, variant, watts, price):
 def run(output, model, watts, price):
     model_info = next((item for item in ollama_json("tags")["models"] if item["name"] == model), None)
     if model_info is None:
-        raise ValueError(f"Modello locale assente. Esegui ollama pull {model}")
+        raise ValueError(f"Local model unavailable. Run ollama pull {model}")
     cases = []
     for case in CASES:
         database = build_case(case, output)
@@ -126,23 +126,23 @@ def run(output, model, watts, price):
     }
     (output / "benchmark.json").write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     write_showcase(output / "index.html", result)
-    print(f"Risultati: {output / 'index.html'}")
+    print(f"Results: {output / 'index.html'}")
     return result
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=Path(".demo"))
-    parser.add_argument("--model", default="qwen2.5:1.5b", help="Tag del modello già installato in Ollama")
-    parser.add_argument("--watts", type=float, default=30, help="Potenza ipotizzata, non misurata")
+    parser.add_argument("--model", default="qwen2.5:1.5b", help="Model tag already installed in Ollama")
+    parser.add_argument("--watts", type=float, default=30, help="Assumed power, not measured")
     parser.add_argument("--eur-per-kwh", type=float, default=0.30)
     config = parser.parse_args()
     if not all(math.isfinite(value) and value >= 0 for value in (config.watts, config.eur_per_kwh)):
-        parser.error("Potenza e prezzo devono essere numeri finiti e non negativi.")
+        parser.error("Power and price must be finite, nonnegative numbers.")
     try:
         run(config.output, config.model, config.watts, config.eur_per_kwh)
     except (OSError, ValueError, KeyError) as error:
-        parser.exit(1, f"Benchmark interrotto: {error}\n")
+        parser.exit(1, f"Benchmark stopped: {error}\n")
 
 
 if __name__ == "__main__":

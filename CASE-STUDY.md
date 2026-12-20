@@ -1,34 +1,34 @@
-# Caso studio: dashboard Garmin e WHOOP
+# Case study: Garmin and WHOOP dashboard
 
-## Domanda di prodotto
+## Product question
 
-Quando cambia il carico di allenamento, voglio capire come cambiano sonno e recupero senza ricostruire ogni settimana a mano. La dashboard confronta fino a otto settimane complete. Ogni settimana usa come riferimento la mediana delle quattro precedenti; una copertura insufficiente non viene scambiata per un valore zero.
+When training load changes, I want to see how sleep and recovery change without rebuilding every week by hand. The dashboard compares up to eight complete weeks. Each week uses the median of the previous four as a reference; insufficient coverage is never displayed as zero.
 
-## Decisioni tecniche
+## Technical decisions
 
-La corsa viene conteggiata da Garmin e palestra, sonno e recupero da WHOOP. La demo genera entrambe le sorgenti da fixture: una corsa sintetica di **5 km** compare nei due dispositivi, ma contribuisce **una volta** ai chilometri della settimana. Il progetto usa DuckDB per le viste locali, FastAPI e React per l'interfaccia, Firestore con snapshot versionati per la dashboard privata. L'[architettura](ARCHITECTURE.md) descrive i confini.
+Garmin supplies running metrics; WHOOP supplies gym time, sleep, and recovery. The demo generates both sources from fixtures: a synthetic **5 km** run appears on both devices but contributes **once** to weekly distance. The project uses DuckDB for local views, FastAPI and React for the interface, and Firestore with versioned snapshots for the private dashboard. See the [architecture](ARCHITECTURE.md) for boundaries.
 
-L'import iniziale WHOOP era da CSV. Prima di attivare l'API v2, la riconciliazione ha associato in modo univoco **449 cicli, 448 recuperi, 452 sonni e 426 allenamenti** CSV. Nei 244 sonni e 239 allenamenti con orari distanti un'ora, inizio e fine si spostavano insieme e l'offset CSV differiva di un'ora da quello API. Questo confronto ha evitato di creare duplicati nello storico. Tre nomi di attività differiscono tra API e CSV, pur con durata e Strain coincidenti nei record associati. L'API è la fonte della dashboard privata; il CSV resta per rollback.
+The initial WHOOP import came from CSV. Before enabling API v2, reconciliation uniquely matched **449 cycles, 448 recoveries, 452 sleeps, and 426 workouts** from the CSV. For 244 sleeps and 239 workouts with one-hour timestamp differences, start and end moved together, and the CSV offset differed from the API offset by one hour. This comparison prevented duplicate historical records. Three activity names differ between API and CSV even though duration and Strain agree in the matched records. The API is the source of truth for the private dashboard; the CSV remains available for rollback.
 
-## Prove osservate
+## Observed evidence
 
-| Prova | Risultato | Ambito |
+| Check | Result | Scope |
 | --- | --- | --- |
-| Test automatizzati | **65 passati** | Fixture e client simulati, nessun account reale |
-| Build frontend | Riuscita con Vite | Codice pubblico |
-| Demo a due sorgenti | UI e viste API rispondono; 5 km, una corsa nel totale | Solo dati sintetici |
-| Primo snapshot WHOOP API privato | 452 cicli, 451 recuperi, 455 sonni, 429 allenamenti | Solo conteggi aggregati |
-| Primo run automatico WHOOP, 20 dicembre 2026 | Un task riuscito; nuova versione attiva, conteggi invariati | Cloud privato; nessun record o token pubblicato |
+| Automated tests | **65 passed** | Fixtures and simulated clients; no real account |
+| Frontend build | Succeeded with Vite | Public code |
+| Two-source demo | UI and API views respond; 5 km, one run in the total | Synthetic data only |
+| First private WHOOP API snapshot | 452 cycles, 451 recoveries, 455 sleeps, 429 workouts | Aggregate counts only |
+| First scheduled WHOOP run, 20 December 2026 | One successful task; new active version, unchanged counts | Private cloud; no records or tokens published |
 
-## Decisione sull'AI
+## AI decision
 
-Ho confrontato un template deterministico con una variante che usa Ollama locale per scegliere la priorità editoriale, mantenendo calcolo dei numeri e rendering dei fatti nel codice. Su **12 scenari sintetici**, entrambe le varianti hanno riportato **36/36 fatti numerici corretti**. Il template ha scelto la priorità attesa in **5/12** casi, la variante AI in **6/12**; la latenza mediana è stata rispettivamente **0,011 ms** e **273,8 ms** nella prova locale. Il template resta la scelta predefinita. Il [benchmark offline](portfolio/index.html) e i [risultati per caso](portfolio/benchmark.json) rendono visibili esempi, errori e metodo.
+I compared a deterministic template with a variant that uses local Ollama to choose the editorial lead. Code still computes the numbers and renders the facts. Across **12 synthetic scenarios**, both variants reported **36/36 correct numerical facts**. The template chose the expected lead in **5/12** cases, the AI variant in **6/12**; median latency was **0.011 ms** and **273.8 ms**, respectively, in a local run. The template remains the default. The [offline benchmark](portfolio/index.html) and [per-case results](portfolio/benchmark.json) show examples, errors, and method.
 
-## Limiti aperti
+## Open limitations
 
-- Un allenamento API storico non compare nel CSV e non è ancora classificato. I record API successivi alla data dell'export sono attesi; questo caso storico resta documentato separatamente.
-- L'accesso privato è stato provato con l'account proprietario e contro richieste anonime. Manca una prova esplicita con un secondo utente autenticato non autorizzato.
-- I costi cloud effettivi e una prova operativa con il Mac spento sono ancora da registrare. La demo pubblica non dipende dal cloud.
-- Il confronto AI richiede una baseline deterministica che applichi la stessa rubrica editoriale, oltre al template a ordine fisso già misurato.
+- One historical API workout is absent from the CSV and remains unclassified. API records after the export date are expected; this historical case is tracked separately.
+- Private access has been tested with the owner account and anonymous requests. A test using a second authenticated but unauthorized user is still missing.
+- Actual cloud costs and an operational run while the Mac is off have not yet been recorded. The public demo does not depend on the cloud.
+- The AI comparison still needs a deterministic baseline that applies the same editorial rubric, in addition to the already measured fixed-order template.
 
-La repo pubblica contiene il codice e le fixture per riprodurre le prove sintetiche. Date, conteggi e risultati del cloud personale sono riportati solo in forma aggregata.
+The public repository contains code and fixtures to reproduce the synthetic checks. Dates, counts, and personal cloud results are shown only in aggregate.

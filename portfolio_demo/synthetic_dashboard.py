@@ -27,7 +27,7 @@ def build():
         database.unlink()
 
     csv_folder = OUTPUT / "whoop-csv"
-    case = next(case for case in CASES if case.name == "piu-palestra")
+    case = next(case for case in CASES if case.name == "more-gym")
     make_csvs(case, csv_folder)
     workout_file = csv_folder / FORMATS["workouts"][0]
     fields = [name for name, _, _ in FORMATS["workouts"][2]]
@@ -70,7 +70,7 @@ def build():
         assert db.execute("SELECT count(*) FROM garmin_activities").fetchone()[0] == 1
         assert db.execute("SELECT count(*) FROM whoop_workouts WHERE activity = 'Running'").fetchone()[0] == 1
     print(f"Dashboard sintetica pronta: {database}")
-    print("Corsa da 5 km presente in due sorgenti: 5 km e una corsa nel totale settimanale.")
+    print("A 5 km run appears in both sources: 5 km and one run in the weekly total.")
 
 
 if __name__ == "__main__":

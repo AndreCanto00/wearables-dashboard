@@ -28,14 +28,14 @@ def get_weeks():
 @app.get("/api/weeks/{start}")
 def get_week(start: date):
     if start != monday(start):
-        raise HTTPException(status_code=422, detail="Seleziona il lunedì della settimana.")
+        raise HTTPException(status_code=422, detail="Select the Monday of the week.")
     if not database_path().is_file():
-        raise HTTPException(status_code=404, detail="Importa i CSV WHOOP per iniziare.")
+        raise HTTPException(status_code=404, detail="Import WHOOP CSVs to get started.")
     with connect(read_only=True) as connection:
         today = current_day()
         choices = weeks(connection, today)["weeks"]
         if not any(choice["start"] == start for choice in choices):
-            raise HTTPException(status_code=404, detail="Settimana fuori dall'intervallo importato.")
+            raise HTTPException(status_code=404, detail="Week outside the imported range.")
         return add_running_detail(connection, weekly_report(connection, start, today), today)
 
 
@@ -61,7 +61,7 @@ if os.environ.get("WEARABLES_CLOUD") == "1":
 
         manifest = firestore.Client(project=os.environ["WEARABLES_GCP_PROJECT"]).collection("wearables").document("manifest").get()
         if not manifest.exists:
-            raise HTTPException(status_code=503, detail="Dati privati temporaneamente non disponibili")
+            raise HTTPException(status_code=503, detail="Private data temporarily unavailable")
         state = manifest.to_dict()
         return {
             "garmin_status": state.get("garmin_status"),
@@ -87,10 +87,10 @@ if os.environ.get("WEARABLES_CLOUD") == "1":
         origin = request.headers.get("origin")
         host = request.headers.get("host")
         if not host or origin != f"https://{host}":
-            raise HTTPException(status_code=403, detail="Origine della richiesta non autorizzata")
+            raise HTTPException(status_code=403, detail="Request origin is not authorized")
         length = request.headers.get("content-length", "0")
         if not length.isdecimal() or int(length) > 16 * 1024 * 1024:
-            raise HTTPException(status_code=413, detail="CSV WHOOP troppo grandi")
+            raise HTTPException(status_code=413, detail="WHOOP CSV files are too large")
         uploads = {
             "physiological_cycles.csv": physiological_cycles,
             "sleeps.csv": sleeps,
@@ -101,7 +101,7 @@ if os.environ.get("WEARABLES_CLOUD") == "1":
             for name, upload in uploads.items():
                 content = await upload.read(5 * 1024 * 1024 + 1)
                 if len(content) > 5 * 1024 * 1024:
-                    raise HTTPException(status_code=413, detail="CSV WHOOP troppo grande")
+                    raise HTTPException(status_code=413, detail="WHOOP CSV file is too large")
                 (folder / name).write_bytes(content)
             try:
                 batch = parse_batch(folder)

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { DeviceView } from "./DeviceView.jsx";
-import { dateFormat, duration, italian, longDate, shortDate, shortDay } from "./format.js";
+import { dateFormat, duration, numberFormat, longDate, shortDate, shortDay } from "./format.js";
 import { request } from "./request.js";
 import "./style.css";
 
@@ -11,25 +11,25 @@ function weekLabel(week) {
 
 function signedDelta(delta, unit) {
   const sign = delta < 0 ? "−" : delta > 0 ? "+" : "";
-  return `${sign}${italian.format(Math.abs(delta))} ${unit}`;
+  return `${sign}${numberFormat.format(Math.abs(delta))} ${unit}`;
 }
 
 const metricList = [
-  { key: "gym_minutes", label: "Tempo in palestra", format: duration, deltaUnit: "min", sample: "sedute", tone: "gym" },
-  { key: "sleep_minutes", label: "Durata del sonno", format: duration, deltaUnit: "min", sample: "notti", tone: "sleep" },
-  { key: "recovery", label: "Recupero", format: (value) => `${italian.format(value)}%`, deltaUnit: "punti", sample: "misure", tone: "recovery" },
-  { key: "hrv", label: "HRV", format: (value) => `${italian.format(value)} ms`, deltaUnit: "ms", sample: "misure", tone: "recovery" },
-  { key: "resting_hr", label: "FC a riposo", format: (value) => `${italian.format(value)} bpm`, deltaUnit: "bpm", sample: "misure", tone: "recovery" },
+  { key: "gym_minutes", label: "Gym time", format: duration, deltaUnit: "min", sample: "sessions", tone: "gym" },
+  { key: "sleep_minutes", label: "Sleep duration", format: duration, deltaUnit: "min", sample: "nights", tone: "sleep" },
+  { key: "recovery", label: "Recovery", format: (value) => `${numberFormat.format(value)}%`, deltaUnit: "points", sample: "measurements", tone: "recovery" },
+  { key: "hrv", label: "HRV", format: (value) => `${numberFormat.format(value)} ms`, deltaUnit: "ms", sample: "measurements", tone: "recovery" },
+  { key: "resting_hr", label: "Resting HR", format: (value) => `${numberFormat.format(value)} bpm`, deltaUnit: "bpm", sample: "measurements", tone: "recovery" },
 ];
 const runMetric = {
-  key: "run_km", label: "Corsa Garmin", format: (value) => `${italian.format(value)} km`,
-  deltaUnit: "km", sample: "corse", tone: "run",
+  key: "run_km", label: "Garmin running", format: (value) => `${numberFormat.format(value)} km`,
+  deltaUnit: "km", sample: "runs", tone: "run",
 };
 
 const comparisonColumns = [
-  { ...metricList[0], label: "Palestra", format: (value) => `${italian.format(value)} min` },
-  { ...metricList[1], label: "Sonno mediano" },
-  { ...metricList[2], label: "Recupero mediano" },
+  { ...metricList[0], label: "Gym", format: (value) => `${numberFormat.format(value)} min` },
+  { ...metricList[1], label: "Median sleep" },
+  { ...metricList[2], label: "Median recovery" },
 ];
 
 function MetricChart({ column, weeks, selection, onSelect }) {
@@ -40,20 +40,20 @@ function MetricChart({ column, weeks, selection, onSelect }) {
     <figure className="metric-chart" aria-labelledby={`chart-${column.key}`}>
       <figcaption id={`chart-${column.key}`}>{column.label}</figcaption>
       <div className="chart-axis" aria-hidden="true">
-        <span>−{italian.format(limit)}</span><span>0</span><span>+{italian.format(limit)}</span>
+        <span>−{numberFormat.format(limit)}</span><span>0</span><span>+{numberFormat.format(limit)}</span>
       </div>
       <ul className="chart-weeks">
         {weeks.map((week) => {
           const metric = week.metrics[column.key];
           const delta = metric.delta;
-          const difference = delta === null ? "Confronto non disponibile" : signedDelta(delta, column.deltaUnit);
-          const value = metric.value === null ? "Dato assente" : column.format(metric.value);
+          const difference = delta === null ? "Comparison unavailable" : signedDelta(delta, column.deltaUnit);
+          const value = metric.value === null ? "No data" : column.format(metric.value);
           const selected = selection === week.start;
           return (
             <li key={week.start}>
               <button type="button" className={`chart-week ${selected ? "is-selected" : ""}`}
                 aria-controls="week-detail" aria-current={selected ? "true" : undefined}
-                aria-label={`Apri dettaglio ${weekLabel(week)}, ${column.label}, ${value}, ${difference}`}
+                aria-label={`Open ${weekLabel(week)}, ${column.label}, ${value}, ${difference}`}
                 title={`${weekLabel(week)} · ${value} · ${difference}`}
                 onClick={() => onSelect(week.start)}>
                 <span className="chart-week-date">{dateFormat(shortDate, week.start)}</span>
@@ -82,12 +82,13 @@ function WeekComparison({ weeks, selection, onSelect }) {
     <section className="week-comparison" aria-labelledby="comparison-title">
       <div className="comparison-heading">
         <div>
-          <h2 id="comparison-title">Confronto settimanale</h2>
-          <p>{weeks.length === 1 ? "Ultima settimana completa" : `Ultime ${weeks.length} settimane complete`}. Le differenze sono rispetto alla mediana delle 4 settimane precedenti.</p>
+          <span className="eyebrow">History / 02</span>
+          <h2 id="comparison-title">Weekly comparison</h2>
+          <p>{weeks.length === 1 ? "Latest complete week" : `Last ${weeks.length} complete weeks`}. Changes are measured against the median of the previous four weeks.</p>
         </div>
-        <div className="comparison-controls" role="group" aria-label="Visualizzazione confronto">
-          <button type="button" aria-pressed={view === "table"} onClick={() => setView("table")}>Tabella</button>
-          <button type="button" aria-pressed={view === "charts"} onClick={() => setView("charts")}>Grafici</button>
+        <div className="comparison-controls" role="group" aria-label="Comparison view">
+          <button type="button" aria-pressed={view === "table"} onClick={() => setView("table")}>Table</button>
+          <button type="button" aria-pressed={view === "charts"} onClick={() => setView("charts")}>Charts</button>
         </div>
       </div>
       {view === "charts" ? (
@@ -105,7 +106,7 @@ function ComparisonTable({ weeks, columns, selection, onSelect }) {
     <table>
       <thead>
         <tr>
-          <th scope="col">Settimana</th>
+          <th scope="col">Week</th>
           {columns.map(({ key, label }) => <th key={key} scope="col">{label}</th>)}
         </tr>
       </thead>
@@ -116,7 +117,7 @@ function ComparisonTable({ weeks, columns, selection, onSelect }) {
             <th scope="row">
               <button type="button" className="open-week" aria-controls="week-detail"
                 aria-current={selection === week.start ? "true" : undefined}
-                aria-label={`Apri dettaglio ${weekLabel(week)}`}
+                aria-label={`Open ${weekLabel(week)}`}
                 onClick={(event) => {
                   event.stopPropagation();
                   onSelect(week.start);
@@ -130,9 +131,9 @@ function ComparisonTable({ weeks, columns, selection, onSelect }) {
                 <td key={key} data-label={label}>
                   <strong>{metric.value === null ? "—" : format(metric.value)}</strong>
                   <span className="comparison-delta">
-                    {metric.delta === null ? "Confronto non disponibile" : signedDelta(metric.delta, deltaUnit)}
+                    {metric.delta === null ? "Comparison unavailable" : signedDelta(metric.delta, deltaUnit)}
                   </span>
-                  {key === "sleep_minutes" && <span className="comparison-samples">{metric.samples} notti</span>}
+                  {key === "sleep_minutes" && <span className="comparison-samples">{metric.samples} nights</span>}
                 </td>
               );
             })}
@@ -150,8 +151,8 @@ function MetricCard({ definition, metric }) {
       <p className="metric-value">{metric.value === null ? "—" : definition.format(metric.value)}</p>
       <p className="metric-samples">{metric.samples} {definition.sample}</p>
       <p className="metric-reference">
-        {metric.baseline === null ? "Storico insufficiente" : (
-          <>Storico {definition.format(metric.baseline)} · {metric.baseline_weeks} sett.</>
+        {metric.baseline === null ? "Not enough history" : (
+          <>Baseline {definition.format(metric.baseline)} · {metric.baseline_weeks} weeks</>
         )}
       </p>
       {metric.delta !== null && <span className="delta">{signedDelta(metric.delta, definition.deltaUnit)}</span>}
@@ -160,7 +161,7 @@ function MetricCard({ definition, metric }) {
 }
 
 function Workout({ workout }) {
-  const name = workout.activity === "Weightlifting" ? "Allenamento con pesi" : workout.activity;
+  const name = workout.activity === "Weightlifting" ? "Weight training" : workout.activity;
   return (
     <details className="workout">
       <summary>
@@ -168,11 +169,11 @@ function Workout({ workout }) {
         <strong>{duration(workout.duration)}</strong>
       </summary>
       <div className="workout-detail">
-        <p>Ore {workout.starts_at.slice(11, 16)}
-          {workout.strain === null ? "" : ` · Strain ${italian.format(workout.strain)}`}
+        <p>At {workout.starts_at.slice(11, 16)}
+          {workout.strain === null ? "" : ` · Strain ${numberFormat.format(workout.strain)}`}
         </p>
         {workout.following_sleep && (
-          <p>Sonno successivo · {dateFormat(shortDate, workout.following_sleep.day)}
+          <p>Following sleep · {dateFormat(shortDate, workout.following_sleep.day)}
             {workout.following_sleep.asleep_minutes === null ? "" : ` · ${duration(workout.following_sleep.asleep_minutes)}`}
           </p>
         )}
@@ -186,10 +187,10 @@ function Run({ run }) {
   const pace = kilometer > 0 && run.duration_seconds > 0 ? Math.round(run.duration_seconds / kilometer) : null;
   const paceLabel = pace === null ? null : `${Math.floor(pace / 60)}:${String(pace % 60).padStart(2, "0")} /km`;
   const name = {
-    treadmill_running: "Tapis roulant",
-    trail_running: "Trail",
-    track_running: "Corsa in pista",
-  }[run.activity_type] ?? "Corsa";
+    treadmill_running: "Treadmill",
+    trail_running: "Trail run",
+    track_running: "Track run",
+  }[run.activity_type] ?? "Run";
   return (
     <details className="workout run-detail">
       <summary>
@@ -197,10 +198,10 @@ function Run({ run }) {
       </summary>
       <p className="workout-detail">
         {[
-          `Ore ${run.starts_at.slice(11, 16)}`,
+          `At ${run.starts_at.slice(11, 16)}`,
           run.duration_seconds === null ? null : duration(run.duration_seconds / 60),
           paceLabel,
-          run.average_hr === null ? null : `${italian.format(run.average_hr)} bpm medi`,
+          run.average_hr === null ? null : `${numberFormat.format(run.average_hr)} avg bpm`,
         ].filter(Boolean).join(" · ")}
       </p>
     </details>
@@ -220,8 +221,8 @@ function SleepCell({ nights }) {
 function RecoveryCell({ nights }) {
   return nights.length ? nights.map((night) => (
     <div className="day-recovery" key={night.starts_at}>
-      <strong>{night.recovery === null ? "—" : `${italian.format(night.recovery)}%`}</strong>
-      {night.hrv !== null && <span>{italian.format(night.hrv)} ms HRV</span>}
+      <strong>{night.recovery === null ? "—" : `${numberFormat.format(night.recovery)}%`}</strong>
+      {night.hrv !== null && <span>{numberFormat.format(night.hrv)} ms HRV</span>}
     </div>
   )) : <span className="empty-cell">—</span>;
 }
@@ -230,11 +231,11 @@ function Timeline({ days, showRuns }) {
   return (
     <section className="timeline" aria-labelledby="timeline-title">
       <div className="timeline-heading">
-        <h2 id="timeline-title">Giorno per giorno</h2>
-        <p>Il sonno è mostrato nel giorno del risveglio.</p>
+        <div><span className="eyebrow">Activity / 03</span><h2 id="timeline-title">Day by day</h2></div>
+        <p>Sleep is shown on the day you wake up.</p>
       </div>
       <table className={showRuns ? "with-runs" : undefined}>
-        <thead><tr><th>Giorno</th>{showRuns && <th>Corsa Garmin</th>}<th>Palestra</th><th>Sonno</th><th>Recupero</th></tr></thead>
+        <thead><tr><th>Day</th>{showRuns && <th>Garmin run</th>}<th>Gym</th><th>Sleep</th><th>Recovery</th></tr></thead>
         <tbody>
           {days.map((day) => (
             <tr key={day.date}>
@@ -242,17 +243,17 @@ function Timeline({ days, showRuns }) {
                 <span className="weekday">{dateFormat(shortDay, day.date)}</span>
                 <span className="calendar-date">{dateFormat(shortDate, day.date)}</span>
               </th>
-              {showRuns && <td data-label="Corsa">
+              {showRuns && <td data-label="Run">
                 {day.runs.length ? day.runs.map((run) => <Run key={run.activity_id} run={run} />)
                   : <span className="empty-cell">—</span>}
               </td>}
-              <td data-label="Palestra">
+              <td data-label="Gym">
                 {day.workouts.length ? day.workouts.map((workout, index) => (
                   <Workout key={`${workout.starts_at}-${index}`} workout={workout} />
                 )) : <span className="empty-cell">—</span>}
               </td>
-              <td data-label="Sonno"><SleepCell nights={day.nights} /></td>
-              <td data-label="Recupero"><RecoveryCell nights={day.nights} /></td>
+              <td data-label="Sleep"><SleepCell nights={day.nights} /></td>
+              <td data-label="Recovery"><RecoveryCell nights={day.nights} /></td>
             </tr>
           ))}
         </tbody>
@@ -307,44 +308,48 @@ function WeekView() {
     <>
       <section className="week-heading" aria-labelledby="page-title">
         <div>
-          <h1 id="page-title">Settimana</h1>
-          <p>{hasGarmin ? "Corsa, palestra, sonno e recupero" : "Palestra, sonno e recupero"} a confronto con il tuo storico.</p>
+          <span className="eyebrow">Training dashboard / Overview</span>
+          <h1 id="page-title">Your <span>week.</span></h1>
+          <p>{hasGarmin ? "Running, gym, sleep and recovery" : "Gym, sleep and recovery"}, in context with your history.</p>
         </div>
         {!!choices?.length && (
           <div className="week-controls">
-            <button type="button" aria-label="Settimana precedente" disabled={index >= choices.length - 1}
+            <button type="button" aria-label="Previous week" disabled={index >= choices.length - 1}
               onClick={() => setSelection(choices[index + 1].start)}>‹</button>
-            <select aria-label="Seleziona settimana" value={selection} onChange={(event) => setSelection(event.target.value)}>
+            <select aria-label="Select week" value={selection} onChange={(event) => setSelection(event.target.value)}>
               {choices.map((choice) => <option key={choice.start} value={choice.start}>{weekLabel(choice)}</option>)}
             </select>
-            <button type="button" aria-label="Settimana successiva" disabled={index <= 0}
+            <button type="button" aria-label="Next week" disabled={index <= 0}
               onClick={() => setSelection(choices[index - 1].start)}>›</button>
           </div>
         )}
       </section>
       {listError && <p className="notice" role="alert">{listError}</p>}
-      {!listError && !choices && <p className="notice" role="status">Caricamento…</p>}
-      {choices?.length === 0 && <p className="notice">Importa i tre CSV WHOOP per visualizzare la prima settimana.</p>}
-      {!!comparison.length && <WeekComparison weeks={comparison} selection={selection} onSelect={openComparisonWeek} />}
+      {!listError && !choices && <p className="notice" role="status">Loading…</p>}
+      {choices?.length === 0 && <p className="notice">Import WHOOP data to view your first week.</p>}
       {index >= 0 && (
         <section id="week-detail" className="week-detail" aria-labelledby="detail-title">
           <div className="summary-heading">
-            <h2 id="detail-title" ref={detailTitle} tabIndex={-1}>Dettaglio · {weekLabel(choices[index])}</h2>
-            <p>Mediana delle 4 settimane precedenti, dove ci sono dati sufficienti.</p>
+            <div>
+              <span className="eyebrow">At a glance / 01</span>
+              <h2 id="detail-title" ref={detailTitle} tabIndex={-1}>Week of {weekLabel(choices[index])}</h2>
+            </div>
+            <p>Compared with the previous four weeks where enough data is available.</p>
           </div>
           {weekError && <p className="notice" role="alert">{weekError}</p>}
-          {!weekError && !selectedWeek && <p className="notice" role="status">Caricamento della settimana…</p>}
+          {!weekError && !selectedWeek && <p className="notice" role="status">Loading week…</p>}
           {selectedWeek && (
             <>
-              {!selectedWeek.complete && <p className="notice">Settimana parziale. I valori mostrano i dati disponibili finora.</p>}
+              {!selectedWeek.complete && <p className="notice">Partial week. Values reflect the data available so far.</p>}
               <div className={hasGarmin ? "metrics with-runs" : "metrics"}>
                 {detailMetrics.map((definition) => <MetricCard key={definition.key} definition={definition}
                   metric={selectedWeek.metrics[definition.key]} />)}
               </div>
+              {!!comparison.length && <WeekComparison weeks={comparison} selection={selection} onSelect={openComparisonWeek} />}
               <Timeline days={selectedWeek.days} showRuns={hasGarmin} />
               <footer>
-                <p>Copertura WHOOP · {dateFormat(longDate, selectedWeek.coverage.from)} – {dateFormat(longDate, selectedWeek.coverage.to)}</p>
-                {hasGarmin && <p>Copertura Garmin · {dateFormat(longDate, selectedWeek.garmin_coverage.from)} – {dateFormat(longDate, selectedWeek.garmin_coverage.to)}</p>}
+                <p>WHOOP coverage · {dateFormat(longDate, selectedWeek.coverage.from)} – {dateFormat(longDate, selectedWeek.coverage.to)}</p>
+                {hasGarmin && <p>Garmin coverage · {dateFormat(longDate, selectedWeek.garmin_coverage.from)} – {dateFormat(longDate, selectedWeek.garmin_coverage.to)}</p>}
               </footer>
             </>
           )}
@@ -354,7 +359,7 @@ function WeekView() {
   );
 }
 
-const pages = { settimana: "Settimana", garmin: "Garmin", whoop: "WHOOP" };
+const pages = { settimana: "Week", garmin: "Garmin", whoop: "WHOOP" };
 
 function pageFromHash() {
   const page = window.location.hash.slice(1);
@@ -371,22 +376,30 @@ function App() {
   }, []);
 
   useEffect(() => {
-    document.title = `${pages[page]} · Allenamento e recupero`;
+    document.title = `${pages[page]} · Training & Recovery`;
   }, [page]);
 
   return (
-    <main>
+    <>
       <header className="app-header">
-        <span className="brand">Allenamento e recupero</span>
-        <nav className="device-nav" aria-label="Viste della dashboard">
-          {Object.entries(pages).map(([id, label]) => (
-            <a key={id} href={`#${id}`} aria-current={page === id ? "page" : undefined}>{label}</a>
-          ))}
-        </nav>
+        <div className="header-inner">
+          <a className="brand" href="#settimana" aria-label="Training and Recovery, weekly overview">
+            <span className="brand-mark" aria-hidden="true">T</span>
+            <span>TRAINING <span className="brand-amp">&</span> RECOVERY</span>
+          </a>
+          <nav className="device-nav" aria-label="Dashboard views">
+            {Object.entries(pages).map(([id, label]) => (
+              <a key={id} href={`#${id}`} aria-current={page === id ? "page" : undefined}>{label}</a>
+            ))}
+          </nav>
+          <span className="header-meta">GARMIN / WHOOP</span>
+        </div>
       </header>
-      <div hidden={page !== "settimana"}><WeekView /></div>
-      {page !== "settimana" && <DeviceView key={page} device={page} />}
-    </main>
+      <main id="main-content">
+        <div hidden={page !== "settimana"}><WeekView /></div>
+        {page !== "settimana" && <DeviceView key={page} device={page} />}
+      </main>
+    </>
   );
 }
 

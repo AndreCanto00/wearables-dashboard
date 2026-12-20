@@ -313,6 +313,13 @@ footer { display: flex; flex-wrap: wrap; gap: 4px 24px; }
 .whoop-import { padding: 22px 24px; }
 .whoop-import button { border: 0; background: var(--blue); color: white; font-weight: 750; }
 .whoop-import button:hover:not(:disabled) { background: var(--blue-dark); }
+.record-count { margin-top: 6px; color: var(--muted); font-size: .82rem; }
+.whoop-import-panel {
+  margin-top: 28px; border: 1px solid var(--border); border-radius: 12px;
+  background: var(--surface);
+}
+.whoop-import-panel > summary { padding: 18px 24px; color: var(--blue-dark); font-weight: 700; cursor: pointer; }
+.whoop-import-panel .whoop-import { margin: 0; border: 0; border-top: 1px solid var(--border); border-radius: 0; }
 
 @media (max-width: 1100px) {
   .metrics, .metrics.with-runs { grid-template-columns: repeat(3, minmax(0, 1fr)); }

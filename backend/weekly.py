@@ -6,7 +6,11 @@ from zoneinfo import ZoneInfo
 ROME = ZoneInfo("Europe/Rome")
 DAY = timedelta(days=1)
 WEEK = timedelta(weeks=1)
-GYM_ACTIVITIES = ("Weightlifting", "Bodybuilding")
+GYM_ACTIVITIES = frozenset(("weightlifting", "bodybuilding"))
+RUN_ACTIVITIES = frozenset((
+    "run", "running", "treadmill-running", "trail-running", "track-running",
+    "indoor-running", "ultra-run", "virtual-run",
+))
 NIGHT_METRICS = {
     "sleep_minutes": "asleep_minutes",
     "recovery": "recovery",
@@ -65,15 +69,29 @@ def records(connection, query, params):
     return [dict(zip(fields, row)) for row in cursor.fetchall()]
 
 
+def activity_key(value):
+    return (value or "").casefold().replace("_", "-").replace(" ", "-")
+
+
+def is_gym_activity(value):
+    return activity_key(value) in GYM_ACTIVITIES
+
+
+def is_running_activity(value):
+    return activity_key(value) in RUN_ACTIVITIES
+
+
 def activity_records(connection, history_start, end):
     workouts = records(connection, """
         SELECT workout_start AS starts_at, workout_end AS ends_at,
                workout_start::DATE AS day, activity, duration, strain
         FROM whoop_workouts
         WHERE workout_start::DATE >= ? AND workout_start::DATE < ?
-          AND activity IN (?, ?)
         ORDER BY workout_start
-    """, [history_start, end, *GYM_ACTIVITIES])
+    """, [history_start, end])
+    # Keep every WHOOP activity except runs in the combined weekly timeline.
+    # Running distance and session count come from Garmin only.
+    workouts = [row for row in workouts if not is_running_activity(row["activity"])]
     nights = records(connection, """
         SELECT s.sleep_onset AS starts_at, s.wake_onset AS ends_at,
                s.wake_onset::DATE AS day, s.asleep_minutes, c.recovery, c.hrv, c.resting_hr
@@ -100,7 +118,10 @@ def weekly_metrics(start, first, last, today, workouts_by_week, nights_by_week):
         history_week = start - index * WEEK
         if not full_week(history_week, first, last, today):
             continue
-        baseline["gym_minutes"].append(sum(row["duration"] for row in workouts_by_week[history_week]))
+        baseline["gym_minutes"].append(sum(
+            row["duration"] for row in workouts_by_week[history_week]
+            if is_gym_activity(row["activity"])
+        ))
         for metric, field in NIGHT_METRICS.items():
             values = available_values(nights_by_week[history_week], field)
             if len(values) >= 5:
@@ -108,12 +129,13 @@ def weekly_metrics(start, first, last, today, workouts_by_week, nights_by_week):
 
     complete = full_week(start, first, last, today)
     week_workouts = workouts_by_week[start]
+    gym_workouts = [row for row in week_workouts if is_gym_activity(row["activity"])]
     week_nights = nights_by_week[start]
     gym_known = first is not None and first < start + WEEK and start <= last
     metrics = {
         "gym_minutes": comparison(
-            sum(row["duration"] for row in week_workouts) if gym_known else None,
-            len(week_workouts), baseline["gym_minutes"], complete,
+            sum(row["duration"] for row in gym_workouts) if gym_known else None,
+            len(gym_workouts), baseline["gym_minutes"], complete,
         ),
     }
     for metric, field in NIGHT_METRICS.items():

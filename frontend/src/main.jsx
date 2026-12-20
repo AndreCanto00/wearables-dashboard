@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { DeviceView } from "./DeviceView.jsx";
+import { activityLabel, DeviceView } from "./DeviceView.jsx";
 import { dateFormat, duration, numberFormat, longDate, shortDate, shortDay } from "./format.js";
 import { request } from "./request.js";
 import "./style.css";
@@ -82,7 +82,7 @@ function WeekComparison({ weeks, selection, onSelect }) {
     <section className="week-comparison" aria-labelledby="comparison-title">
       <div className="comparison-heading">
         <div>
-          <span className="eyebrow">History / 02</span>
+          <span className="eyebrow">History / 03</span>
           <h2 id="comparison-title">Weekly comparison</h2>
           <p>{weeks.length === 1 ? "Latest complete week" : `Last ${weeks.length} complete weeks`}. Changes are measured against the median of the previous four weeks.</p>
         </div>
@@ -161,7 +161,7 @@ function MetricCard({ definition, metric }) {
 }
 
 function Workout({ workout }) {
-  const name = workout.activity === "Weightlifting" ? "Weight training" : workout.activity;
+  const name = activityLabel(workout.activity);
   return (
     <details className="workout">
       <summary>
@@ -231,11 +231,11 @@ function Timeline({ days, showRuns }) {
   return (
     <section className="timeline" aria-labelledby="timeline-title">
       <div className="timeline-heading">
-        <div><span className="eyebrow">Activity / 03</span><h2 id="timeline-title">Day by day</h2></div>
-        <p>Sleep is shown on the day you wake up.</p>
+        <div><span className="eyebrow">Activity / 02</span><h2 id="timeline-title">Day by day</h2></div>
+        <p>WHOOP activities excluding runs. Sleep is shown on the day you wake up.</p>
       </div>
       <table className={showRuns ? "with-runs" : undefined}>
-        <thead><tr><th>Day</th>{showRuns && <th>Garmin run</th>}<th>Gym</th><th>Sleep</th><th>Recovery</th></tr></thead>
+        <thead><tr><th>Day</th>{showRuns && <th>Garmin run</th>}<th>WHOOP activities</th><th>Sleep</th><th>Recovery</th></tr></thead>
         <tbody>
           {days.map((day) => (
             <tr key={day.date}>
@@ -247,7 +247,7 @@ function Timeline({ days, showRuns }) {
                 {day.runs.length ? day.runs.map((run) => <Run key={run.activity_id} run={run} />)
                   : <span className="empty-cell">—</span>}
               </td>}
-              <td data-label="Gym">
+              <td data-label="WHOOP activities">
                 {day.workouts.length ? day.workouts.map((workout, index) => (
                   <Workout key={`${workout.starts_at}-${index}`} workout={workout} />
                 )) : <span className="empty-cell">—</span>}
@@ -345,8 +345,8 @@ function WeekView() {
                 {detailMetrics.map((definition) => <MetricCard key={definition.key} definition={definition}
                   metric={selectedWeek.metrics[definition.key]} />)}
               </div>
-              {!!comparison.length && <WeekComparison weeks={comparison} selection={selection} onSelect={openComparisonWeek} />}
               <Timeline days={selectedWeek.days} showRuns={hasGarmin} />
+              {!!comparison.length && <WeekComparison weeks={comparison} selection={selection} onSelect={openComparisonWeek} />}
               <footer>
                 <p>WHOOP coverage · {dateFormat(longDate, selectedWeek.coverage.from)} – {dateFormat(longDate, selectedWeek.coverage.to)}</p>
                 {hasGarmin && <p>Garmin coverage · {dateFormat(longDate, selectedWeek.garmin_coverage.from)} – {dateFormat(longDate, selectedWeek.garmin_coverage.to)}</p>}

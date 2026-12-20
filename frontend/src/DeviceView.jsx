@@ -9,10 +9,14 @@ const labels = {
   Weightlifting: "Weight training", Bodybuilding: "Bodybuilding",
   indoor_cycling: "Indoor cycling", cycling: "Cycling", walking: "Walk",
   Running: "Run", Walking: "Walk",
+  weightlifting: "Weight training", bodybuilding: "Bodybuilding",
+  hiit: "HIIT", spin: "Spin", dance: "Dance", activity: "Activity",
+  skiing: "Skiing",
+  "paddle-tennis": "Paddle tennis", "non-sleep-deep-rest": "Non-sleep deep rest",
 };
 
-function activityLabel(value) {
-  return labels[value] ?? value.replaceAll("_", " ");
+export function activityLabel(value) {
+  return labels[value] ?? value.replaceAll(/[-_]/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
 function quantity(value, unit, space = " ") {
@@ -100,7 +104,8 @@ function DeviceRecords({ view }) {
   return (
     <section className="device-records timeline" aria-label={config.title} aria-busy={pending}>
       <div className="timeline-heading">
-        <div><span className="eyebrow">Source records / {view === "garmin" ? "Garmin" : "WHOOP"}</span><h2>{config.title}</h2></div>
+        <div><span className="eyebrow">Source records / {view === "garmin" ? "Garmin" : "WHOOP"}</span><h2>{config.title}</h2>
+          {result && <p className="record-count">{result.total} records</p>}</div>
         {config.filter && !!types.length && (
           <label className="device-filter">
             Activity type
@@ -141,7 +146,7 @@ function DeviceRecords({ view }) {
 }
 
 export function DeviceView({ device }) {
-  const [whoopView, setWhoopView] = useState("whoop_sleep");
+  const [whoopView, setWhoopView] = useState("whoop_activities");
   const [uploadStatus, setUploadStatus] = useState("");
   const [uploading, setUploading] = useState(false);
   const [sourceStatus, setSourceStatus] = useState(null);
@@ -202,18 +207,20 @@ export function DeviceView({ device }) {
           </div>
         )}
       </section>
-      {!isGarmin && import.meta.env.VITE_CLOUD === "1" && (
-        <form className="whoop-import" onSubmit={importCsv}>
-          <h2>Import a WHOOP export</h2>
-          <p>Select all three CSV files. Raw files are removed after validation.</p>
-          <label>Cycles <input type="file" name="physiological_cycles" accept=".csv,text/csv" required /></label>
-          <label>Sleep <input type="file" name="sleeps" accept=".csv,text/csv" required /></label>
-          <label>Workouts <input type="file" name="workouts" accept=".csv,text/csv" required /></label>
-          <button type="submit" disabled={uploading}>{uploading ? "Importing…" : "Import CSV"}</button>
-          <p role="status">{uploadStatus}</p>
-        </form>
-      )}
       <DeviceRecords key={isGarmin ? device : whoopView} view={isGarmin ? device : whoopView} />
+      {!isGarmin && import.meta.env.VITE_CLOUD === "1" && (
+        <details className="whoop-import-panel">
+          <summary>Manual CSV import (backup)</summary>
+          <form className="whoop-import" onSubmit={importCsv}>
+            <p>Select all three CSV files. Raw files are removed after validation.</p>
+            <label>Cycles <input type="file" name="physiological_cycles" accept=".csv,text/csv" required /></label>
+            <label>Sleep <input type="file" name="sleeps" accept=".csv,text/csv" required /></label>
+            <label>Workouts <input type="file" name="workouts" accept=".csv,text/csv" required /></label>
+            <button type="submit" disabled={uploading}>{uploading ? "Importing…" : "Import CSV"}</button>
+            <p role="status">{uploadStatus}</p>
+          </form>
+        </details>
+      )}
     </>
   );
 }

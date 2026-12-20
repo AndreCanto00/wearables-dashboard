@@ -1,6 +1,6 @@
 """A run recorded by both devices contributes once to running distance."""
 
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 
 from backend.devices import device_records
 from backend.garmin import add_running_detail
@@ -34,3 +34,36 @@ def test_same_run_in_garmin_and_whoop_counts_once(tmp_path):
         assert report["metrics"]["gym_minutes"]["value"] == 0
         assert whoop["total"] == 1
         assert db.execute("SELECT count(*) FROM garmin_activities").fetchone()[0] == 1
+
+
+def test_week_shows_other_whoop_activities_and_counts_lowercase_gym(tmp_path):
+    with connect(tmp_path / "whoop-activities.duckdb") as db:
+        initialize(db)
+        selected = date(2026, 12, 7)
+
+        def add(day, activity, minutes):
+            start = datetime.combine(day, datetime.min.time()).replace(hour=18)
+            db.execute(
+                "INSERT INTO whoop_workouts VALUES (?, ?, ?, ?, ?, ?, ?)",
+                [start, "UTC+01:00", start, start + timedelta(minutes=minutes),
+                 activity, minutes, 5.0],
+            )
+
+        for weeks_ago in range(1, 5):
+            add(selected - weeks_ago * timedelta(weeks=1), "weightlifting", 30)
+        add(selected + timedelta(days=1), "weightlifting", 60)
+        add(selected + timedelta(days=2), "walking", 40)
+        add(selected + timedelta(days=3), "cycling", 45)
+        add(selected + timedelta(days=4), "running", 35)
+        add(selected + timedelta(days=6), "dance", 20)
+
+        report = weekly_report(db, selected, today=date(2026, 12, 20))
+        displayed = [item["activity"] for day in report["days"] for item in day["workouts"]]
+        whoop = device_records(db, "whoop_activities", 25, 0, None)
+
+        assert report["metrics"]["gym_minutes"]["value"] == 60
+        assert report["metrics"]["gym_minutes"]["samples"] == 1
+        assert report["metrics"]["gym_minutes"]["baseline"] == 30
+        assert report["metrics"]["gym_minutes"]["delta"] == 30
+        assert displayed == ["weightlifting", "walking", "cycling", "dance"]
+        assert whoop["total"] == 9  # The WHOOP source view retains its run.

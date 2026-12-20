@@ -44,7 +44,7 @@ The 65 tests use fixtures and simulated clients. GitHub Actions runs these check
 
 ## How it works
 
-- Garmin supplies running distance and duration; WHOOP supplies gym time, sleep, and recovery. Device views still show all records from their respective sources.
+- Garmin supplies running distance and duration; WHOOP supplies gym time, sleep, and recovery. The weekly timeline shows all non-running WHOOP activities, while the gym metric counts weightlifting and bodybuilding. The WHOOP device view opens on Activities and lists every source workout, including runs.
 - Each week is compared with the median of the previous four weeks. Sleep and recovery metrics require at least five measurements; missing data stays distinct from zero.
 - The local pipeline imports WHOOP CSVs and Garmin activity summaries into DuckDB. Cloud code implements versioned snapshots, cursors, upserts by API ID, atomic publication, and serialized token refresh. WHOOP API v2 is the source of truth for the **private** dashboard; the historical CSV is retained for rollback.
 - Real data is unnecessary for the demo and must not enter this repository, logs, or CI.

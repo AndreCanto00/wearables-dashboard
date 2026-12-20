@@ -11,7 +11,7 @@ from .devices import device_records
 from .storage import connect, database_path
 from .weekly import current_day, monday, recent_comparison, weekly_report, weeks
 
-app = FastAPI(title="Dashboard Garmin e WHOOP")
+app = FastAPI(title="Training and Recovery Dashboard")
 
 
 @app.get("/api/weeks")

@@ -15,7 +15,7 @@ flowchart LR
 
 ## Data model and invariants
 
-- **One source per metric.** Garmin determines running distance; WHOOP determines gym time, sleep, and recovery. A run recorded by both contributes once to the combined running total.
+- **One source per metric.** Garmin determines running distance; WHOOP determines gym time, sleep, and recovery. The weekly timeline shows every non-running WHOOP activity; the gym metric includes weightlifting and bodybuilding only. The WHOOP device view lists all source workouts. A run recorded by both contributes once to the combined running total.
 - **Stable identity.** WHOOP and Garmin API IDs drive cloud upserts. A replay can update mutable fields without creating another copy of the same ID. The historical CSV uses composite keys only for manual import and display of reconciled times.
 - **Time and provenance.** UTC instants and WHOOP offsets are stored separately. Sleep belongs to the local wake-up day. CSV reconciliation found one-hour differences tied to observed offsets, including daylight saving transitions and travel across time zones; the API sync applies no blanket one-hour correction.
 - **Atomic publication.** Jobs validate pagination, schema, IDs, size, and checksum before publication. Snapshot, cursor, and active pointer change together; a failure leaves the previous version readable. An ID missing from a replay window is not deleted.

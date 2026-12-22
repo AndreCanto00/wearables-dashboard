@@ -34,13 +34,17 @@ test("a model forecast shows its range, last night used and limits", () => {
   expect(screen.getByText(/not medical advice/)).toBeTruthy();
 });
 
-test("the private dashboard says that past forecasts are recalculated", () => {
-  const { unmount } = render(<Forecast forecast={issued} />);
+test("the private dashboard explains its recalculated forecasts and its real coverage", () => {
+  const measured = { ...issued, monitoring: { warnings: [], errors: { ...issued.monitoring.errors, interval_coverage: 0.714 } } };
+  const { unmount } = render(<Forecast forecast={measured} />);
+  expect(screen.getByText(/built to contain about 8 in 10/)).toBeTruthy();
   expect(screen.queryByText(/are recalculated/)).toBeNull();
   unmount();
   vi.stubEnv("VITE_CLOUD", "1");
-  render(<Forecast forecast={issued} />);
+  render(<Forecast forecast={measured} />);
   expect(screen.getByText(/are recalculated/)).toBeTruthy();
+  expect(screen.getByText(/contained 71% of the last 28/)).toBeTruthy();
+  expect(screen.queryByText(/built to contain/)).toBeNull();
 });
 
 test("a fallback explains itself and is not presented as a model forecast", () => {

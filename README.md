@@ -45,7 +45,7 @@ npm --prefix frontend test
 npm --prefix frontend run build
 ```
 
-The 173 Python and 17 frontend tests use fixtures and simulated clients. GitHub Actions runs these checks and generates the synthetic demo database; it has no secrets or access to personal accounts.
+The 177 Python and 17 frontend tests use fixtures and simulated clients. GitHub Actions runs these checks and generates the synthetic demo database; it has no secrets or access to personal accounts.
 A temporary clean checkout also passed demo generation, frontend build, week detail, and both device views.
 
 ## HRV model

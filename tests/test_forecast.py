@@ -9,7 +9,17 @@ import pytest
 from backend import api
 from backend.forecast import FEATURES, MODEL_PATH, ModelError, apply_model, checksum, features, forecast, load_model
 from backend.forecast_job import MARKER, run
-from backend.forecast_store import HISTORY_DAYS, REPLAY_DAYS, SCORED_WINDOW, current, issue, monitor, replay
+from backend.forecast_store import (
+    HISTORY_DAYS,
+    REPLAY_DAYS,
+    SCORED_WINDOW,
+    current,
+    hrv_history,
+    issue,
+    monitor,
+    replay,
+    scored,
+)
 from backend.storage import connect, initialize
 
 DAY = timedelta(days=1)
@@ -214,18 +224,55 @@ def test_forecast_route_handles_empty_and_missing_databases(tmp_path, monkeypatc
 
 
 def test_replay_matches_forecasts_issued_night_by_night(db):
-    history = nights(100)
+    history = nights(120)
     del history[START + 80 * DAY]
     add_nights(db, history)
     replay(db, load_model)
-    replayed = db.execute("SELECT * EXCLUDE (issued_at) FROM hrv_forecasts ORDER BY target_date").fetchall()
+    columns = "target_date, reason, model_value, baseline, nights, model_version"
+    replayed = db.execute(f"SELECT {columns} FROM hrv_forecasts ORDER BY target_date").fetchall()
     db.execute("DROP TABLE hrv_forecasts")
-    for index in range(100 - REPLAY_DAYS, 101):
+    for index in range(120 - REPLAY_DAYS, 121):
         issue(db, START + index * DAY, load_model)
-    assert replayed == db.execute("SELECT * EXCLUDE (issued_at) FROM hrv_forecasts ORDER BY target_date").fetchall()
+    assert replayed == db.execute(f"SELECT {columns} FROM hrv_forecasts ORDER BY target_date").fetchall()
     assert len(replayed) == REPLAY_DAYS + 1
     assert current(db)["method"] == "model"
     assert current(db)["monitoring"]["errors"]["nights"] == SCORED_WINDOW
+
+
+@pytest.mark.parametrize("spread", [4, 15])
+def test_the_range_adapts_to_how_variable_a_person_is(db, spread):
+    add_nights(db, nights(400, level=60, spread=spread))
+    history = hrv_history(db)
+    fixed, inside, widths = load_model()["half_width"], [], []
+    for last in range(120, 400, 28):
+        db.execute("DROP TABLE IF EXISTS hrv_forecasts")
+        db.execute("DELETE FROM whoop_cycles")
+        add_nights(db, {day: value for day, value in history.items() if day < START + last * DAY})
+        replay(db, load_model)
+        for row in scored(db, START + last * DAY):
+            inside.append(abs(row["model_value"] - row["actual"]) <= row["model_half_width"])
+            widths.append(row["model_half_width"])
+    assert 0.72 <= sum(inside) / len(inside) <= 0.88
+    assert (min(widths) > fixed) if spread == 15 else (max(widths) < fixed)
+
+
+def test_the_range_never_uses_the_night_it_covers(db):
+    history = nights(100)
+    add_nights(db, history)
+    replay(db, load_model)
+    night = START + 99 * DAY
+    before = db.execute("SELECT model_half_width FROM hrv_forecasts WHERE target_date = ?", [night]).fetchone()
+    db.execute("DROP TABLE hrv_forecasts")
+    db.execute("UPDATE whoop_cycles SET hrv = hrv + 60 WHERE wake_onset::DATE = ?", [night])
+    replay(db, load_model)
+    assert db.execute("SELECT model_half_width FROM hrv_forecasts WHERE target_date = ?", [night]).fetchone() == before
+
+
+def test_too_few_errors_keep_the_width_of_the_model(db):
+    add_nights(db, nights(20))
+    replay(db, load_model)
+    result = current(db)
+    assert result["high"] - result["value"] == pytest.approx(load_model()["half_width"])
 
 
 def test_replay_pauses_a_bad_model_and_accepts_an_empty_database(db, tmp_path):

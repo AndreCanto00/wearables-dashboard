@@ -86,10 +86,11 @@ def apply_model(model, inputs):
     return inputs["hrv_mean7"] + change
 
 
-def forecast(history, target, load=None, *, recent_error=False):
+def forecast(history, target, load=None, *, recent_error=False, half_width=None):
     """Return one forecast. Any doubt about the model falls back to the 7-day mean.
 
     `load` returns a validated model; without it only the mean is used.
+    `half_width` replaces the range width that comes with the model.
     """
     inputs = features(history, target)
     result = {
@@ -115,8 +116,9 @@ def forecast(history, target, load=None, *, recent_error=False):
     if not math.isfinite(value) or value <= 0:
         return {**result, "reason": "invalid_prediction"}
     # Kept even when the mean is served, so that a paused model can recover.
-    result.update(model_value=value, model_half_width=model["half_width"])
+    half_width = half_width or model["half_width"]
+    result.update(model_value=value, model_half_width=half_width)
     if recent_error:
         return {**result, "reason": "recent_error"}
     return {**result, "method": "model", "value": value,
-            "low": max(0.0, value - model["half_width"]), "high": value + model["half_width"]}
+            "low": max(0.0, value - half_width), "high": value + half_width}

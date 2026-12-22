@@ -1,0 +1,124 @@
+"""Store issued forecasts and monitor them once the real night is measured."""
+
+from datetime import datetime, timezone
+from statistics import fmean, stdev
+
+from .forecast import DAY, forecast
+from .weekly import records
+
+SCORED_WINDOW = 28
+MIN_SCORED = 14
+ERROR_TOLERANCE = 1.10
+RECENT_DAYS = 14
+MIN_RECENT_COVERAGE = 0.7
+LEVEL_SHIFT_SD = 1.5
+MIN_INTERVAL_COVERAGE = 0.6
+COLUMNS = ("target_date", "issued_at", "method", "reason", "value", "low", "high", "baseline",
+           "model_value", "model_half_width", "model_version", "nights")
+
+
+def initialize(connection):
+    connection.execute("""
+        CREATE TABLE IF NOT EXISTS hrv_forecasts (
+            target_date DATE PRIMARY KEY, issued_at TIMESTAMPTZ NOT NULL,
+            method VARCHAR NOT NULL, reason VARCHAR, value DOUBLE, low DOUBLE, high DOUBLE,
+            baseline DOUBLE, model_value DOUBLE, model_half_width DOUBLE,
+            model_version VARCHAR, nights INTEGER NOT NULL
+        )
+    """)
+
+
+def has_forecasts(connection):
+    return bool(connection.execute(
+        "SELECT count(*) FROM information_schema.tables WHERE table_name = 'hrv_forecasts'"
+    ).fetchone()[0])
+
+
+def hrv_history(connection, before=None):
+    """Return {wake-up day: HRV}; the latest wake-up wins if a day has two."""
+    return dict(connection.execute("""
+        SELECT wake_onset::DATE, arg_max(hrv, wake_onset) FROM whoop_cycles
+        WHERE hrv > 0 AND wake_onset IS NOT NULL AND (?::DATE IS NULL OR wake_onset::DATE < ?::DATE)
+        GROUP BY 1
+    """, [before, before]).fetchall())
+
+
+def scored(connection, before):
+    """Return recent nights that have a model value and a measured result."""
+    if not has_forecasts(connection):
+        return []
+    actual = hrv_history(connection, before)
+    rows = records(connection, """
+        SELECT * FROM hrv_forecasts WHERE target_date < ? AND model_value IS NOT NULL
+        ORDER BY target_date DESC
+    """, [before])
+    return [{**row, "actual": actual[row["target_date"]]}
+            for row in rows if row["target_date"] in actual][:SCORED_WINDOW]
+
+
+def errors(rows):
+    if not rows:
+        return None
+    return {
+        "nights": len(rows),
+        "model_mae": fmean(abs(row["model_value"] - row["actual"]) for row in rows),
+        "baseline_mae": fmean(abs(row["baseline"] - row["actual"]) for row in rows),
+        "interval_coverage": fmean(
+            abs(row["model_value"] - row["actual"]) <= row["model_half_width"] for row in rows),
+    }
+
+
+def underperforms(result):
+    return bool(result and result["nights"] >= MIN_SCORED
+                and result["model_mae"] > result["baseline_mae"] * ERROR_TOLERANCE)
+
+
+def issue(connection, target, load, *, now=None):
+    """Issue the forecast for one night. An issued forecast is never rewritten."""
+    initialize(connection)
+    if connection.execute("SELECT 1 FROM hrv_forecasts WHERE target_date = ?", [target]).fetchone():
+        return None
+    paused = underperforms(errors(scored(connection, target)))
+    result = forecast(hrv_history(connection, target), target, load, recent_error=paused)
+    row = {**result, "issued_at": now or datetime.now(timezone.utc)}
+    connection.execute(
+        f"INSERT INTO hrv_forecasts ({', '.join(COLUMNS)}) VALUES ({', '.join('?' for _ in COLUMNS)})",
+        [row[name] for name in COLUMNS],
+    )
+    return result
+
+
+def monitor(connection, target):
+    """Summarize input and error checks as known before `target`.
+
+    Checks compare a person with their own past. A population drift score would
+    always alarm, because one person never matches the spread of many.
+    """
+    history = hrv_history(connection, target)
+    recent = [history[target - offset * DAY] for offset in range(1, RECENT_DAYS + 1)
+              if target - offset * DAY in history]
+    earlier = [value for day, value in history.items() if day < target - RECENT_DAYS * DAY]
+    result = errors(scored(connection, target))
+    warnings = []
+    if len(recent) < RECENT_DAYS * MIN_RECENT_COVERAGE:
+        warnings.append("missing_nights")
+    if len(recent) >= 7 and len(earlier) >= 14 and stdev(earlier) > 0:
+        if abs(fmean(recent) - fmean(earlier)) > LEVEL_SHIFT_SD * stdev(earlier):
+            warnings.append("level_shift")
+    if underperforms(result):
+        warnings.append("recent_error")
+    if result and result["nights"] >= MIN_SCORED and result["interval_coverage"] < MIN_INTERVAL_COVERAGE:
+        warnings.append("narrow_range")
+    return {"recent_nights": len(recent), "expected_nights": RECENT_DAYS, "errors": result, "warnings": warnings}
+
+
+def current(connection):
+    """Return the newest issued forecast, or the plain 7-day mean without a model."""
+    if has_forecasts(connection):
+        rows = records(connection, "SELECT * FROM hrv_forecasts ORDER BY target_date DESC LIMIT 1", [])
+        if rows:
+            return {**rows[0], "monitoring": monitor(connection, rows[0]["target_date"])}
+    history = hrv_history(connection)
+    if not history:
+        return None
+    return {**forecast(history, max(history) + DAY), "monitoring": None}

@@ -6,6 +6,7 @@ from typing import Literal
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.staticfiles import StaticFiles
 
+from .forecast_store import current
 from .garmin import add_running_comparisons, add_running_detail
 from .devices import device_records
 from .storage import connect, database_path
@@ -41,6 +42,14 @@ def get_week(start: date):
         if not any(choice["start"] == start for choice in choices):
             raise HTTPException(status_code=404, detail="Week outside the imported range.")
         return add_running_detail(connection, weekly_report(connection, start, today), today)
+
+
+@app.get("/api/forecast")
+def get_forecast():
+    if not database_path().is_file():
+        return None
+    with connect(read_only=True) as connection:
+        return current(connection)
 
 
 @app.get("/api/devices/{view}")

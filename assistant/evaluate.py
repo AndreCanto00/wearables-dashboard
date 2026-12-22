@@ -9,6 +9,8 @@ import os
 import tempfile
 import time
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 from statistics import median, quantiles
 
 from backend.storage import connect
@@ -70,17 +72,28 @@ def summarize(rows, seconds, usage):
     }
 
 
-def evaluate(model, items, tools, max_cost=None):
-    rows, seconds, usage = [], [], {"input_tokens": 0, "output_tokens": 0, "turns": 0}
-    for item in items:
-        started = time.perf_counter()
-        result = ask(item["question"], model, tools)
-        seconds.append(time.perf_counter() - started)
-        rows.append(score(item, result))
-        for key in usage:
-            usage[key] += result.usage[key]
-        if max_cost is not None and gemini.cost(usage) > max_cost:
-            raise SystemExit(f"Stopped after {len(rows)} questions: the cost limit was reached")
+def evaluate(model, items, path, workers=1, max_cost=None):
+    """Ask every question; each batch uses separate read-only connections."""
+    def answer(item):
+        with connect(path, read_only=True) as connection:
+            tools = MetricTools(connection, TODAY)
+            started = time.perf_counter()
+            result = ask(item["question"], model, tools)
+            return item, result, time.perf_counter() - started
+
+    rows: list = []
+    seconds: list = []
+    usage = {"input_tokens": 0, "output_tokens": 0, "turns": 0}
+    with ThreadPoolExecutor(workers) as pool:
+        for start in range(0, len(items), workers):
+            if max_cost is not None and gemini.cost(usage) > max_cost:
+                raise SystemExit(f"Stopped after {len(rows)} questions: the cost limit was reached")
+            for item, result, elapsed in pool.map(answer, items[start:start + workers]):
+                rows.append({**score(item, result), "seconds": round(elapsed, 3), "turns": result.usage["turns"],
+                             "text": result.text, "values": result.values, "calls": result.calls})
+                seconds.append(elapsed)
+                for key in usage:
+                    usage[key] += result.usage[key]
     return summarize(rows, seconds, usage), rows
 
 
@@ -90,23 +103,22 @@ def main():
     parser.add_argument("--model", choices=("rules", "gemini"), default="rules")
     parser.add_argument("--thinking", choices=("MINIMAL", "LOW", "MEDIUM"), default="LOW")
     parser.add_argument("--max-cost", type=float, default=0.5, help="stop above this many USD")
-    parser.add_argument("--show-errors", action="store_true")
+    parser.add_argument("--output", type=Path, help="also write the summary and every answer as JSON")
     args = parser.parse_args()
     model = Rules() if args.model == "rules" else gemini.Gemini(
         os.environ["ASSISTANT_PROJECT"], os.environ["ASSISTANT_ACCESS_TOKEN"], args.thinking)
     with tempfile.TemporaryDirectory(prefix="assistant-") as folder:
         path, forecast = build_database(folder)
         items = [item for item in questions(forecast) if item["split"] == args.split]
-        with connect(path, read_only=True) as connection:
-            summary, rows = evaluate(model, items, MetricTools(connection, TODAY), args.max_cost)
+        summary, rows = evaluate(model, items, path, 1 if args.model == "rules" else 4, args.max_cost)
+    summary = {"model": args.model, "split": args.split, **summary}
     if args.model == "gemini":
-        summary["cost_usd"] = round(gemini.cost(summary["tokens"]), 4)
+        summary.update(model=gemini.MODEL, thinking=args.thinking, cost_usd=round(gemini.cost(summary["tokens"]), 4))
     print(json.dumps(summary, indent=2))
-    if args.show_errors:
-        texts = {item["id"]: item for item in items}
-        for row in rows:
-            if not row["correct"]:
-                print(row, texts[row["id"]]["question"], texts[row["id"]]["value"])
+    if args.output:
+        wanted = {item["id"]: {"question": item["question"], "expected_value": item["value"]} for item in items}
+        answers = [{**row, **wanted[row["id"]]} for row in rows]
+        args.output.write_text(json.dumps({"summary": summary, "answers": answers}, indent=1, ensure_ascii=False) + "\n")
 
 
 if __name__ == "__main__":

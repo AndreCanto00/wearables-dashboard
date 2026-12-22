@@ -121,9 +121,9 @@ def test_wrong_number_counts_as_the_harmful_outcome(items):
     assert row["wrong_number"] and not row["correct"]
 
 
-def test_rules_answer_the_template_questions(items, tools):
+def test_rules_answer_the_template_questions(items, database):
     chosen = [item for item in items if item["category"] in ("weekly value", "trend", "night")]
-    assert evaluate.evaluate(Rules(), chosen, tools)[0]["correct"] == 1
+    assert evaluate.evaluate(Rules(), chosen, database[0])[0]["correct"] == 1
 
 
 def test_gemini_request_returns_model_parts_unchanged(tools):
@@ -141,6 +141,18 @@ def test_gemini_request_returns_model_parts_unchanged(tools):
     assert gemini.parse({}).calls == []
 
 
-def test_evaluation_stops_at_the_cost_limit(items, tools):
+def test_model_failure_gives_the_safe_message(tools):
+    class Broken:
+        def next_calls(self, *_):
+            raise agent.ModelError("HTTP 500")
+
+    assert ask("HRV?", Broken(), tools).problem == "model_unavailable"
+
+
+def test_instructions_name_last_week():
+    assert '"Last week" is 2026-12-14 to 2026-12-20' in agent.instructions(dataset.TODAY)
+
+
+def test_evaluation_stops_at_the_cost_limit(items, database):
     with pytest.raises(SystemExit, match="cost limit"):
-        evaluate.evaluate(Script(answer("unsupported", "No.")), items, tools, max_cost=0)
+        evaluate.evaluate(Script(answer("unsupported", "No.")), items, database[0], max_cost=0)

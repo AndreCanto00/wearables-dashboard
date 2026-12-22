@@ -2,10 +2,10 @@
 
 import json
 import time
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-from .agent import ALL_DECLARATIONS, INSTRUCTIONS, Turn
+from .agent import ALL_DECLARATIONS, ModelError, Turn, instructions
 
 MODEL = "gemini-3.5-flash-lite"
 # USD per million tokens outside the global endpoint, read on 22 December 2026.
@@ -29,7 +29,7 @@ def request_body(question, today, history, thinking):
                                   "name": call["name"], "response": output}}
             for call, output in zip(parts, outputs, strict=True)]})
     return {
-        "systemInstruction": {"parts": [{"text": INSTRUCTIONS.format(today=today, weekday=f"{today:%A}")}]},
+        "systemInstruction": {"parts": [{"text": instructions(today)}]},
         "contents": contents,
         "tools": [{"functionDeclarations": ALL_DECLARATIONS}],
         "toolConfig": {"functionCallingConfig": {"mode": "ANY"}},
@@ -62,8 +62,10 @@ class Gemini:
                     return json.load(response)
             except HTTPError as error:
                 if error.code not in RETRY or attempt == 2:
-                    raise RuntimeError(f"Model request failed with HTTP {error.code}") from None
+                    raise ModelError(f"HTTP {error.code}") from None
                 time.sleep(2 ** (attempt + 1))
+            except (URLError, TimeoutError, ValueError):
+                raise ModelError("No usable response") from None
 
     def next_calls(self, question, today, history):
         return parse(self.send(request_body(question, today, history, self.thinking)))

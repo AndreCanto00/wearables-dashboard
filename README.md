@@ -2,7 +2,7 @@
 
 A weekly dashboard for Garmin running, WHOOP workouts, sleep, and recovery. Six trend charts show weekly running, gym time, sleep, recovery, HRV, and resting heart rate. This repository contains **code, tests, and synthetic data only**. Personal dashboard data and credentials are private.
 
-[Case study](CASE-STUDY.md) · [Interview guide](INTERVIEW.md) · [Architecture](ARCHITECTURE.md) · [HRV model card](ml/MODEL-CARD.md) · [Offline benchmark](portfolio/index.html) · [Per-case results](portfolio/benchmark.json)
+**[Live demo](https://wearables-demo-pajm64kjjq-ew.a.run.app)** · [Case study](CASE-STUDY.md) · [Decisions](docs/decisions) · [Interview guide](INTERVIEW.md) · [Architecture](ARCHITECTURE.md) · [HRV model card](ml/MODEL-CARD.md) · [Offline benchmark](portfolio/index.html) · [Per-case results](portfolio/benchmark.json)
 
 Published under the [MIT license](LICENSE).
 
@@ -45,7 +45,7 @@ npm --prefix frontend test
 npm --prefix frontend run build
 ```
 
-The 118 Python tests use fixtures and simulated clients. GitHub Actions runs these checks and generates the synthetic demo database; it has no secrets or access to personal accounts.
+The 120 Python and 9 frontend tests use fixtures and simulated clients. GitHub Actions runs these checks and generates the synthetic demo database; it has no secrets or access to personal accounts.
 A temporary clean checkout also passed demo generation, frontend build, week detail, and both device views.
 
 ## HRV model
@@ -58,7 +58,7 @@ The synthetic demo serves the simpler HRV-history model. The generator replays p
 uv run --locked python -m backend.forecast_job --db .demo-dashboard/dashboard.duckdb
 ```
 
-**[Open the live demo](https://wearables-demo-pajm64kjjq-ew.a.run.app)**. It uses generated data only, and a daily job issues the next forecast. See [how it is hosted](infra/demo/README.md).
+The [live demo](https://wearables-demo-pajm64kjjq-ew.a.run.app) uses generated data only, and a daily job issues the next forecast. See [how it is hosted](infra/demo/README.md).
 
 ## How it works
 

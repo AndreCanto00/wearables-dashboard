@@ -4,7 +4,7 @@
 
 A public, read-only copy of the dashboard with generated data. It runs in its own Google Cloud project and has no access to personal records.
 
-- **Daily job (10:00 Europe/Rome):** rebuilds about six months of generated history, adds last night, and issues the next HRV forecast. Issued forecasts are carried over unchanged. A missed day stays missing.
+- **Daily job (10:00 Europe/Rome):** rebuilds about six months of generated history, including trips to another time zone, adds last night, and issues the next HRV forecast. Issued forecasts are carried over unchanged. A missed day stays missing.
 - **Storage:** one private bucket object. A write fails if another run changed the object first.
 - **Website:** checks for a new database at most once a minute and keeps the last good copy if storage fails. It scales to zero and never runs more than one instance.
 

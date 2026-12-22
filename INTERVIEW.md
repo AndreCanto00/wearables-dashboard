@@ -27,7 +27,7 @@ I then trained a next-night HRV model on a public research dataset and tested it
 | Did AI help? | On 12 declared synthetic cases, AI gained one expected headline over the fixed template, with much higher latency. This is insufficient to replace the deterministic default; a stronger deterministic editorial baseline is still planned. |
 | Why serve such a small gain? | To show the whole path from evaluation to monitoring. The model card states that the gain is about 4% and that bad nights are not foreseen. The 7-day mean would be a defensible choice, and the private dashboard uses it. |
 | How do you know there is no leakage? | Features use earlier days only. A test changes all later values and checks that the features stay identical. People and dates are also kept apart between training and test. |
-| A perfect score sounds too good. Why trust it? | I would not trust it alone. The questions are synthetic and mine, and 132 questions cannot exclude an error rate of about 2%. Reading the answers showed that some call a median an "average", which the score does not check. Next I need questions written by other people. |
+| How good is the assistant? | On my own 132 questions it was perfect, so I did not trust the test. Seven questions from a user exposed three failures. After fixing them, I ran 40 unseen questions once: 31 were correct, with no invented numbers. Most misses show missing functions, such as finding the best day of a month. |
 | What would you improve next? | Measure the cold-start change in the cloud, link weekly values to exact source records, add focused boundary tests, and record actual cloud cost and a Mac-off scheduled run. |
 
 ## Before the interview

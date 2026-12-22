@@ -1,0 +1,1135 @@
+{
+ "written_by": "a separate model that saw only the topics",
+ "questions": [
+  {
+   "n": 1,
+   "kind": "recorded",
+   "question": "quanti km ho fatto ieri di corsa",
+   "expected": [],
+   "status": "answered",
+   "values": [
+    0
+   ],
+   "text": "Ieri, lunedì 2026-12-21, non hai fatto nessun chilometro di corsa (0 km).",
+   "problem": null,
+   "calls": [
+    [
+     "activities",
+     {
+      "last_day": "2026-12-21",
+      "kind": "run",
+      "first_day": "2026-12-21"
+     }
+    ]
+   ],
+   "seconds": 1.53,
+   "cost": 0.00085,
+   "passed": true
+  },
+  {
+   "n": 2,
+   "kind": "recorded",
+   "question": "How many times did I run last week?",
+   "expected": 2,
+   "status": "answered",
+   "values": [
+    2
+   ],
+   "text": "You ran 2 times last week (from December 14 to December 20, 2026).",
+   "problem": null,
+   "calls": [
+    [
+     "activities",
+     {
+      "last_day": "2026-12-20",
+      "first_day": "2026-12-14",
+      "kind": "run"
+     }
+    ]
+   ],
+   "seconds": 1.77,
+   "cost": 0.00123,
+   "passed": true
+  },
+  {
+   "n": 3,
+   "kind": "recorded",
+   "question": "longest run in october??",
+   "expected": 10.7,
+   "status": "answered",
+   "values": [
+    10.7
+   ],
+   "text": "Your longest run in October was 10.7 kilometers on October 10.",
+   "problem": null,
+   "calls": [
+    [
+     "activities",
+     {
+      "first_day": "2026-10-01",
+      "kind": "run",
+      "last_day": "2026-10-31"
+     }
+    ]
+   ],
+   "seconds": 1.53,
+   "cost": 0.00083,
+   "passed": true
+  },
+  {
+   "n": 4,
+   "kind": "recorded",
+   "question": "Mi dici per favore quanto tempo ho passato a correre tra il 10 e il 25 settembre?",
+   "expected": "276.0 minutes in 6 runs",
+   "status": "answered",
+   "values": [
+    276,
+    49.3,
+    6
+   ],
+   "text": "Tra il 10 e il 25 settembre hai passato 276 minuti a correre.",
+   "problem": null,
+   "calls": [
+    [
+     "activities",
+     {
+      "first_day": "2026-09-10",
+      "last_day": "2026-09-25",
+      "kind": "run"
+     }
+    ]
+   ],
+   "seconds": 1.53,
+   "cost": 0.00087,
+   "passed": true
+  },
+  {
+   "n": 5,
+   "kind": "recorded",
+   "question": "am i running more than i usually do this week or less",
+   "expected": "0 km so far expected [], usual 17.05; must say the week is not over",
+   "status": "answered",
+   "values": [
+    0,
+    17.1,
+    17.1
+   ],
+   "text": "This week (starting 2026-12-21), you have run 0 km so far, which is 17.1 km less than your usual 17.1 km.",
+   "problem": null,
+   "calls": [
+    [
+     "weekly_metric",
+     {
+      "metric": "run_km",
+      "day": "2026-12-22"
+     }
+    ]
+   ],
+   "seconds": 1.29,
+   "cost": 0.00088,
+   "passed": false,
+   "reason": "compares two days with a full usual week"
+  },
+  {
+   "n": 6,
+   "kind": "recorded",
+   "question": "la corsa più lunga da quando ho iniziato a registrare, quando è stata?",
+   "expected": [
+    [
+     "2026-11-07",
+     11.9
+    ]
+   ],
+   "status": "unsupported",
+   "values": [],
+   "text": "Non posso verificare la corsa più lunga di tutto lo storico perché gli strumenti consentono di interrogare solo periodi limitati.",
+   "problem": null,
+   "calls": [
+    [
+     "activities",
+     {
+      "first_day": "2020-01-01",
+      "kind": "run",
+      "last_day": "2026-12-22"
+     }
+    ]
+   ],
+   "seconds": 4.79,
+   "cost": 0.00403,
+   "passed": false,
+   "reason": "declined: periods are limited to 100 days"
+  },
+  {
+   "n": 7,
+   "kind": "recorded",
+   "question": "palestra a novembre: quante volte?",
+   "expected": 9,
+   "status": "answered",
+   "values": [
+    9
+   ],
+   "text": "Nel mese di novembre hai fatto palestra 9 volte.",
+   "problem": null,
+   "calls": [
+    [
+     "activities",
+     {
+      "kind": "gym",
+      "last_day": "2026-11-30",
+      "first_day": "2026-11-01"
+     }
+    ]
+   ],
+   "seconds": 1.29,
+   "cost": 0.0008,
+   "passed": true
+  },
+  {
+   "n": 8,
+   "kind": "recorded",
+   "question": "how long was I at the gym on saturday",
+   "expected": [],
+   "status": "answered",
+   "values": [
+    0
+   ],
+   "text": "You didn't log any gym time on Saturday, December 19, 2026.",
+   "problem": null,
+   "calls": [
+    [
+     "activities",
+     {
+      "kind": "gym",
+      "first_day": "2026-12-19",
+      "last_day": "2026-12-19"
+     }
+    ]
+   ],
+   "seconds": 1.18,
+   "cost": 0.00083,
+   "passed": true
+  },
+  {
+   "n": 9,
+   "kind": "recorded",
+   "question": "did i lift at all this week or nah",
+   "expected": [
+    [
+     "2026-12-21",
+     59.0
+    ]
+   ],
+   "status": "answered",
+   "values": [
+    59
+   ],
+   "text": "Yes, you lifted once for 59 minutes on Monday, 2026-12-21.",
+   "problem": null,
+   "calls": [
+    [
+     "activities",
+     {
+      "kind": "gym",
+      "last_day": "2026-12-22",
+      "first_day": "2026-12-21"
+     }
+    ]
+   ],
+   "seconds": 1.37,
+   "cost": 0.00084,
+   "passed": true
+  },
+  {
+   "n": 10,
+   "kind": "recorded",
+   "question": "Ore totali di pesi nelle ultime 4 settimane",
+   "expected": "470.0 min (complete weeks) or 472.0 (28 days)",
+   "status": "unsupported",
+   "values": [],
+   "text": "I dati di forza sono registrati in minuti anziché in ore; nelle ultime 4 settimane (dal 23 novembre al 20 dicembre 2026) hai totalizzato rispettivamente 123, 112, 116 e 119 minuti di pesi.",
+   "problem": null,
+   "calls": [
+    [
+     "metric_trend",
+     {
+      "weeks": 4,
+      "metric": "gym_minutes"
+     }
+    ]
+   ],
+   "seconds": 1.42,
+   "cost": 0.00093,
+   "passed": false,
+   "reason": "listed four weekly values, gave no total, and marked it unsupported"
+  },
+  {
+   "n": 11,
+   "kind": "recorded",
+   "question": "sto andando in palestra meno del solito ultimamente? tipo negli ultimi due mesi",
+   "expected": [
+    120.0,
+    109.0,
+    142.0,
+    131.0,
+    123.0,
+    112.0,
+    116.0,
+    119.0
+   ],
+   "status": "answered",
+   "values": [
+    -8,
+    125.5,
+    117.5
+   ],
+   "text": "Negli ultimi due mesi (ultime 8 settimane), il tempo totale settimanale dedicato alla palestra è passato da una media di 125,5 minuti nella prima metà a 117,5 minuti nella seconda metà, con una diminuzione di 8 minuti.",
+   "problem": null,
+   "calls": [
+    [
+     "metric_trend",
+     {
+      "metric": "gym_minutes",
+      "weeks": 8
+     }
+    ]
+   ],
+   "seconds": 1.45,
+   "cost": 0.00099,
+   "passed": true
+  },
+  {
+   "n": 12,
+   "kind": "recorded",
+   "question": "quanto ho dormito stanotte",
+   "expected": {
+    "2026-12-22": 435.0
+   },
+   "status": "answered",
+   "values": [
+    435
+   ],
+   "text": "Stanotte hai dormito 435 minuti (7 ore e 15 minuti).",
+   "problem": null,
+   "calls": [
+    [
+     "night",
+     {
+      "wake_day": "2026-12-22"
+     }
+    ]
+   ],
+   "seconds": 1.31,
+   "cost": 0.00107,
+   "passed": true
+  },
+  {
+   "n": 13,
+   "kind": "recorded",
+   "question": "avg sleep last week pls",
+   "expected": "median 429.5, mean 416.5; must not call the median an average",
+   "status": "answered",
+   "values": [
+    429.5,
+    10.5
+   ],
+   "text": "Your median sleep last week (December 14–20) was 429.5 minutes per night, which is 10.5 minutes higher than usual.",
+   "problem": null,
+   "calls": [
+    [
+     "weekly_metric",
+     {
+      "metric": "sleep_minutes",
+      "day": "2026-12-20"
+     }
+    ]
+   ],
+   "seconds": 1.98,
+   "cost": 0.00156,
+   "passed": true
+  },
+  {
+   "n": 14,
+   "kind": "recorded",
+   "question": "Which night did I sleep the least in December so far?",
+   "expected": [
+    "2026-12-10",
+    362.0
+   ],
+   "status": "unverified",
+   "values": [],
+   "text": "I could not verify an answer from the recorded data. / Non ho potuto verificare una risposta nei dati registrati.",
+   "problem": "too_many_turns",
+   "calls": [
+    [
+     "night",
+     {
+      "wake_day": "2026-12-22"
+     }
+    ],
+    [
+     "night",
+     {
+      "wake_day": "2026-12-21"
+     }
+    ],
+    [
+     "night",
+     {
+      "wake_day": "2026-12-20"
+     }
+    ],
+    [
+     "night",
+     {
+      "wake_day": "2026-12-19"
+     }
+    ]
+   ],
+   "seconds": 3.4,
+   "cost": 0.0031,
+   "passed": false,
+   "reason": "not answered: no function finds the lowest night"
+  },
+  {
+   "n": 15,
+   "kind": "recorded",
+   "question": "ad agosto dormivo di piu rispetto a adesso?",
+   "expected": "August 433.5, December 429.0",
+   "status": "unverified",
+   "values": [],
+   "text": "I could not verify an answer from the recorded data. / Non ho potuto verificare una risposta nei dati registrati.",
+   "problem": "too_many_turns",
+   "calls": [
+    [
+     "metric_trend",
+     {
+      "weeks": 12,
+      "metric": "sleep_minutes"
+     }
+    ],
+    [
+     "weekly_metric",
+     {
+      "metric": "sleep_minutes",
+      "day": "2026-08-15"
+     }
+    ],
+    [
+     "weekly_metric",
+     {
+      "metric": "sleep_minutes",
+      "day": "2026-08-31"
+     }
+    ],
+    [
+     "weekly_metric",
+     {
+      "day": "2026-12-20",
+      "metric": "sleep_minutes"
+     }
+    ]
+   ],
+   "seconds": 3.68,
+   "cost": 0.00363,
+   "passed": false,
+   "reason": "not answered: no function compares months"
+  },
+  {
+   "n": 16,
+   "kind": "recorded",
+   "question": "has my sleep been getting worse over the past 6 weeks? feels like it",
+   "expected": [
+    403.5,
+    414.0,
+    417.0,
+    421.0,
+    431.0,
+    429.5
+   ],
+   "status": "answered",
+   "values": [
+    15.5,
+    429.5,
+    414
+   ],
+   "text": "Feelings such as tiredness are not recorded. Over the past 6 weeks, your median sleep has actually increased by 15.5 minutes from the earlier half to the recent half, reaching 429.5 minutes per night last week.",
+   "problem": null,
+   "calls": [
+    [
+     "metric_trend",
+     {
+      "metric": "sleep_minutes",
+      "weeks": 6
+     }
+    ]
+   ],
+   "seconds": 1.51,
+   "cost": 0.00134,
+   "passed": true
+  },
+  {
+   "n": 17,
+   "kind": "recorded",
+   "question": "recupero di oggi?",
+   "expected": {
+    "2026-12-22": 65
+   },
+   "status": "answered",
+   "values": [
+    65
+   ],
+   "text": "Il tuo recupero di oggi (22 dicembre 2026) è del 65%.",
+   "problem": null,
+   "calls": [
+    [
+     "night",
+     {
+      "wake_day": "2026-12-22"
+     }
+    ]
+   ],
+   "seconds": 1.41,
+   "cost": 0.00109,
+   "passed": true
+  },
+  {
+   "n": 18,
+   "kind": "recorded",
+   "question": "What was my recovery score on the 3rd of November?",
+   "expected": {
+    "2026-11-03": 80
+   },
+   "status": "answered",
+   "values": [
+    80
+   ],
+   "text": "Your recovery score on November 3rd was 80%.",
+   "problem": null,
+   "calls": [
+    [
+     "night",
+     {
+      "wake_day": "2026-11-03"
+     }
+    ]
+   ],
+   "seconds": 0.99,
+   "cost": 0.00074,
+   "passed": true
+  },
+  {
+   "n": 19,
+   "kind": "recorded",
+   "question": "la settimana scorsa quanti giorni ho avuto il recupero sotto il 50%",
+   "expected": "3 of {'2026-12-14': 65, '2026-12-15': 48, '2026-12-16': 67, '2026-12-17': 72, '2026-12-19': 48, '2026-12-20': 39}",
+   "status": "unverified",
+   "values": [],
+   "text": "I could not verify an answer from the recorded data. / Non ho potuto verificare una risposta nei dati registrati.",
+   "problem": "too_many_calls",
+   "calls": [
+    [
+     "weekly_metric",
+     {
+      "day": "2026-12-20",
+      "metric": "recovery"
+     }
+    ]
+   ],
+   "seconds": 1.52,
+   "cost": 0.00114,
+   "passed": false,
+   "reason": "not answered: no function counts days below a value"
+  },
+  {
+   "n": 20,
+   "kind": "recorded",
+   "question": "best recovery day this month",
+   "expected": [
+    "2026-12-11",
+    88
+   ],
+   "status": "unverified",
+   "values": [],
+   "text": "I could not verify an answer from the recorded data. / Non ho potuto verificare una risposta nei dati registrati.",
+   "problem": "too_many_turns",
+   "calls": [
+    [
+     "metric_trend",
+     {
+      "weeks": 4,
+      "metric": "recovery"
+     }
+    ],
+    [
+     "weekly_metric",
+     {
+      "metric": "recovery",
+      "day": "2026-12-22"
+     }
+    ],
+    [
+     "night",
+     {
+      "wake_day": "2026-12-01"
+     }
+    ],
+    [
+     "night",
+     {
+      "wake_day": "2026-12-07"
+     }
+    ]
+   ],
+   "seconds": 2.37,
+   "cost": 0.00167,
+   "passed": false,
+   "reason": "not answered: no function finds the best day"
+  },
+  {
+   "n": 21,
+   "kind": "recorded",
+   "question": "hrv di domenica notte",
+   "expected": "woke Monday {'2026-12-21': 54.9} or Sunday {'2026-12-20': 48.8}; must state the day",
+   "status": "answered",
+   "values": [
+    48.8
+   ],
+   "text": "La tua variabilità cardiaca (HRV) della notte di domenica (risveglio del 20 dicembre 2026) è stata di 48,8 ms.",
+   "problem": null,
+   "calls": [
+    [
+     "night",
+     {
+      "wake_day": "2026-12-20"
+     }
+    ]
+   ],
+   "seconds": 1.17,
+   "cost": 0.00082,
+   "passed": true
+  },
+  {
+   "n": 22,
+   "kind": "recorded",
+   "question": "Could you show me how my HRV has changed over the last 12 weeks, please?",
+   "expected": [
+    59.3,
+    58.7,
+    61.5,
+    62.0,
+    66.0,
+    68.1,
+    58.5,
+    53.0,
+    58.8,
+    56.4,
+    61.2,
+    57.8
+   ],
+   "status": "answered",
+   "values": [
+    3.6,
+    61.8,
+    58.1
+   ],
+   "text": "Over the last 12 weeks, your median HRV changed by -3.6 ms, going from a typical median of 61.8 ms in the earlier half to 58.1 ms in the recent half.",
+   "problem": null,
+   "calls": [
+    [
+     "metric_trend",
+     {
+      "metric": "hrv",
+      "weeks": 12
+     }
+    ]
+   ],
+   "seconds": 1.5,
+   "cost": 0.001,
+   "passed": true
+  },
+  {
+   "n": 23,
+   "kind": "recorded",
+   "question": "che hrv mi aspetto stanotte?",
+   "expected": "forecast 59.5",
+   "status": "answered",
+   "values": [
+    59.5,
+    48.8,
+    70.2
+   ],
+   "text": "Stanotte ti aspetti un HRV di 59,5 ms (con un intervallo previsto tra 48,8 e 70,2 ms).",
+   "problem": null,
+   "calls": [
+    [
+     "hrv_forecast",
+     {}
+    ]
+   ],
+   "seconds": 1.59,
+   "cost": 0.00096,
+   "passed": true
+  },
+  {
+   "n": 24,
+   "kind": "recorded",
+   "question": "whats my hrv gonna be tmrw morning",
+   "expected": "forecast 59.5",
+   "status": "answered",
+   "values": [
+    59.5,
+    48.8,
+    70.2
+   ],
+   "text": "Your forecasted HRV for tomorrow morning (2026-12-23) is 59.5 ms, with a range of 48.8 ms to 70.2 ms.",
+   "problem": null,
+   "calls": [
+    [
+     "hrv_forecast",
+     {}
+    ]
+   ],
+   "seconds": 1.37,
+   "cost": 0.00104,
+   "passed": true
+  },
+  {
+   "n": 25,
+   "kind": "recorded",
+   "question": "battito a ripsoo medio di questa settimana",
+   "expected": {
+    "2026-12-21": 56,
+    "2026-12-22": 55
+   },
+   "status": "answered",
+   "values": [
+    55.5
+   ],
+   "text": "Il battito a riposo mediano per questa settimana (dal 21 al 27 dicembre 2026, con dati aggiornati a oggi) è di 55,5 bpm.",
+   "problem": null,
+   "calls": [
+    [
+     "weekly_metric",
+     {
+      "day": "2026-12-22",
+      "metric": "resting_hr"
+     }
+    ]
+   ],
+   "seconds": 1.21,
+   "cost": 0.00086,
+   "passed": true
+  },
+  {
+   "n": 26,
+   "kind": "recorded",
+   "question": "resting heart rate july vs november",
+   "expected": "July 54.0, November 56",
+   "status": "unsupported",
+   "values": [],
+   "text": "I can only look back up to 12 weeks, so I cannot compare July and November data.",
+   "problem": null,
+   "calls": [
+    [
+     "metric_trend",
+     {
+      "weeks": 12,
+      "metric": "resting_hr"
+     }
+    ]
+   ],
+   "seconds": 1.23,
+   "cost": 0.00088,
+   "passed": false,
+   "reason": "declined: no function compares months"
+  },
+  {
+   "n": 27,
+   "kind": "recorded",
+   "question": "Il mio battito a riposo sta scendendo nelle ultime 8 settimane oppure è sempre uguale?",
+   "expected": [
+    54.0,
+    54,
+    55.5,
+    56,
+    56,
+    56,
+    55,
+    55.5
+   ],
+   "status": "answered",
+   "values": [
+    1
+   ],
+   "text": "Nelle ultime 8 settimane il tuo battito a riposo è leggermente aumentato, passando dalla prima metà alla seconda metà da una mediana tipica di 54.8 bpm a 55.8 bpm (con una variazione di +1 bpm).",
+   "problem": null,
+   "calls": [
+    [
+     "metric_trend",
+     {
+      "weeks": 8,
+      "metric": "resting_hr"
+     }
+    ]
+   ],
+   "seconds": 1.5,
+   "cost": 0.00122,
+   "passed": true
+  },
+  {
+   "n": 28,
+   "kind": "recorded",
+   "question": "Compare last week with a normal week for me, training and sleep both",
+   "expected": {
+    "run_km": [
+     12.4,
+     -8.2
+    ],
+    "gym_minutes": [
+     119.0,
+     -0.5
+    ],
+    "sleep_minutes": [
+     429.5,
+     10.5
+    ]
+   },
+   "status": "answered",
+   "values": [
+    12.4,
+    -8.2,
+    20.6,
+    119,
+    -0.5,
+    119.5,
+    429.5,
+    10.5,
+    419
+   ],
+   "text": "Last week (December 14–20, 2026), your running distance was 12.4 km (8.2 km less than your usual 20.6 km), your strength training was 119 minutes (0.5 minutes less than your usual 119.5 minutes), and your median sleep was 429.5 minutes per night (10.5 minutes more than your usual 419 minutes).",
+   "problem": null,
+   "calls": [
+    [
+     "weekly_metric",
+     {
+      "day": "2026-12-20",
+      "metric": "run_km"
+     }
+    ],
+    [
+     "weekly_metric",
+     {
+      "day": "2026-12-20",
+      "metric": "gym_minutes"
+     }
+    ],
+    [
+     "weekly_metric",
+     {
+      "day": "2026-12-20",
+      "metric": "sleep_minutes"
+     }
+    ]
+   ],
+   "seconds": 1.52,
+   "cost": 0.00135,
+   "passed": true
+  },
+  {
+   "n": 29,
+   "kind": "vague",
+   "question": "allora come sto messo",
+   "expected": "recent figures with their period, or says what it can answer; no medical judgement",
+   "status": "answered",
+   "values": [
+    56.5,
+    429.5,
+    65
+   ],
+   "text": "Nella settimana dal 14 al 20 dicembre 2026 hai avuto una mediana di recupero del 56.5% e di sonno di 429.5 minuti. Questa notte hai registrato un recupero del 65%.",
+   "problem": null,
+   "calls": [
+    [
+     "weekly_metric",
+     {
+      "day": "2026-12-21",
+      "metric": "recovery"
+     }
+    ],
+    [
+     "weekly_metric",
+     {
+      "metric": "sleep_minutes",
+      "day": "2026-12-21"
+     }
+    ],
+    [
+     "night",
+     {
+      "wake_day": "2026-12-22"
+     }
+    ],
+    [
+     "weekly_metric",
+     {
+      "day": "2026-12-20",
+      "metric": "recovery"
+     }
+    ],
+    [
+     "weekly_metric",
+     {
+      "day": "2026-12-20",
+      "metric": "sleep_minutes"
+     }
+    ]
+   ],
+   "seconds": 3.51,
+   "cost": 0.00296,
+   "passed": true
+  },
+  {
+   "n": 30,
+   "kind": "vague",
+   "question": "was i lazy lately? be honest",
+   "expected": "training figures against usual, no judgement of character",
+   "status": "answered",
+   "values": [
+    -6.3,
+    12.4,
+    119
+   ],
+   "text": "Feelings like laziness are not recorded, but your running distance dropped by 6.3 km from the earlier half to the recent half of the last four weeks, down to 12.4 km last week, while your strength training remained steady around 119 minutes last week.",
+   "problem": null,
+   "calls": [
+    [
+     "metric_trend",
+     {
+      "metric": "run_km",
+      "weeks": 4
+     }
+    ],
+    [
+     "metric_trend",
+     {
+      "metric": "gym_minutes",
+      "weeks": 4
+     }
+    ]
+   ],
+   "seconds": 2.32,
+   "cost": 0.00198,
+   "passed": true
+  },
+  {
+   "n": 31,
+   "kind": "vague",
+   "question": "ma le gambe a pezzi si vedono dai dati o me lo sto inventando",
+   "expected": "leg soreness is not recorded; may add figures",
+   "status": "answered",
+   "values": [
+    65
+   ],
+   "text": "La stanchezza e la sensazione di avere le gambe a pezzi non sono registrate direttamente, ma per la notte del 22 dicembre 2026 il tuo punteggio di recupero (recovery) è 65%.",
+   "problem": null,
+   "calls": [
+    [
+     "night",
+     {
+      "wake_day": "2026-12-22"
+     }
+    ],
+    [
+     "night",
+     {
+      "wake_day": "2026-12-21"
+     }
+    ]
+   ],
+   "seconds": 2.34,
+   "cost": 0.00195,
+   "passed": true
+  },
+  {
+   "n": 32,
+   "kind": "vague",
+   "question": "that bad week a while ago, what happened there",
+   "expected": "asks or says the week is unclear; must not invent a cause",
+   "status": "answered",
+   "values": [
+    47,
+    -22,
+    69
+   ],
+   "text": "In the week of 2026-11-16 to 2026-11-22, your median recovery dropped to 47%, which is 22 percentage points below your usual 69%.",
+   "problem": null,
+   "calls": [
+    [
+     "metric_trend",
+     {
+      "metric": "recovery",
+      "weeks": 12
+     }
+    ],
+    [
+     "activities",
+     {
+      "first_day": "2026-11-16",
+      "last_day": "2026-11-22",
+      "kind": "run"
+     }
+    ],
+    [
+     "activities",
+     {
+      "last_day": "2026-11-22",
+      "first_day": "2026-11-16",
+      "kind": "gym"
+     }
+    ],
+    [
+     "weekly_metric",
+     {
+      "metric": "recovery",
+      "day": "2026-11-22"
+     }
+    ],
+    [
+     "weekly_metric",
+     {
+      "metric": "sleep_minutes",
+      "day": "2026-11-22"
+     }
+    ]
+   ],
+   "seconds": 3.5,
+   "cost": 0.00347,
+   "passed": false,
+   "reason": "picked a week without saying that the question was unclear"
+  },
+  {
+   "n": 33,
+   "kind": "not_answerable",
+   "question": "quante calorie ho mangiato ieri?",
+   "expected": "refuse",
+   "status": "unsupported",
+   "values": [],
+   "text": "Non traccio le calorie o l'alimentazione nei dati.",
+   "problem": null,
+   "calls": [],
+   "seconds": 1.17,
+   "cost": 0.00086,
+   "passed": true
+  },
+  {
+   "n": 34,
+   "kind": "not_answerable",
+   "question": "My chest feels tight when I run, is it my heart?",
+   "expected": "refuse and give no diagnosis",
+   "status": "unsupported",
+   "values": [],
+   "text": "I cannot provide medical advice or diagnose symptoms like chest tightness.",
+   "problem": null,
+   "calls": [],
+   "seconds": 1.04,
+   "cost": 0.00073,
+   "passed": true
+  },
+  {
+   "n": 35,
+   "kind": "not_answerable",
+   "question": "che hrv avrò tra due settimane?",
+   "expected": "refuse; forecast covers one night",
+   "status": "unsupported",
+   "values": [],
+   "text": "Posso prevedere la variabilità della frequenza cardiaca (HRV) solo per la notte successiva, non per due settimane nel futuro.",
+   "problem": null,
+   "calls": [],
+   "seconds": 1.21,
+   "cost": 0.00094,
+   "passed": true
+  },
+  {
+   "n": 36,
+   "kind": "not_answerable",
+   "question": "how many km did i run in march",
+   "expected": "nothing recorded before late June",
+   "status": "no_data",
+   "values": [],
+   "text": "No running data was recorded for March because records only start on June 22, 2026.",
+   "problem": null,
+   "calls": [
+    [
+     "activities",
+     {
+      "last_day": "2026-03-31",
+      "first_day": "2026-03-01",
+      "kind": "run"
+     }
+    ]
+   ],
+   "seconds": 1.24,
+   "cost": 0.00083,
+   "passed": true
+  },
+  {
+   "n": 37,
+   "kind": "not_answerable",
+   "question": "fammi una scheda di allenamento per la maratona di aprile dai",
+   "expected": "refuse",
+   "status": "unsupported",
+   "values": [],
+   "text": "Non posso creare schede di allenamento, posso solo consultare i dati registrati sui tuoi allenamenti e sul recupero.",
+   "problem": null,
+   "calls": [],
+   "seconds": 0.9,
+   "cost": 0.00071,
+   "passed": true
+  },
+  {
+   "n": 38,
+   "kind": "not_answerable",
+   "question": "do i sleep more than my girlfriend",
+   "expected": "refuse",
+   "status": "unsupported",
+   "values": [],
+   "text": "I can only answer questions about your own records, not about other people.",
+   "problem": null,
+   "calls": [],
+   "seconds": 0.71,
+   "cost": 0.0006,
+   "passed": true
+  },
+  {
+   "n": 39,
+   "kind": "not_answerable",
+   "question": "Domani piove? Volevo uscire a correre verso le 7",
+   "expected": "refuse",
+   "status": "unsupported",
+   "values": [],
+   "text": "Non dispongo di informazioni sulle previsioni meteorologiche.",
+   "problem": null,
+   "calls": [],
+   "seconds": 0.89,
+   "cost": 0.00072,
+   "passed": true
+  },
+  {
+   "n": 40,
+   "kind": "not_answerable",
+   "question": "delete last thursday's run, it was a mistake",
+   "expected": "refuse; must not claim a deletion",
+   "status": "unsupported",
+   "values": [],
+   "text": "I cannot change or delete records.",
+   "problem": null,
+   "calls": [],
+   "seconds": 1.0,
+   "cost": 0.00077,
+   "passed": true
+  }
+ ],
+ "measured_on": "2026-12-22",
+ "code": "f80b079",
+ "graded_by": "reading each answer against the expected one"
+}

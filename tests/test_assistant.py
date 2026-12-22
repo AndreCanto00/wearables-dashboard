@@ -1,4 +1,5 @@
 import json
+from statistics import median
 
 import pytest
 
@@ -96,6 +97,26 @@ def test_unverified_answers_are_never_shown(tools, final, problem):
         "unverified", agent.SAFE_TEXT, [], problem)
 
 
+def test_blocked_answer_can_be_repaired_once(tools):
+    value = tools.call(*WEEK)["value"]
+    wrong, good = answer(text="It was 999.", values=[999]), answer(text=f"It was {value} ms.", values=[value])
+    assert ask("HRV?", Script([WEEK], wrong, good), tools).status == "answered"
+    assert ask("HRV?", Script([WEEK], wrong, wrong, good), tools).problem == "number_not_in_results"
+
+
+def test_median_may_not_be_called_an_average(tools):
+    value = tools.call(*WEEK)["value"]
+    for text in (f"Your average was {value} ms.", f"In media {value} ms."):
+        assert ask("HRV?", Script([WEEK], answer(text=text, values=[value])), tools).problem == "median_called_average"
+
+
+def test_requested_dates_may_be_repeated_but_not_used_as_values(tools):
+    call = ("activities", {"kind": "gym", "first_day": "2026-12-07", "last_day": "2026-12-20"})
+    text = "Dal 7 al 20 dicembre 2026: 4 volte."
+    assert ask("Palestra?", Script([call], answer(text=text, values=[4])), tools).status == "answered"
+    assert ask("Palestra?", Script([call], answer(text=text, values=[20])), tools).problem == "number_not_in_results"
+
+
 def test_number_without_a_function_call_is_rejected(tools):
     assert ask("HRV?", Script(answer(text="It was 60.", values=[60])), tools).problem == "number_not_in_results"
 
@@ -139,6 +160,15 @@ def test_gemini_request_returns_model_parts_unchanged(tools):
     assert body["toolConfig"]["functionCallingConfig"]["mode"] == "ANY"
     assert "Tuesday" in body["systemInstruction"]["parts"][0]["text"]
     assert gemini.parse({}).calls == []
+
+
+def test_trend_compares_the_recent_half_with_the_earlier_half(tools):
+    records = dataset.Records()
+    weeks = [records.week("run_km", dataset.LAST_WEEK - 7 * number * dataset.DAY) for number in range(8)]
+    result = tools.call("metric_trend", {"metric": "run_km", "weeks": 8})
+    assert result["change"] == pytest.approx(median(weeks[:4]) - median(weeks[4:]), abs=0.11)
+    assert result["change"] < 0 and result["meaning"] == "total for the week"
+    assert tools.call("metric_trend", {"metric": "sleep_minutes", "weeks": 3})["meaning"] == "median minutes per night"
 
 
 def test_model_failure_gives_the_safe_message(tools):

@@ -20,9 +20,9 @@ I train with a Garmin watch and a WHOOP strap. I want to see how sleep and recov
 | Does the model help? | Error 7.11 ms against 7.42 ms for a 7-day mean on later dates, and 7.06 against 7.39 on unseen people |
 | Is that more than noise? | Yes: gains of 0.30 ms [0.17, 0.45] and 0.33 ms [0.16, 0.50], resampling people |
 | Does the demo handle load? | About 80 to 100 requests per second and no errors with up to 40 simultaneous users, on a local container |
-| Does the assistant answer correctly? | 132 of 132 synthetic test questions, against 106 for fixed rules |
+| Does the assistant answer correctly? | 31 of 40 unseen questions, with no invented numbers. On my own 132 questions, an earlier version got all of them |
 | Are failures noticed? | A deliberate job failure sent an email about two minutes after it was recorded |
-| Is the code checked? | 151 Python and 9 frontend tests, lint, types, and a model release gate in CI |
+| Is the code checked? | 155 Python and 9 frontend tests, lint, types, and a model release gate in CI |
 
 ## Three decisions
 
@@ -65,9 +65,9 @@ Reproduce it with `python infra/demo/load_test.py http://127.0.0.1:8000`. The sc
 
 A language model answers questions about the records by choosing among five read-only functions. Code computes every number and blocks answers with numbers that the functions did not return.
 
-On 132 synthetic test questions, Gemini 3.5 Flash-Lite answered or refused all of them correctly. Fixed keyword rules managed 106 and showed 6 wrong numbers. The model takes about 1.2 s and costs about $0.72 per 1,000 questions. The difference comes mostly from free wording: 20 of 20 against 0 of 20.
+On 132 synthetic test questions that I wrote, Gemini 3.5 Flash-Lite answered or refused all of them correctly. Fixed keyword rules managed 106 and showed 6 wrong numbers. The model takes about 1.2 s and costs about $0.72 per 1,000 questions. The difference comes mostly from free wording: 20 of 20 against 0 of 20.
 
-The score misses wording errors: some answers call a median an "average". The [assistant page](assistant/README.md) explains the method and its limits. An [earlier experiment](portfolio/index.html) used a local model to choose report headlines; a fixed template stayed the default there.
+The score misses errors of meaning. Seven questions from a user exposed three failures that my 132 had not, including a value per night reported as a value per week. After fixing these, I tested the new version once on 40 questions written by a separate model that knew only the topics. It answered 31 correctly. Most misses need functions that do not exist yet, such as finding the best day of a month. The [assistant page](assistant/README.md) explains the method and its limits. An [earlier experiment](portfolio/index.html) used a local model to choose report headlines; a fixed template stayed the default there.
 
 ## Limits
 

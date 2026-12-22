@@ -45,7 +45,7 @@ npm --prefix frontend test
 npm --prefix frontend run build
 ```
 
-The 151 Python and 9 frontend tests use fixtures and simulated clients. GitHub Actions runs these checks and generates the synthetic demo database; it has no secrets or access to personal accounts.
+The 155 Python and 9 frontend tests use fixtures and simulated clients. GitHub Actions runs these checks and generates the synthetic demo database; it has no secrets or access to personal accounts.
 A temporary clean checkout also passed demo generation, frontend build, week detail, and both device views.
 
 ## HRV model
@@ -62,7 +62,7 @@ The [live demo](https://wearables-demo-pajm64kjjq-ew.a.run.app) uses generated d
 
 ## Training assistant
 
-[`assistant/`](assistant/README.md) lets a language model answer questions through five read-only functions, while code checks every number. It answered 132 of 132 synthetic test questions correctly, against 106 for fixed rules. It is evaluated offline and is not on the live demo.
+[`assistant/`](assistant/README.md) lets a language model answer questions through five read-only functions, while code checks every number. It answered 31 of 40 unseen questions correctly and refused all 8 that it should refuse. An earlier version got 132 of 132 on the questions that I wrote myself, which shows how optimistic such a test can be. It is evaluated offline and is not on the live demo.
 
 ## How it works
 

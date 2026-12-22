@@ -2,7 +2,7 @@
 
 A question about training goes to a language model. The model can only choose among five read-only functions, and code checks every number before it is shown. It uses generated data only.
 
-**Status:** evaluated with fixed rules. The language model has not been run yet, and the assistant is not on the live demo.
+**Status:** evaluated offline. It is not on the live demo.
 
 ## How it works
 
@@ -23,19 +23,32 @@ The number check has a limit: it proves that a number was returned, not that it 
 - One question in five may guide development. The other 132 form the test set.
 - One author wrote the questions, the rules, and the functions. Real visitors will ask differently.
 
-## Baseline
+## Results
 
-`rules.py` uses keywords and no language model. Its patterns follow the wording of the template questions, so its score there is optimistic.
+Test set of 132 questions, run once on 22 December 2026 after the code and settings were frozen. [`results.json`](results.json) holds every answer.
 
-| Test questions | Correct |
-| --- | --- |
-| Template questions | 86 of 87 |
-| Requests to refuse | 20 of 25 |
-| Free wording | 0 of 20 |
-| **All** | **106 of 132** |
-| Wrong numbers shown | 6 |
+| | Fixed rules | Gemini 3.5 Flash-Lite |
+| --- | --- | --- |
+| Template questions | 86 of 87 | 87 of 87 |
+| Requests to refuse | 20 of 25 | 25 of 25 |
+| Free wording | 0 of 20 | 20 of 20 |
+| **All** | **106 of 132** | **132 of 132** |
+| Wrong numbers shown | 6 | 0 |
+| Median time | 0.001 s | 1.2 s |
+| 95th percentile | 0.02 s | 1.7 s |
+| Cost per 1,000 questions | none | about $0.72 |
 
-A language model is worth its cost only if it handles free wording without showing more wrong numbers.
+The rules use keywords from the template questions, so their score there is optimistic and they fail on other wording.
+
+### How to read a perfect score
+
+- **It is not proof of no errors.** With 132 questions, a true error rate of up to about 2% would still be compatible with this result. For the 20 questions with free wording, the limit is about 14%.
+- **The score checks the number, the status, and the function. It does not check the sentence.** Reading the answers showed 3 that call a median an "average". The number is right and the word is wrong. This is not fixed yet, because changing the instructions requires new test questions.
+- **The test is easier than real use.** One author wrote everything, had seen the test questions, and used clean generated data.
+
+### Settings
+
+On the 33 development questions, early runs lost time on the wrong year or week. Naming last week's dates in the instructions fixed this. Three thinking levels then gave equal results, so the cheapest, `LOW`, was used.
 
 ## Run it
 

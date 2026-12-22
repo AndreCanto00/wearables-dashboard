@@ -20,8 +20,9 @@ I train with a Garmin watch and a WHOOP strap. I want to see how sleep and recov
 | Does the model help? | Error 7.11 ms against 7.42 ms for a 7-day mean on later dates, and 7.06 against 7.39 on unseen people |
 | Is that more than noise? | Yes: gains of 0.30 ms [0.17, 0.45] and 0.33 ms [0.16, 0.50], resampling people |
 | Does the demo handle load? | About 80 to 100 requests per second and no errors with up to 40 simultaneous users, on a local container |
+| Does the assistant answer correctly? | 132 of 132 synthetic test questions, against 106 for fixed rules |
 | Are failures noticed? | A deliberate job failure sent an email about two minutes after it was recorded |
-| Is the code checked? | 149 Python and 9 frontend tests, lint, types, and a model release gate in CI |
+| Is the code checked? | 151 Python and 9 frontend tests, lint, types, and a model release gate in CI |
 
 ## Three decisions
 
@@ -60,9 +61,13 @@ Local container limited to one CPU and 512 MB, as deployed. Eight seconds per st
 
 Reproduce it with `python infra/demo/load_test.py http://127.0.0.1:8000`. The script refuses addresses that are not local.
 
-## AI report experiment
+## Training assistant
 
-A template and a small local language model chose the headline of a weekly report in 12 synthetic cases. Both reported 36 of 36 numbers correctly. The template chose the expected headline in 5 cases and the language model in 6, with a median time of 0.011 ms against 273.8 ms. The template stayed the default. See the [benchmark](portfolio/index.html). It still needs a fairer rule-based comparison.
+A language model answers questions about the records by choosing among five read-only functions. Code computes every number and blocks answers with numbers that the functions did not return.
+
+On 132 synthetic test questions, Gemini 3.5 Flash-Lite answered or refused all of them correctly. Fixed keyword rules managed 106 and showed 6 wrong numbers. The model takes about 1.2 s and costs about $0.72 per 1,000 questions. The difference comes mostly from free wording: 20 of 20 against 0 of 20.
+
+The score misses wording errors: some answers call a median an "average". The [assistant page](assistant/README.md) explains the method and its limits. An [earlier experiment](portfolio/index.html) used a local model to choose report headlines; a fixed template stayed the default there.
 
 ## Limits
 

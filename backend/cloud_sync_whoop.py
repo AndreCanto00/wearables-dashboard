@@ -1,12 +1,10 @@
 """Cloud Run WHOOP sync with bounded replay and atomic active-view updates."""
 
-import hashlib
 import json
 import os
 import time
 from datetime import datetime, timedelta, timezone
 
-from .cloud_whoop import decode_batch
 from .cloud_whoop_api import FirestoreWhoopApiStore
 from .sync_whoop_candidate import sync_candidate
 from .whoop_oauth_refresh import refresh_tokens
@@ -17,28 +15,14 @@ PROJECT = os.environ.get("WEARABLES_GCP_PROJECT")
 REPLAY_DAYS = 30
 
 
-def history_start_from_csv(batch):
-    starts = [row[0] for kind in ("cycles", "sleeps", "workouts") for row in batch[kind]]
-    if not starts:
-        raise ValueError("WHOOP CSV history is empty")
-    return (min(starts).date() - timedelta(days=2)).isoformat() + "T00:00:00Z"
-
-
-def cloud_history_start(client):
-    manifest = client.collection("wearables").document("manifest").get()
-    if not manifest.exists:
-        raise ValueError("WHOOP manifest is missing")
-    active = manifest.to_dict().get("whoop_active")
-    if not active:
-        raise ValueError("WHOOP CSV snapshot is missing")
-    snapshot = client.collection("whoop_snapshots").document(active).get()
-    if not snapshot.exists:
-        raise ValueError("WHOOP CSV snapshot is missing")
-    value = snapshot.to_dict()
-    compressed = value.get("compressed")
-    if not isinstance(compressed, bytes) or hashlib.sha256(compressed).hexdigest() != value.get("sha256"):
-        raise ValueError("Invalid WHOOP CSV checksum")
-    return history_start_from_csv(decode_batch(compressed))
+def configured_history_start(value):
+    """First instant to request from WHOOP, fixed per deployment."""
+    if not value:
+        raise ValueError("WHOOP_HISTORY_START is missing")
+    parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    if parsed.tzinfo is None:
+        raise ValueError("WHOOP_HISTORY_START has no timezone")
+    return parsed.isoformat()
 
 
 def sync_start(history_start, cursor, now):
@@ -64,6 +48,7 @@ def main():
     status = "failed"
     category = None
     try:
+        history_start = configured_history_start(os.environ.get("WHOOP_HISTORY_START"))
         client = firestore.Client(project=PROJECT)
         lease = FirestoreWhoopLease(client)
         owner = lease.acquire()
@@ -73,7 +58,7 @@ def main():
         store = FirestoreWhoopApiStore(client)
         _, state = store.read_candidate()
         end = datetime.now(timezone.utc)
-        start = sync_start(cloud_history_start(client), state["cursor_end_utc"], end)
+        start = sync_start(history_start, state["cursor_end_utc"], end)
         old_version, old_token = token_store.read_latest()
         tokens = refresh_tokens(config["client_id"], config["client_secret"], old_token)
         token_store.rotate(old_version, tokens["refresh_token"])

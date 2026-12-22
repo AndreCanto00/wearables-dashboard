@@ -49,12 +49,6 @@ h2 { font-size: 1.28rem; letter-spacing: -.025em; }
   font-size: .82rem; font-weight: 650;
 }
 .comparison-controls button[aria-pressed="true"] { background: white; box-shadow: 0 1px 3px #25362722; }
-.whoop-import { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin-bottom: 24px; padding: 18px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
-.whoop-import h2, .whoop-import > p { flex-basis: 100%; }
-.whoop-import > p { color: var(--muted); font-size: .82rem; }
-.whoop-import label { display: grid; gap: 5px; font-size: .82rem; font-weight: 650; }
-.whoop-import input { max-width: 240px; font: inherit; }
-.whoop-import button { width: auto; padding: 0 14px; font-size: .85rem; }
 .comparison-charts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 0 20px 20px; }
 .comparison-charts:has(.metric-chart:nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .metric-chart { min-width: 0; margin: 0; border: 1px solid var(--border); border-radius: 9px; padding: 12px 9px; }
@@ -264,7 +258,7 @@ h2 { font-size: clamp(1.25rem, 2vw, 1.55rem); letter-spacing: -.035em; line-heig
 .metric-samples { margin-top: 7px; font-size: .8rem; }
 .metric-reference { margin-top: 13px; font-size: .72rem; }
 .delta { color: var(--blue-dark); font-size: .8rem; }
-.week-comparison, .timeline, .whoop-import {
+.week-comparison, .timeline {
   border-color: var(--border); border-radius: 18px; background: var(--surface); box-shadow: var(--shadow);
 }
 .week-comparison, .timeline { margin-top: 36px; }
@@ -329,16 +323,7 @@ footer { display: flex; flex-wrap: wrap; gap: 4px 24px; }
 .device-records thead th:first-child { width: 27%; }
 .device-filter select, .device-pagination button { border-color: #d6dbe2; border-radius: 9px; }
 .device-pagination button:hover:not(:disabled) { border-color: var(--blue); color: var(--blue-dark); }
-.whoop-import { padding: 22px 24px; }
-.whoop-import button { border: 0; background: var(--blue); color: white; font-weight: 750; }
-.whoop-import button:hover:not(:disabled) { background: var(--blue-dark); }
 .record-count { margin-top: 6px; color: var(--muted); font-size: .82rem; }
-.whoop-import-panel {
-  margin-top: 28px; border: 1px solid var(--border); border-radius: 12px;
-  background: var(--surface);
-}
-.whoop-import-panel > summary { padding: 18px 24px; color: var(--blue-dark); font-weight: 700; cursor: pointer; }
-.whoop-import-panel .whoop-import { margin: 0; border: 0; border-top: 1px solid var(--border); border-radius: 0; }
 
 @media (max-width: 1100px) {
   .metrics, .metrics.with-runs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -375,7 +360,6 @@ footer { display: flex; flex-wrap: wrap; gap: 4px 24px; }
   .trends-heading { padding: 20px 20px 4px; }
   .week-comparison td::before { display: none; }
   .week-comparison td > * { grid-column: auto; }
-  .whoop-import { padding: 19px; }
 }
 @media (max-width: 350px) {
   .metrics, .metrics.with-runs { grid-template-columns: 1fr; }

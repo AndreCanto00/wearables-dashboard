@@ -5,7 +5,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-from .probe_whoop import USER_AGENT, oauth_error_summary
+from .whoop_client import USER_AGENT, oauth_error_summary
 
 TOKEN_URL = "https://api.prod.whoop.com/oauth/oauth2/token"
 SCOPES = frozenset({"offline", "read:cycles", "read:recovery", "read:sleep", "read:workout"})
@@ -13,7 +13,7 @@ SCOPES = frozenset({"offline", "read:cycles", "read:recovery", "read:sleep", "re
 
 def exchange_code(client_id, client_secret, code, redirect_uri, *, opener=urllib.request.urlopen):
     if not all(isinstance(value, str) and value for value in (client_id, client_secret, code, redirect_uri)):
-        raise ValueError("Credenziali WHOOP incomplete")
+        raise ValueError("Incomplete WHOOP credentials")
     payload = urllib.parse.urlencode({
         "grant_type": "authorization_code", "client_id": client_id,
         "client_secret": client_secret, "code": code, "redirect_uri": redirect_uri,
@@ -43,13 +43,13 @@ def _validated_bundle(body):
     scopes = set(body.get("scope", "").split())
     if (not isinstance(access, str) or not access or not isinstance(renewed, str) or not renewed
             or type(expires) is not int or expires <= 0 or not SCOPES <= scopes):
-        raise ValueError("WHOOP OAuth risposta incompleta")
+        raise ValueError("Incomplete WHOOP OAuth response")
     return {"access_token": access, "refresh_token": renewed, "expires_in": expires, "scope": scopes}
 
 
 def refresh_tokens(client_id, client_secret, refresh_token, *, opener=urllib.request.urlopen):
     if not all(isinstance(value, str) and value for value in (client_id, client_secret, refresh_token)):
-        raise ValueError("Credenziali WHOOP incomplete")
+        raise ValueError("Incomplete WHOOP credentials")
     payload = urllib.parse.urlencode({
         "grant_type": "refresh_token",
         "client_id": client_id,
@@ -74,4 +74,4 @@ def refresh_tokens(client_id, client_secret, refresh_token, *, opener=urllib.req
     try:
         return _validated_bundle(body)
     except ValueError:
-        raise ValueError("WHOOP OAuth refresh incompleto") from None
+        raise ValueError("Incomplete WHOOP OAuth refresh") from None

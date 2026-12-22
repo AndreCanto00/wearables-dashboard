@@ -40,18 +40,19 @@ npm --prefix frontend ci
 npm --prefix frontend run build
 ```
 
-The 69 tests use fixtures and simulated clients. GitHub Actions runs these checks and generates the synthetic demo database; it has no secrets or access to personal accounts.
+The 65 tests use fixtures and simulated clients. GitHub Actions runs these checks and generates the synthetic demo database; it has no secrets or access to personal accounts.
 A temporary clean checkout also passed demo generation, frontend build, week detail, and both device views.
 
 ## How it works
 
-- Garmin supplies running distance and duration; WHOOP supplies gym time, sleep, and recovery. The weekly timeline shows all non-running WHOOP activities, while the gym metric counts weightlifting and bodybuilding. The WHOOP device view opens on Activities and lists every source workout, including runs.
+- Garmin supplies running distance and duration; WHOOP supplies gym time, sleep, and recovery. The weekly timeline shows WHOOP activities, while the gym metric counts weightlifting and bodybuilding. The WHOOP device view opens on Activities and lists every source workout, including runs.
 - Each week is compared with the median of the previous four weeks. Sleep and recovery metrics require at least five measurements; missing data stays distinct from zero.
-- The local pipeline imports WHOOP CSVs and Garmin activity summaries into DuckDB. Cloud code implements versioned snapshots, cursors, upserts by API ID, atomic publication, and serialized token refresh. WHOOP API v2 is the source of truth for the **private** dashboard; the historical CSV is retained for rollback.
+- WHOOP API v2 is the only WHOOP source. The demo sends fictional API responses through the same normalization and projection as the cloud sync. Cloud code implements versioned snapshots, cursors, upserts by API ID, atomic publication, rollback to the previous snapshot, and serialized token refresh.
+- A week without any WHOOP record is missing, not zero. A week without runs is zero only after a Garmin sync has covered it. Runs recorded only by WHOOP appear in the timeline on days without a Garmin run and are never added to distance.
 - Real data is unnecessary for the demo and must not enter this repository, logs, or CI.
 
 Personal GCP configuration, credentials, snapshots, and account-specific operating procedures are excluded from this distribution. Cloud entry points require `WEARABLES_GCP_PROJECT`; using another project requires an explicit identity, permissions, secrets, and destination setup.
 
 ## Status and limitations
 
-On 20 December 2026, the first scheduled WHOOP sync in the private project completed one task and published a new snapshot version. A replay preserved the aggregate counts. The [case study](CASE-STUDY.md) separates observed aggregate results, synthetic tests, and open items. In particular, one historical WHOOP API workout absent from the CSV is still unclassified; the demo contains no personal data.
+On 20 December 2026, the first scheduled WHOOP sync in the private project completed one task and published a new snapshot version. A replay preserved the aggregate counts. The [case study](CASE-STUDY.md) separates observed aggregate results, synthetic tests, and open items. In particular, one historical WHOOP API workout is still unclassified; the demo contains no personal data.

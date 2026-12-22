@@ -6,6 +6,11 @@ RUN_TYPES = ("running", "treadmill_running", "trail_running", "track_running", "
 
 
 def garmin_coverage(connection):
+    """Return the first activity day and the last day known to be fully synced.
+
+    A successful sync proves coverage up to the day before its cursor, even
+    without activities. The cursor day itself may still receive activities.
+    """
     existing = connection.execute("""
         SELECT count(*) FROM information_schema.tables
         WHERE table_schema = 'main' AND table_name = 'garmin_activities'
@@ -13,7 +18,12 @@ def garmin_coverage(connection):
     if not existing:
         return None
     first, last = connection.execute("SELECT min(starts_at)::DATE, max(starts_at)::DATE FROM garmin_activities").fetchone()
-    return (first, last) if first is not None else None
+    if first is None:
+        return None
+    state = connection.execute("SELECT cursor_date FROM garmin_sync_state WHERE name = 'garmin'").fetchone()
+    if state and state[0]:
+        last = max(last, state[0] - DAY)
+    return first, last
 
 
 def running_records(connection, start, end):
@@ -72,4 +82,6 @@ def add_running_detail(connection, week, today):
     week["garmin_coverage"] = {"from": period[0], "to": period[1]}
     for day in week["days"]:
         day["runs"] = [run for run in runs if run["day"] == day["date"]]
+        if day["runs"]:
+            day["whoop_runs"] = []
     return week

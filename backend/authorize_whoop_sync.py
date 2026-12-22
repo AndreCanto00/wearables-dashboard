@@ -6,7 +6,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from .probe_whoop import PRIVATE_DIR, REDIRECT_URI, credentials, oauth_code
+from .whoop_client import PRIVATE_DIR, REDIRECT_URI, credentials, oauth_code
 from .whoop_oauth_refresh import SCOPES, exchange_code
 
 TOKEN_PATH = PRIVATE_DIR / "whoop-sync-refresh.json"

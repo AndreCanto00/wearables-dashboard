@@ -89,7 +89,7 @@ def ollama_json(path, payload=None):
 
 
 def model_lead(facts, model):
-    # The caller builds these facts from generated synthetic CSVs only.
+    # The caller builds these facts from generated synthetic records only.
     scores = {
         key: abs(facts["metrics"][key]["delta"]) / threshold
         for key, threshold in MATERIAL_THRESHOLDS.items()

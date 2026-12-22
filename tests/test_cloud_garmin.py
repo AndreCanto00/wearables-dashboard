@@ -1,7 +1,6 @@
 import json
 import os
-import csv
-from datetime import date, datetime
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -9,8 +8,6 @@ import pytest
 from backend.cloud_garmin import sync_cloud
 from backend.cloud_bootstrap_garmin import read_private_snapshot
 from backend.cloud_web import CloudReadModel
-from backend.cloud_whoop import decode_batch, encode_batch, parse_batch
-from backend.import_whoop import FORMATS
 from backend.snapshot_garmin import decode_rows, encode_rows
 from backend.storage import connect
 from backend.sync_garmin import decode_api_activity
@@ -120,50 +117,3 @@ def test_web_rebuilds_read_model_after_snapshot_change(tmp_path):
     model.refresh()
     with connect(path, read_only=True) as db:
         assert db.execute("SELECT count(*), count(DISTINCT activity_id) FROM garmin_activities").fetchone() == (2, 2)
-
-
-def test_whoop_snapshot_roundtrip_into_dashboard_database(tmp_path):
-    onset = datetime(2026, 12, 9, 23)
-    wake = datetime(2026, 12, 10, 7)
-    batch = {
-        "cycles": [(wake, "UTC+01:00", None, onset, wake, 72.0, 55.0, 51.0)],
-        "sleeps": [(wake, "UTC+01:00", onset, wake, 430.0, False)],
-        "workouts": [(wake, "UTC+01:00", wake, datetime(2026, 12, 10, 8), "Weightlifting", 60.0, 8.0)],
-    }
-    compressed, checksum = encode_batch(batch)
-    assert decode_batch(compressed) == batch
-    from backend.cloud_web import build_database
-
-    path = tmp_path / "dashboard.duckdb"
-    row = decode_api_activity(PAGES["2026-12-10:2026-12-12"][0][0])
-    build_database(path, [row], decode_batch(compressed))
-    with connect(path, read_only=True) as db:
-        assert db.execute("SELECT count(*) FROM garmin_activities").fetchone()[0] == 1
-        assert db.execute("SELECT count(*) FROM whoop_sleeps").fetchone()[0] == 1
-        assert db.execute("SELECT recovery, hrv FROM whoop_cycles").fetchone() == (72.0, 55.0)
-
-
-def test_complete_whoop_csv_batch_is_required(tmp_path):
-    values = {
-        "Cycle start time": "2026-12-10T07:00:00",
-        "Cycle timezone": "UTC+01:00",
-        "Sleep onset": "2026-12-09T23:00:00",
-        "Wake onset": "2026-12-10T07:00:00",
-        "Nap": "false",
-        "Workout start time": "2026-12-10T07:00:00",
-        "Workout end time": "2026-12-10T08:00:00",
-        "Activity name": "Weightlifting",
-        "Duration (min)": "60",
-    }
-    for kind, (filename, _, columns) in FORMATS.items():
-        names = [name for name, _, _ in columns]
-        with (tmp_path / filename).open("w", newline="") as output:
-            writer = csv.DictWriter(output, fieldnames=names)
-            writer.writeheader()
-            writer.writerow({name: values.get(name, "") for name in names})
-    batch = parse_batch(tmp_path)
-    assert {kind: len(rows) for kind, rows in batch.items()} == {"cycles": 1, "sleeps": 1, "workouts": 1}
-    assert decode_batch(encode_batch(batch)[0]) == batch
-    (tmp_path / "sleeps.csv").write_text("Cycle start time,Cycle timezone,Sleep onset,Wake onset,Asleep duration (min),Nap\n")
-    with pytest.raises(ValueError, match="no cycles or sleeps"):
-        parse_batch(tmp_path)

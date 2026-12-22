@@ -147,8 +147,6 @@ function DeviceRecords({ view }) {
 
 export function DeviceView({ device }) {
   const [whoopView, setWhoopView] = useState("whoop_activities");
-  const [uploadStatus, setUploadStatus] = useState("");
-  const [uploading, setUploading] = useState(false);
   const [sourceStatus, setSourceStatus] = useState(null);
   const isGarmin = device === "garmin";
 
@@ -165,26 +163,6 @@ export function DeviceView({ device }) {
     }) : "—";
   }
 
-  async function importCsv(event) {
-    event.preventDefault();
-    setUploading(true);
-    setUploadStatus("");
-    const form = new FormData(event.currentTarget);
-    try {
-      const response = await fetch("/api/whoop/import", { method: "POST", body: form });
-      if (!response.ok) {
-        const detail = await response.json();
-        throw new Error(detail.detail || "Import failed");
-      }
-      setUploadStatus("Import complete. Refreshing the dashboard.");
-      window.location.reload();
-    } catch (error) {
-      setUploadStatus(error.message);
-    } finally {
-      setUploading(false);
-    }
-  }
-
   return (
     <>
       <section className="week-heading" aria-labelledby="device-title">
@@ -195,9 +173,7 @@ export function DeviceView({ device }) {
             : "Sleep, recovery cycles and workouts recorded by WHOOP."}</p>
           {sourceStatus && <p className="source-status">{isGarmin
             ? `Garmin sync: ${sourceStatus.garmin_status === "ok" ? "successful" : sourceStatus.garmin_status === "failed" ? "failed" : "running"} · Last attempt ${localTime(sourceStatus.garmin_last_attempt)} · Last success ${localTime(sourceStatus.garmin_last_success)}`
-            : sourceStatus.whoop_source === "api"
-              ? `WHOOP source: API · Last sync ${localTime(sourceStatus.whoop_api_last_success)}`
-              : `WHOOP source: CSV · Last import ${localTime(sourceStatus.whoop_imported_at)}`}</p>}
+            : `WHOOP sync: last success ${localTime(sourceStatus.whoop_api_last_success)}`}</p>}
         </div>
         {!isGarmin && (
           <div className="comparison-controls" role="group" aria-label="WHOOP data">
@@ -208,19 +184,6 @@ export function DeviceView({ device }) {
         )}
       </section>
       <DeviceRecords key={isGarmin ? device : whoopView} view={isGarmin ? device : whoopView} />
-      {!isGarmin && import.meta.env.VITE_CLOUD === "1" && (
-        <details className="whoop-import-panel">
-          <summary>Manual CSV import (backup)</summary>
-          <form className="whoop-import" onSubmit={importCsv}>
-            <p>Select all three CSV files. Raw files are removed after validation.</p>
-            <label>Cycles <input type="file" name="physiological_cycles" accept=".csv,text/csv" required /></label>
-            <label>Sleep <input type="file" name="sleeps" accept=".csv,text/csv" required /></label>
-            <label>Workouts <input type="file" name="workouts" accept=".csv,text/csv" required /></label>
-            <button type="submit" disabled={uploading}>{uploading ? "Importing…" : "Import CSV"}</button>
-            <p role="status">{uploadStatus}</p>
-          </form>
-        </details>
-      )}
     </>
   );
 }

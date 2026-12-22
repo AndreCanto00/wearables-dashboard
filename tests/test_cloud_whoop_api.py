@@ -57,56 +57,64 @@ class Client:
         return Transaction(self.data)
 
 
-def test_candidate_publication_keeps_csv_pointer_and_rejects_stale_version(monkeypatch):
+def snapshot_with_cycles(*names):
+    state = empty_state()
+    for name in names:
+        state["records"]["cycles"][name] = {
+            "api_id": name, "start_utc": "2026-07-01T06:00:00+00:00",
+            "end_utc": None, "api_offset": "+02:00",
+            "start_local_api": "2026-07-01T08:00:00", "end_local_api": None,
+        }
+    return encode_snapshot(state)
+
+
+@pytest.fixture
+def client(monkeypatch):
     from google.cloud import firestore
     monkeypatch.setattr(firestore, "transactional", lambda function: function)
-    client = Client()
+    return Client()
+
+
+def test_publication_is_active_at_once_and_rejects_a_stale_version(client):
     store = FirestoreWhoopApiStore(client)
-    assert store.read_candidate()[0] == 0
-    blob, checksum = encode_snapshot(empty_state())
-    assert store.publish_candidate(expected_version=0, compressed=blob, checksum=checksum)["workouts"] == 0
-    version, state = store.read_candidate()
-    assert version == 1 and state == empty_state()
-    assert client.data[("wearables", "manifest")]["garmin_active"] == "synthetic-garmin"
-    before = len(client.data)
+    assert store.read_candidate() == (0, empty_state())
+    blob, checksum = snapshot_with_cycles("one")
+    assert store.publish_candidate(expected_version=0, compressed=blob, checksum=checksum)["cycles"] == 1
+    manifest = client.data[("wearables", "manifest")]
+    assert manifest["whoop_api_active"] == manifest["whoop_api_candidate"]
+    assert manifest["garmin_active"] == "synthetic-garmin"
+    before = dict(client.data)
     with pytest.raises(RuntimeError, match="Concurrent"):
         store.publish_candidate(expected_version=0, compressed=blob, checksum=checksum)
-    assert len(client.data) == before
-    assert store.purge_candidate(expected_version=1) == 1
-    assert store.read_candidate()[0] == 0
-    assert client.data[("wearables", "manifest")]["garmin_active"] == "synthetic-garmin"
+    assert client.data == before
 
 
-def test_activation_followup_sync_rollback_and_active_deletion(monkeypatch):
-    from google.cloud import firestore
-    monkeypatch.setattr(firestore, "transactional", lambda function: function)
-    client = Client()
-    client.data[("wearables", "manifest")]["whoop_active"] = "synthetic-csv"
+def test_rollback_restores_previous_snapshot_and_blocks_older_sync(client):
     store = FirestoreWhoopApiStore(client)
-    state = empty_state()
-    state["records"]["cycles"]["synthetic-cycle"] = {
-        "api_id": "synthetic-cycle", "start_utc": "2026-07-01T06:00:00+00:00",
-        "end_utc": None, "api_offset": "+02:00",
-        "start_local_api": "2026-07-01T08:00:00", "end_local_api": None,
-    }
-    blob, checksum = encode_snapshot(state)
-    store.publish_candidate(expected_version=0, compressed=blob, checksum=checksum)
-    first = client.data[("wearables", "manifest")]["whoop_api_candidate"]
-    with pytest.raises(ValueError, match="changed"):
-        store.activate_candidate(expected_version=0)
-    store.activate_candidate(expected_version=1)
-    assert client.data[("wearables", "manifest")]["whoop_api_active"] == first
-    assert client.data[("wearables", "manifest")]["whoop_api_presentation_csv"] == "synthetic-csv"
-    store.publish_candidate(expected_version=1, compressed=blob, checksum=checksum)
-    assert client.data[("wearables", "manifest")]["whoop_api_active"] == (
-        client.data[("wearables", "manifest")]["whoop_api_candidate"])
-    store.rollback_active()
-    assert client.data[("wearables", "manifest")]["whoop_api_active"] is None
-    assert client.data[("wearables", "manifest")]["whoop_api_presentation_csv"] is None
-    store.activate_candidate(expected_version=2)
+    with pytest.raises(ValueError, match="No previous"):
+        store.rollback(expected_version=0)
+    for version, names in enumerate((("one",), ("one", "two"))):
+        blob, checksum = snapshot_with_cycles(*names)
+        store.publish_candidate(expected_version=version, compressed=blob, checksum=checksum)
+    with pytest.raises(RuntimeError, match="changed during rollback"):
+        store.rollback(expected_version=1)
+    store.rollback(expected_version=2)
+    version, state = store.read_candidate()
+    assert version == 3 and set(state["records"]["cycles"]) == {"one"}
+    manifest = client.data[("wearables", "manifest")]
+    assert manifest["whoop_api_active"] == manifest["whoop_api_candidate"]
+    with pytest.raises(RuntimeError, match="Concurrent"):
+        store.publish_candidate(expected_version=2, compressed=blob, checksum=checksum)
+    with pytest.raises(ValueError, match="No previous"):
+        store.rollback(expected_version=3)
+
+
+def test_purge_clears_pointers_and_snapshots(client):
+    store = FirestoreWhoopApiStore(client)
+    for version in range(2):
+        blob, checksum = snapshot_with_cycles("one")
+        store.publish_candidate(expected_version=version, compressed=blob, checksum=checksum)
     assert store.purge_all(expected_version=2) == 2
     manifest = client.data[("wearables", "manifest")]
-    assert manifest["whoop_api_active"] is None
-    assert manifest["whoop_api_presentation_csv"] is None
-    assert manifest["whoop_api_candidate"] is None
-    assert manifest["whoop_active"] == "synthetic-csv"
+    assert all(manifest[f"whoop_api_{name}"] is None for name in ("active", "previous", "candidate"))
+    assert store.read_candidate() == (0, empty_state())

@@ -1,32 +1,51 @@
-"""Project canonical API records into the dashboard's existing WHOOP columns.
+"""Project canonical API records into the dashboard's WHOOP tables.
 
-CSV wall times are presentation hints for uniquely matched historical records.
-Measurements and record membership always come from the API snapshot.
+UTC instants are authoritative. They are displayed in Europe/Rome unless they
+fall in a configured travel period. The API offset is not used for display:
+part of the verified history reports it one hour behind the local clock.
 """
 
+import json
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-from .whoop_history_match import match_history
-
-ROME = ZoneInfo("Europe/Rome")
+HOME = ZoneInfo("Europe/Rome")
 
 
-def _local(instant):
-    return datetime.fromisoformat(instant).astimezone(ROME).replace(tzinfo=None)
+def _instant(value):
+    parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    if parsed.tzinfo is None:
+        raise ValueError("Travel instant has no timezone")
+    return parsed
 
 
-def _timezone(instant):
-    offset = datetime.fromisoformat(instant).astimezone(ROME).strftime("%z")
+def parse_travel(value):
+    """Read [{"from": instant, "to": instant, "timezone": name}], end exclusive.
+
+    Instants rather than dates, because a travel day spans two time zones.
+    """
+    periods = []
+    for item in json.loads(value) if value else []:
+        first, last = _instant(item["from"]), _instant(item["to"])
+        if last <= first or any(first < end and start < last for start, end, _ in periods):
+            raise ValueError("Invalid or overlapping travel period")
+        periods.append((first, last, ZoneInfo(item["timezone"])))
+    return tuple(periods)
+
+
+def _display(instant, travel):
+    parsed = datetime.fromisoformat(instant)
+    zone = next((zone for first, last, zone in travel if first <= parsed < last), HOME)
+    return parsed.astimezone(zone)
+
+
+def _local(instant, travel):
+    return _display(instant, travel).replace(tzinfo=None)
+
+
+def _timezone(instant, travel):
+    offset = _display(instant, travel).strftime("%z")
     return f"UTC{offset[:3]}:{offset[3:]}"
-
-
-def _matched_times(api_rows, csv_rows, offset_index):
-    pairs = match_history(
-        api_rows.values(), csv_rows, csv_offset_index=offset_index,
-        allow_csv_unmatched=True,
-    )[0]
-    return {api_id: csv_rows[index] for index, api_id in pairs.items()}
 
 
 def _cycle_for_workout(workout, cycles):
@@ -42,37 +61,21 @@ def _cycle_for_workout(workout, cycles):
     return None
 
 
-def project_api_to_dashboard(state, csv_batch):
-    """Return API-only values in legacy table shapes, with stable local display times."""
+def project_api_to_dashboard(state, travel=()):
+    """Return API values in the dashboard table shapes with local display times."""
     records = state["records"]
     cycles = records["cycles"]
-    csv_cycles = csv_batch["cycles"] if csv_batch else []
-    csv_sleeps = csv_batch["sleeps"] if csv_batch else []
-    csv_workouts = csv_batch["workouts"] if csv_batch else []
+    cycle_keys = {
+        api_id: (_local(cycle["start_utc"], travel), _timezone(cycle["start_utc"], travel))
+        for api_id, cycle in cycles.items()
+    }
 
-    cycle_csv = {(row[0], row[1].removeprefix("UTC").replace("Z", "+00:00")): row
-                 for row in csv_cycles}
-    cycle_keys = {}
-    for api_id, cycle in cycles.items():
-        key = (datetime.fromisoformat(cycle["start_local_api"]).replace(microsecond=0),
-               cycle["api_offset"])
-        old = cycle_csv.get(key)
-        cycle_keys[api_id] = (old[0], old[1]) if old else (
-            _local(cycle["start_utc"]), _timezone(cycle["start_utc"]),
-        )
-
-    sleep_csv = _matched_times(
-        records["sleeps"], [(row[2], row[3], row[1]) for row in csv_sleeps], 2,
-    )
     sleep_times = {}
     sleeps = []
     for api_id, sleep in records["sleeps"].items():
         if sleep["cycle_api_id"] not in cycle_keys:
             raise ValueError("API sleep has no cycle")
-        old = sleep_csv.get(api_id)
-        start, end = (old[0], old[1]) if old else (
-            _local(sleep["start_utc"]), _local(sleep["end_utc"]),
-        )
+        start, end = _local(sleep["start_utc"], travel), _local(sleep["end_utc"], travel)
         sleep_times[api_id] = (start, end)
         sleeps.append((*cycle_keys[sleep["cycle_api_id"]], start, end,
                        sleep["asleep_minutes"], sleep["nap"]))
@@ -90,27 +93,21 @@ def project_api_to_dashboard(state, csv_batch):
         rec = recovery.get(api_id)
         main_sleep = sleep_times.get(rec["sleep_api_id"]) if rec else None
         cycle_rows.append((*cycle_keys[api_id],
-                           _local(cycle["end_utc"]) if cycle["end_utc"] else None,
+                           _local(cycle["end_utc"], travel) if cycle["end_utc"] else None,
                            main_sleep[0] if main_sleep else None,
                            main_sleep[1] if main_sleep else None,
                            rec["recovery"] if rec else None,
                            rec["hrv_ms"] if rec else None,
                            rec["resting_hr"] if rec else None))
 
-    workout_csv = _matched_times(
-        records["workouts"], [(row[2], row[3], row[1], row[0]) for row in csv_workouts], 2,
-    )
     workouts = []
-    for api_id, workout in records["workouts"].items():
-        old = workout_csv.get(api_id)
-        start, end = (old[0], old[1]) if old else (
-            _local(workout["start_utc"]), _local(workout["end_utc"]),
-        )
+    for workout in records["workouts"].values():
+        start, end = _local(workout["start_utc"], travel), _local(workout["end_utc"], travel)
         cycle_id = workout["cycle_api_id"] or _cycle_for_workout(workout, cycles)
         if cycle_id in cycle_keys:
             cycle_key = cycle_keys[cycle_id]
         else:
-            cycle_key = (start, _timezone(workout["start_utc"]))
+            cycle_key = (start, _timezone(workout["start_utc"], travel))
         workouts.append((*cycle_key, start, end, workout["activity"],
                          workout["duration_minutes"], workout["strain"]))
 

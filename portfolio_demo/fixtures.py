@@ -1,11 +1,12 @@
-"""Synthetic WHOOP-style CSVs and independently declared evaluation cases."""
+"""Synthetic WHOOP API responses and independently declared evaluation cases."""
 
-import csv
 from dataclasses import dataclass
-from datetime import date, datetime, time, timedelta
+from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
 
-from backend.import_whoop import FORMATS, import_whoop
+from backend.read_model import build_database
+from backend.whoop_api_identity import COLLECTIONS
+from backend.whoop_api_window import apply_complete_window, empty_state
 
 FIRST_WEEK = date(2026, 1, 5)
 FOCUS_WEEK = date(2026, 2, 2)
@@ -41,13 +42,27 @@ CASES = (
 )
 
 
-def stamp(day, hour):
-    return datetime.combine(day, time(hour)).isoformat(sep=" ")
+OFFSET = timedelta(hours=1)  # Every fixture date falls in Italian winter time.
 
 
-def make_csvs(case, folder):
-    folder.mkdir(parents=True, exist_ok=True)
-    records = {kind: [] for kind in FORMATS}
+def instant(local):
+    return (local - OFFSET).replace(tzinfo=timezone.utc).isoformat().replace("+00:00", "Z")
+
+
+def interval(start, end):
+    return {"start": instant(start), "end": instant(end), "timezone_offset": "+01:00"}
+
+
+def workout(identifier, cycle, start, minutes, name, strain=9):
+    return {
+        "id": identifier, "cycle_id": cycle, "sport_name": name, "score": {"strain": strain},
+        **interval(start, start + timedelta(minutes=minutes)),
+    }
+
+
+def whoop_responses(case):
+    """Return one complete batch in the WHOOP v2 response format."""
+    raw = {kind: [] for kind in COLLECTIONS}
     for week_index in range(5):
         focus = week_index == 4
         gym, asleep, recovery = (case.gym, case.sleep, case.recovery) if focus else (120, 420, 65)
@@ -55,39 +70,37 @@ def make_csvs(case, folder):
         recorded_days = case.recorded_days if focus else 7
         for day_index in range(recorded_days):
             day = FIRST_WEEK + timedelta(weeks=week_index, days=day_index)
-            previous_day = day - timedelta(days=1)
-            cycle = {"Cycle start time": stamp(day, 7), "Cycle timezone": "UTC+01:00"}
-            night = day_index < nights
-            sleep_times = {"Sleep onset": stamp(previous_day, 23), "Wake onset": stamp(day, 7)} if night else {}
-            records["cycles"].append({
-                **cycle, **sleep_times,
-                "Recovery score %": recovery if night else None,
-                "Heart rate variability (ms)": 65 if night else None,
-                "Resting heart rate (bpm)": 55 if night else None,
-            })
-            if night:
-                records["sleeps"].append({
-                    **cycle, **sleep_times, "Asleep duration (min)": asleep, "Nap": "false",
+            cycle = f"cycle-{day}"
+            wake = datetime.combine(day, time(7))
+            raw["cycles"].append({"id": cycle, **interval(wake, wake + timedelta(days=1))})
+            if day_index < nights:
+                raw["sleeps"].append({
+                    "id": f"sleep-{day}", "cycle_id": cycle, "nap": False,
+                    **interval(wake - timedelta(hours=8), wake),
+                    "score": {"stage_summary": {"total_light_sleep_time_milli": asleep * 60_000}},
+                })
+                raw["recovery"].append({
+                    "cycle_id": cycle, "sleep_id": f"sleep-{day}", "score_state": "SCORED",
+                    "score": {"recovery_score": recovery, "hrv_rmssd_milli": 65, "resting_heart_rate": 55},
                 })
             if day_index in (0, 2) and gym:
-                start = datetime.combine(day, time(16))
                 length = gym // 2 if day_index == 0 else gym - gym // 2
-                records["workouts"].append({
-                    **cycle, "Workout start time": start.isoformat(sep=" "),
-                    "Workout end time": (start + timedelta(minutes=length)).isoformat(sep=" "),
-                    "Activity name": "Weightlifting", "Duration (min)": length, "Activity Strain": 9,
-                })
+                raw["workouts"].append(workout(
+                    f"gym-{day}", cycle, datetime.combine(day, time(16)), length, "weightlifting"))
+    return raw
 
-    for kind, (filename, _, fields) in FORMATS.items():
-        with (folder / filename).open("w", encoding="utf-8", newline="") as file:
-            writer = csv.DictWriter(file, [name for name, _, _ in fields])
-            writer.writeheader()
-            writer.writerows(records[kind])
+
+def whoop_state(raw):
+    """Run the responses through the same normalization as the cloud sync."""
+    return apply_complete_window(
+        empty_state(), raw, end_utc="2026-02-09T00:00:00Z",
+        complete={kind: True for kind in COLLECTIONS},
+    )
 
 
 def build_case(case, output: Path):
-    csv_folder = output / "csv" / case.name
     database = output / "db" / f"{case.name}.duckdb"
-    make_csvs(case, csv_folder)
-    import_whoop(csv_folder, database)
+    database.parent.mkdir(parents=True, exist_ok=True)
+    database.unlink(missing_ok=True)
+    build_database(database, [], whoop_state(whoop_responses(case)))
     return database

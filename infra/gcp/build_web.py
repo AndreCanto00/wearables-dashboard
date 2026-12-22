@@ -11,10 +11,9 @@ ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
 TAG = "wearables-web:local"
 WEB_MODULES = {
-    "api.py", "cloud_web.py", "cloud_whoop.py", "devices.py", "garmin.py",
-    "import_whoop.py", "snapshot_garmin.py", "storage.py", "weekly.py",
-    "whoop_api_identity.py", "whoop_api_projection.py", "whoop_api_read_model.py",
-    "whoop_api_snapshot.py", "whoop_history_match.py",
+    "api.py", "cloud_web.py", "devices.py", "garmin.py", "read_model.py",
+    "snapshot_garmin.py", "storage.py", "weekly.py", "whoop_api_identity.py",
+    "whoop_api_projection.py", "whoop_api_snapshot.py",
 }
 
 

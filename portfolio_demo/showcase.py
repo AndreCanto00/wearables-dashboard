@@ -75,8 +75,8 @@ article ul {{ padding-left: 1.2rem }}
 <table><thead><tr><th scope="col">Metric</th><th scope="col">Template</th><th scope="col">AI</th></tr></thead>
 <tbody>{table}</tbody></table>
 <p>The model {escape(env['model'])} selected the expected lead in {ai['raw_correct_leads']}/{ai['cases']} cases before validation.
-Fallback applied in {ai['fallbacks']}/{ai['cases']} casi. Total tokens · {ai['total_input_tokens']} input and {ai['total_output_tokens']} output.</p>
-<p><small>One request per case after a warm-up request. Latency includes generation, validation, and formatting from prepared facts. Energy is estimated at {method['energy_assumption_watts']:g} W e €{method['energy_price_eur_per_kwh']:g}/kWh, without direct electricity measurement.</small></p>
+Fallback applied in {ai['fallbacks']}/{ai['cases']} cases. Total tokens · {ai['total_input_tokens']} input and {ai['total_output_tokens']} output.</p>
+<p><small>One request per case after a warm-up request. Latency includes generation, validation, and formatting from prepared facts. Energy is estimated at {method['energy_assumption_watts']:g} W and €{method['energy_price_eur_per_kwh']:g}/kWh, without direct electricity measurement.</small></p>
 <h2>Cases and reports</h2>
 {cases}
 <p><a href="benchmark.json">Per-case benchmark data</a></p>

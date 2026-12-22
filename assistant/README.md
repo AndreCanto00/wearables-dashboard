@@ -2,7 +2,9 @@
 
 A question about training goes to a language model. The model can only choose among six read-only functions, and code checks every number before it is shown. It uses generated data only.
 
-**Status:** evaluated offline. It is not on the live demo.
+**Status:** evaluated offline, with a page that runs on your own computer. It is not on the live demo.
+
+![Assistant page with generated data](../docs/assistant-preview.png)
 
 ## How it works
 
@@ -99,7 +101,17 @@ After these changes the seven questions gave correct numbers in all 21 runs. The
 
 On the 33 development questions, early runs lost time on the wrong year or week. Naming last week's dates in the instructions fixed this. Three thinking levels then gave equal results, so the cheapest, `LOW`, was used.
 
-## Run it
+## Try it
+
+```sh
+uv run --locked python -m assistant.serve
+```
+
+Open `http://127.0.0.1:8011`. This uses the free keyword rules, which understand only simple English questions. Add `--model gemini` for the language model, with the two variables described below. The access token lasts about an hour.
+
+For each answer, the page shows the functions called, their results, the time, and the cost. It builds its own generated data at every start and cannot open another database. It accepts requests only from this computer and from its own page, and it stops after 50 questions.
+
+## Run the evaluation
 
 ```sh
 uv run --locked python -m assistant.evaluate --split test

@@ -1,5 +1,6 @@
 """Store issued forecasts and monitor them once the real night is measured."""
 
+import math
 from datetime import datetime, timezone
 from statistics import fmean, stdev
 
@@ -12,7 +13,10 @@ MIN_SCORED = 14
 ERROR_TOLERANCE = 1.10
 RECENT_DAYS = 14
 HISTORY_DAYS = 28
-REPLAY_DAYS = HISTORY_DAYS + SCORED_WINDOW
+RANGE_LEVEL = 0.8
+RANGE_WINDOW = 56
+MIN_RANGE_ERRORS = 28
+REPLAY_DAYS = HISTORY_DAYS + RANGE_WINDOW
 MIN_RECENT_COVERAGE = 0.7
 LEVEL_SHIFT_SD = 1.5
 MIN_INTERVAL_COVERAGE = 0.6
@@ -93,6 +97,18 @@ def save(connection, results, now=None):
            [[{**row, "issued_at": issued_at}[name] for name in COLUMNS] for row in results])
 
 
+def recent_half_width(rows):
+    """Return the width that held 80% of the latest errors, or None with too few.
+
+    The width that comes with the model reflects other people. One person can be
+    much more or less variable, so their own errors decide once there are enough.
+    """
+    misses = sorted(abs(row["model_value"] - row["actual"]) for row in rows[-RANGE_WINDOW:])
+    if len(misses) < MIN_RANGE_ERRORS:
+        return None
+    return misses[math.ceil((len(misses) + 1) * RANGE_LEVEL) - 1]
+
+
 def replay(connection, load):
     """Fill an empty table with the next forecast and the recalculated recent ones.
 
@@ -110,7 +126,8 @@ def replay(connection, load):
         night = target - offset * DAY
         known = [{**row, "actual": history[row["target_date"]]} for row in results
                  if row["model_value"] is not None and row["target_date"] in history]
-        results.append(forecast(history, night, load, recent_error=underperforms(errors(known[-SCORED_WINDOW:]))))
+        results.append(forecast(history, night, load, half_width=recent_half_width(known),
+                                recent_error=underperforms(errors(known[-SCORED_WINDOW:]))))
     save(connection, results)
 
 

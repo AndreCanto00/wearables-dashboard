@@ -36,7 +36,7 @@ function ForecastChart({ forecast, isModel }) {
     <figure className="forecast-chart">
       <figcaption><h3>Last {forecast.history.length} nights{hasBand && " against their forecasts"}</h3>
         <Legend items={[...series.map(({ name, color }) => ({ name, color, kind: "line" })),
-          ...(hasBand ? [{ name: "8-in-10 range", color: "var(--forecast)", kind: "band" }] : [])]} /></figcaption>
+          ...(hasBand ? [{ name: "Likely range", color: "var(--forecast)", kind: "band" }] : [])]} /></figcaption>
       <Chart title="HRV, measured and forecast" labels={labels} height={250} series={series}
         band={hasBand ? { name: "Range", color: "var(--forecast)", format: milliseconds,
           low: nights.map(({ low }) => low), high: nights.map(({ high }) => high) } : undefined} />
@@ -55,6 +55,7 @@ function ForecastChart({ forecast, isModel }) {
 
 export function Forecast({ forecast }) {
   const isModel = forecast.method === "model";
+  const isPrivate = import.meta.env.VITE_CLOUD === "1";
   const errors = forecast.monitoring?.errors;
   const warnings = forecast.monitoring?.warnings ?? [];
   const lastNight = new Date(`${forecast.target_date}T00:00:00Z`);
@@ -80,8 +81,10 @@ export function Forecast({ forecast }) {
       </div>
       {!!forecast.history?.length && <ForecastChart forecast={forecast} isModel={isModel} />}
       <p className="forecast-notes">Uses nights up to {dateFormat(longDate, lastNight.toISOString().slice(0, 10))} · {forecast.nights} of the last 7 available.
-        {import.meta.env.VITE_CLOUD === "1" && isModel && " Past forecasts are recalculated: each one uses only the nights before it."}
-        {isModel && " The range is built to contain about 8 in 10 nights. It does not foresee unusually bad nights and is not medical advice."}</p>
+        {isPrivate && isModel && " Past forecasts are recalculated: each one uses only the nights before it."}
+        {isModel && (isPrivate ? ` The range follows your own errors over the last 8 weeks and aims to contain 8 in 10 nights.${errors?.interval_coverage != null ? ` It contained ${Math.round(errors.interval_coverage * 100)}% of the last ${errors.nights}.` : ""}`
+          : " The range is built to contain about 8 in 10 nights.")}
+        {isModel && " It does not foresee unusually bad nights and is not medical advice."}</p>
     </section>
   );
 }

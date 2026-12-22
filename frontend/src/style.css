@@ -84,6 +84,7 @@ footer { display: flex; flex-wrap: wrap; gap: 4px 24px; color: var(--muted); fon
 .forecast-chart { min-width: 0; }
 .forecast-chart figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 20px; }
 .forecast-notes { grid-column: 1 / -1; color: var(--muted); font-size: .8rem; line-height: 1.5; }
+.chart-gaps { margin-top: 4px; color: var(--muted); font-size: .82rem; line-height: 1.5; }
 .chart-data { margin-top: 4px; color: var(--muted); font-size: .82rem; }
 .chart-data summary { width: fit-content; cursor: pointer; }
 .chart-data .table-scroll { max-height: 260px; margin-top: 8px; }
@@ -116,6 +117,7 @@ footer { display: flex; flex-wrap: wrap; gap: 4px 24px; color: var(--muted); fon
   border: 1px solid var(--border); border-radius: 9px; background: #fff; color: #172433; box-shadow: 0 8px 24px rgb(16 28 48 / 18%); font-size: .8rem; line-height: 1.55;
 }
 .chart-tooltip p { color: #5b6875; font-size: .76rem; }
+.chart-tooltip .chart-note { margin-top: 4px; line-height: 1.4; }
 .chart-tooltip div { display: flex; align-items: center; gap: 7px; }
 .chart-tooltip div > span:last-child { color: #5b6875; }
 .line-key { flex: none; width: 13px; height: 3px; border-radius: 2px; }

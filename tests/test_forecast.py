@@ -180,6 +180,17 @@ def test_history_pairs_each_night_with_its_forecast_and_keeps_gaps(db):
     assert rows[START + 35 * DAY]["value"] == pytest.approx(issued[START + 35 * DAY]["value"])
     assert rows[START + 36 * DAY]["actual"] == pytest.approx(history[START + 36 * DAY])
     assert rows[START + 20 * DAY]["value"] is None
+    assert (rows[START + 36 * DAY]["method"], rows[START + 36 * DAY]["reason"]) == ("model", None)
+
+
+def test_history_says_why_a_night_has_no_range(db):
+    history = nights(40)
+    history[START + 35 * DAY] = 10 * load_model()["hrv_range"][1]
+    add_nights(db, history)
+    replay(db, load_model)
+    row = {row["date"]: row for row in current(db)["history"]}[START + 36 * DAY]
+    assert (row["method"], row["reason"], row["low"]) == ("baseline", "outside_training_range", None)
+    assert row["value"] is not None
 
 
 def test_steady_data_raises_no_warning(db):

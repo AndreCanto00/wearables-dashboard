@@ -8,6 +8,8 @@ def build_database(path, garmin_rows, whoop_state=None, *, garmin_cursor=None, t
     """Write a complete database; the caller decides when it becomes visible."""
     with connect(path) as database:
         initialize(database)
+        # One transaction: a commit per row doubles the build time.
+        database.begin()
         if garmin_rows:
             database.executemany(
                 "INSERT INTO garmin_activities VALUES (?, ?, ?, ?, ?, ?, ?, ?)", garmin_rows,
@@ -21,3 +23,4 @@ def build_database(path, garmin_rows, whoop_state=None, *, garmin_cursor=None, t
             if rows:
                 placeholders = ", ".join("?" for _ in rows[0])
                 database.executemany(f"INSERT INTO whoop_{kind} VALUES ({placeholders})", rows)
+        database.commit()

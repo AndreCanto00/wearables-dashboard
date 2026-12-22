@@ -21,5 +21,5 @@ Serve ridge regression with HRV history only. Store its coefficients in a checke
 
 - The gain is real but small: 0.30 ms and 0.33 ms, about 4%.
 - Tests must prove that the Python code matches scikit-learn.
-- The private dashboard only runs the finished model; it never trains on personal data. It keeps no stored forecasts, so it recalculates recent ones from earlier nights and says so.
+- The published model is trained on public data only. The private dashboard keeps no stored forecasts, so it recalculates recent ones from earlier nights and says so.
 - The forecast does not foresee unusually bad nights, and the interface says so.

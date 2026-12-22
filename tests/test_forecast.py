@@ -9,7 +9,7 @@ import pytest
 from backend import api
 from backend.forecast import FEATURES, MODEL_PATH, ModelError, apply_model, checksum, features, forecast, load_model
 from backend.forecast_job import MARKER, run
-from backend.forecast_store import HISTORY_DAYS, current, issue, monitor
+from backend.forecast_store import HISTORY_DAYS, REPLAY_DAYS, SCORED_WINDOW, current, issue, monitor, replay
 from backend.storage import connect, initialize
 
 DAY = timedelta(days=1)
@@ -194,7 +194,7 @@ def test_job_refuses_a_database_without_the_synthetic_marker(tmp_path):
     assert run(path)["status"] == "already_issued"
 
 
-def test_private_view_uses_only_the_mean_and_never_loads_the_model(db, monkeypatch):
+def test_a_database_without_forecasts_shows_only_the_mean(db, monkeypatch):
     add_nights(db, nights(20))
     monkeypatch.setattr("backend.forecast.load_model", lambda *_: pytest.fail("model loaded"))
     result = current(db)
@@ -213,7 +213,37 @@ def test_forecast_route_handles_empty_and_missing_databases(tmp_path, monkeypatc
     assert api.get_forecast() is None
 
 
-def test_private_web_image_contains_no_model():
+def test_replay_matches_forecasts_issued_night_by_night(db):
+    history = nights(100)
+    del history[START + 80 * DAY]
+    add_nights(db, history)
+    replay(db, load_model)
+    replayed = db.execute("SELECT * EXCLUDE (issued_at) FROM hrv_forecasts ORDER BY target_date").fetchall()
+    db.execute("DROP TABLE hrv_forecasts")
+    for index in range(100 - REPLAY_DAYS, 101):
+        issue(db, START + index * DAY, load_model)
+    assert replayed == db.execute("SELECT * EXCLUDE (issued_at) FROM hrv_forecasts ORDER BY target_date").fetchall()
+    assert len(replayed) == REPLAY_DAYS + 1
+    assert current(db)["method"] == "model"
+    assert current(db)["monitoring"]["errors"]["nights"] == SCORED_WINDOW
+
+
+def test_replay_pauses_a_bad_model_and_accepts_an_empty_database(db, tmp_path):
+    replay(db, load_model)
+    assert current(db) is None
+    add_nights(db, nights(100))
+    replay(db, lambda: load_model(changed_model(tmp_path, intercept=25.0)))
+    assert (current(db)["method"], current(db)["reason"]) == ("baseline", "recent_error")
+
+
+def test_a_failed_forecast_does_not_stop_the_private_dashboard(tmp_path, monkeypatch, capsys):
+    from backend import cloud_web
+    monkeypatch.setattr(cloud_web, "replay", lambda *_: 1 / 0)
+    cloud_web.add_forecasts(tmp_path / "private.duckdb")
+    assert "forecast_failed" in capsys.readouterr().out
+
+
+def test_private_web_image_contains_the_model_but_not_the_demo_job():
     from infra.gcp.build_web import WEB_MODULES
-    assert {"forecast.py", "forecast_store.py"} <= WEB_MODULES
-    assert not any("job" in name or name.endswith(".json") for name in WEB_MODULES)
+    assert {"forecast.py", "forecast_store.py", "models/hrv_ridge.json"} <= WEB_MODULES
+    assert not any("job" in name for name in WEB_MODULES)

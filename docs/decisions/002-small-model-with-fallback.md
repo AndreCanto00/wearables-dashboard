@@ -1,6 +1,6 @@
 # 2. A small model with a fallback
 
-**Status:** in use on the public demo.
+**Status:** in use on the public demo and the private dashboard.
 
 ## Context
 
@@ -15,10 +15,11 @@ Serve ridge regression with HRV history only. Store its coefficients in a checke
 - **Gradient boosting:** its error was higher than ridge in both tests.
 - **Ridge with sleep and activity:** no reliable gain, and seven signals to monitor instead of one.
 - **A pickled scikit-learn model:** loading it can execute code, and it ties serving to a library version.
-- **Only the 7-day mean:** simpler and nearly as good. It remains the fallback and the only method on the private dashboard.
+- **Only the 7-day mean:** simpler and nearly as good. It remains the fallback.
 
 ## Consequences
 
 - The gain is real but small: 0.30 ms and 0.33 ms, about 4%.
 - Tests must prove that the Python code matches scikit-learn.
+- The private dashboard only runs the finished model; it never trains on personal data. It keeps no stored forecasts, so it recalculates recent ones from earlier nights and says so.
 - The forecast does not foresee unusually bad nights, and the interface says so.

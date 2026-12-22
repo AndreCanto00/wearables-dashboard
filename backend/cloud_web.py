@@ -11,12 +11,24 @@ from pathlib import Path
 from fastapi.responses import JSONResponse
 
 from .api import app
+from .forecast import load_model
+from .forecast_store import replay
 from .read_model import build_database
 from .snapshot_garmin import decode_rows
+from .storage import connect
 from .whoop_api_projection import parse_travel
 from .whoop_api_snapshot import decode_snapshot
 
 DATABASE = Path("/tmp/wearables-private.duckdb")
+
+
+def add_forecasts(database):
+    """Add model forecasts. The dashboard must still open if this optional step fails."""
+    try:
+        with connect(database) as connection:
+            replay(connection, load_model)
+    except Exception as error:
+        print(json.dumps({"severity": "ERROR", "message": "forecast_failed", "error": type(error).__name__}), flush=True)
 
 
 class CloudReadModel:
@@ -62,6 +74,7 @@ class CloudReadModel:
                 build_database(temporary, rows, whoop_api_state,
                                garmin_cursor=state.get("garmin_cursor"),
                                travel=parse_travel(os.environ.get("WEARABLES_TRAVEL")))
+                add_forecasts(temporary)
                 os.chmod(temporary, 0o600)
                 os.replace(temporary, self.path)
                 os.environ["WEARABLES_DATABASE"] = str(self.path)

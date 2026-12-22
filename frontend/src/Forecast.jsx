@@ -80,6 +80,7 @@ export function Forecast({ forecast }) {
       </div>
       {!!forecast.history?.length && <ForecastChart forecast={forecast} isModel={isModel} />}
       <p className="forecast-notes">Uses nights up to {dateFormat(longDate, lastNight.toISOString().slice(0, 10))} · {forecast.nights} of the last 7 available.
+        {import.meta.env.VITE_CLOUD === "1" && isModel && " Past forecasts are recalculated: each one uses only the nights before it."}
         {isModel && " The range is built to contain about 8 in 10 nights. It does not foresee unusually bad nights and is not medical advice."}</p>
     </section>
   );

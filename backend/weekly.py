@@ -17,6 +17,7 @@ NIGHT_METRICS = {
     "hrv": "hrv",
     "resting_hr": "resting_hr",
 }
+COMPARISON_WEEKS = 12
 COMPARISON_METRICS = ("gym_minutes", "sleep_minutes", "recovery", "hrv", "resting_hr")
 
 
@@ -151,7 +152,7 @@ def weekly_metrics(start, first, last, today, workouts_by_week, nights_by_week):
 
 
 def recent_comparison(connection, choices, today=None):
-    recent = [week for week in choices if week["complete"]][:8]
+    recent = [week for week in choices if week["complete"]][:COMPARISON_WEEKS]
     if not recent:
         return []
     today = today or current_day()

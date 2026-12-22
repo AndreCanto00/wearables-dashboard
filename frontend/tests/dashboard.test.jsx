@@ -1,8 +1,12 @@
 import React from "react";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { DeviceView } from "../src/DeviceView.jsx";
+import { Chart, niceTicks, segments } from "../src/Chart.jsx";
+import { trainingMinutes } from "../src/DailyAnalysis.jsx";
 import { Forecast } from "../src/Forecast.jsx";
+import { largestChanges } from "../src/KeyFigures.jsx";
+import { metrics } from "../src/metrics.js";
 
 const issued = {
   target_date: "2026-02-09", method: "model", reason: null, value: 58.4, low: 47.7, high: 69.1, nights: 7,
@@ -43,6 +47,70 @@ test("missing nights show a dash, never zero", () => {
   render(<Forecast forecast={{ ...issued, method: "none", reason: "not_enough_nights", value: null, nights: 2, monitoring: null }} />);
   expect(screen.getByText("—")).toBeTruthy();
   expect(screen.queryByText("0 ms")).toBeNull();
+});
+
+test("the forecast table shows past nights and keeps a missing night missing", () => {
+  const history = [
+    { date: "2026-02-07", actual: 61.2, value: 58, low: 47, high: 69 },
+    { date: "2026-02-08", actual: null, value: 57, low: 46, high: 68 },
+  ];
+  render(<Forecast forecast={{ ...issued, history }} />);
+  const rows = screen.getAllByRole("row", { hidden: true }).map((row) => row.textContent);
+  expect(rows[1]).toContain("58.4 ms");
+  expect(rows[2]).toBe("8 February 2026—57 ms46 ms – 68 ms");
+  expect(rows[3]).toContain("61.2 ms");
+});
+
+test("axis ticks are round and cover the data", () => {
+  for (const [low, high] of [[0, 25.2], [47, 77], [54, 56], [0, 0], [56, 56], [6.7, 7.9]]) {
+    const ticks = niceTicks(low, high);
+    expect(ticks[0]).toBeLessThanOrEqual(low);
+    expect(ticks.at(-1)).toBeGreaterThanOrEqual(high);
+    expect(ticks.length).toBeGreaterThan(1);
+    expect(ticks.length).toBeLessThan(8);
+  }
+});
+
+test("a line stops at a missing value", () => {
+  expect(segments([1, 2, null, null, 3])).toEqual([[1, 2], [3]]);
+  expect(segments([null])).toEqual([]);
+});
+
+const labels = ["a", "b", "c"].map((key) => ({ key, short: key, full: `Week ${key}` }));
+
+test("a chart can be read and opened with the keyboard", () => {
+  const onSelect = vi.fn();
+  render(<Chart title="HRV" labels={labels} onSelect={onSelect} series={[
+    { name: "HRV", type: "line", color: "red", format: (value) => `${value} ms`, values: [50, null, 60] }]} />);
+  const chart = screen.getByRole("group");
+  fireEvent.keyDown(chart, { key: "ArrowLeft" });
+  expect(screen.getByRole("status").textContent).toContain("60 ms");
+  fireEvent.keyDown(chart, { key: "ArrowLeft" });
+  expect(screen.getByRole("status").textContent).toContain("No data");
+  fireEvent.keyDown(chart, { key: "Enter" });
+  expect(onSelect).toHaveBeenCalledWith("b");
+});
+
+test("a chart without measurements says so", () => {
+  render(<Chart title="HRV" labels={labels} series={[{ name: "HRV", type: "line", format: String, values: [null, null, null] }]} />);
+  expect(screen.getByText("No data in this period")).toBeTruthy();
+});
+
+test("training minutes separate running, gym and the rest, and leave future days empty", () => {
+  const day = { date: "2026-02-03", runs: [{ duration_seconds: 1800 }], whoop_runs: [],
+    workouts: [{ activity: "Weightlifting", duration: 50 }, { activity: "yoga", duration: 20 }] };
+  expect(trainingMinutes(day, "2026-02-08")).toEqual({ run: 30, gym: 50, other: 20 });
+  expect(trainingMinutes(day, "2026-02-02")).toEqual({ run: null, gym: null, other: null });
+});
+
+test("only changes that are large for that metric are listed", () => {
+  const week = (start, value, delta = 0) => ({ start, metrics: { hrv: { value, delta } } });
+  const hrv = metrics.filter(({ key }) => key === "hrv");
+  const past = [week("1", 50), week("2", 60), week("3", 55), week("4", 58)];
+  expect(largestChanges(week("5", 56, 1), hrv, [...past, week("5", 56, 1)])).toEqual([]);
+  expect(largestChanges(week("5", 40, -16), hrv, [...past, week("5", 40, -16)])[0].note).toBe("lowest of the last 5 weeks");
+  expect(largestChanges(week("5", 40, -16), hrv, past)[0].note).toBeNull();
+  expect(largestChanges(week("5", null, null), hrv, past)).toEqual([]);
 });
 
 const status = {

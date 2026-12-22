@@ -40,7 +40,7 @@ npm --prefix frontend ci
 npm --prefix frontend run build
 ```
 
-The 90 tests use fixtures and simulated clients. GitHub Actions runs these checks and generates the synthetic demo database; it has no secrets or access to personal accounts.
+The 97 tests use fixtures and simulated clients. GitHub Actions runs these checks and generates the synthetic demo database; it has no secrets or access to personal accounts.
 A temporary clean checkout also passed demo generation, frontend build, week detail, and both device views.
 
 ## HRV model
@@ -52,6 +52,8 @@ The synthetic demo serves the simpler HRV-history model. The generator replays p
 ```sh
 uv run --locked python -m backend.forecast_job --db .demo-dashboard/dashboard.duckdb
 ```
+
+The code for a [hosted demo](infra/demo/README.md) with a daily forecast job is ready but not deployed yet.
 
 ## How it works
 

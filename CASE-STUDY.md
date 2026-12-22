@@ -16,7 +16,7 @@ Before removing them, I compared the CSV-assisted and API-only views on the priv
 
 | Check | Result | Scope |
 | --- | --- | --- |
-| Automated tests | **90 passed** | Fixtures and simulated clients; no real account |
+| Automated tests | **97 passed** | Fixtures and simulated clients; no real account |
 | Frontend build | Succeeded with Vite | Public code |
 | Two-source demo | UI and API views respond; 5 km, one run in the total | Synthetic data only |
 | Clean checkout smoke | Demo generation, frontend build, week detail, and both device views responded | Synthetic data in a temporary checkout |

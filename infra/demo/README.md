@@ -1,5 +1,7 @@
 # Hosted demo
 
+**Live:** <https://wearables-demo-pajm64kjjq-ew.a.run.app>
+
 A public, read-only copy of the dashboard with generated data. It runs in its own Google Cloud project and has no access to personal records.
 
 - **Daily job (10:00 Europe/Rome):** rebuilds about six months of generated history, adds last night, and issues the next HRV forecast. Issued forecasts are carried over unchanged. A missed day stays missing.
@@ -7,6 +9,8 @@ A public, read-only copy of the dashboard with generated data. It runs in its ow
 - **Website:** checks for a new database at most once a minute and keeps the last good copy if storage fails. It scales to zero and never runs more than one instance.
 
 The first run replays 60 past nights in order, so its error figures exist from day one. They describe generated data only.
+
+On the first day, two runs overlapped. One write was refused, its retry succeeded, and the issued forecast stayed unchanged.
 
 ## Spending limits
 

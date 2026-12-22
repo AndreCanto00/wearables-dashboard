@@ -53,7 +53,7 @@ The synthetic demo serves the simpler HRV-history model. The generator replays p
 uv run --locked python -m backend.forecast_job --db .demo-dashboard/dashboard.duckdb
 ```
 
-The code for a [hosted demo](infra/demo/README.md) with a daily forecast job is ready but not deployed yet.
+**[Open the live demo](https://wearables-demo-pajm64kjjq-ew.a.run.app)**. It uses generated data only, and a daily job issues the next forecast. See [how it is hosted](infra/demo/README.md).
 
 ## How it works
 

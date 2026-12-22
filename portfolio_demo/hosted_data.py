@@ -4,15 +4,17 @@ Each day depends only on its date, so a rebuild gives the same history and the
 daily job only adds a night. Nothing here comes from a real person.
 """
 
+import json
 import random
 from datetime import datetime, time, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 from backend.read_model import build_database
 from backend.whoop_api_identity import COLLECTIONS
+from backend.whoop_api_projection import parse_travel
 from backend.whoop_api_window import apply_complete_window, empty_state
 
-ROME = ZoneInfo("Europe/Rome")
+ROME, TOKYO = ZoneInfo("Europe/Rome"), ZoneInfo("Asia/Tokyo")
 DAY = timedelta(days=1)
 HISTORY_DAYS = 182
 MEMORY = 20
@@ -28,8 +30,26 @@ def nightly_hrv(day):
     return round(62 + drift + generator(day, "hrv").gauss(0, 5), 1)
 
 
+def away(day):
+    """One Monday-to-Sunday trip every 12 weeks."""
+    return (day.toordinal() - 1) // 7 % 12 == 4
+
+
 def local(day, hour, minute=0):
-    return datetime.combine(day, time(hour, minute), ROME)
+    return datetime.combine(day, time(hour, minute), TOKYO if away(day) else ROME)
+
+
+def trips(start, end):
+    """Return the travel setting: Sunday evening before the trip to its last evening."""
+    periods, day = [], start - start.weekday() * DAY
+    while day <= end:
+        if away(day):
+            periods.append({
+                "from": stamp(datetime.combine(day - DAY, time(20), TOKYO)),
+                "to": stamp(datetime.combine(day + 6 * DAY, time(20), ROME)), "timezone": "Asia/Tokyo",
+            })
+        day += 7 * DAY
+    return periods
 
 
 def stamp(moment):
@@ -96,4 +116,5 @@ def build(path, today):
     raw, garmin = records(today)
     state = apply_complete_window(empty_state(), raw, end_utc=stamp(local(today, 9)),
                                   complete={kind: True for kind in COLLECTIONS})
-    build_database(path, garmin, state, garmin_cursor=today)
+    travel = parse_travel(json.dumps(trips(today - (HISTORY_DAYS + 7) * DAY, today)))
+    build_database(path, garmin, state, garmin_cursor=today, travel=travel)

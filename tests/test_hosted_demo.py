@@ -2,7 +2,7 @@
 
 import asyncio
 import json
-from datetime import date, timedelta
+from datetime import date, datetime, time, timedelta
 from types import SimpleNamespace
 
 import pytest
@@ -76,6 +76,35 @@ def test_records_have_runs_gym_and_missing_nights(tmp_path):
         gym = connection.execute("SELECT count(*) FROM whoop_workouts WHERE activity != 'running'").fetchone()[0]
     assert days >= 182 and 0.85 < nights / days < 0.99 and runs > 50 and gym > 30
     assert wake_hours == [(7,)]
+
+
+def test_trip_nights_keep_local_times_and_do_not_shift_days(tmp_path):
+    trip = next(TODAY - offset * DAY for offset in range(170) if hosted_data.away(TODAY - offset * DAY))
+    monday = trip - trip.weekday() * DAY
+    raw = hosted_data.records(TODAY)[0]
+    offsets = {row["id"]: row["timezone_offset"] for row in raw["cycles"]}
+    assert offsets[f"cycle-{monday}"] == "+09:00" and offsets[f"cycle-{monday - DAY}"] in ("+01:00", "+02:00")
+    path = tmp_path / "trip.duckdb"
+    hosted_data.build(path, TODAY)
+    with connect(path, read_only=True) as connection:
+        rows = connection.execute("""
+            SELECT wake_onset::DATE, hour(wake_onset), date_diff('hour', sleep_onset, wake_onset)
+            FROM whoop_sleeps WHERE wake_onset::DATE BETWEEN ? AND ?
+        """, [monday - DAY, monday + 7 * DAY]).fetchall()
+        runs = connection.execute("""
+            SELECT DISTINCT hour(starts_at) FROM garmin_activities""").fetchall()
+        workouts = connection.execute("SELECT DISTINCT hour(workout_start) FROM whoop_workouts").fetchall()
+    assert len(rows) >= 6 and len({row[0] for row in rows}) == len(rows)
+    assert all(hour == 7 and 5 <= length <= 11 for _, hour, length in rows)
+    assert runs == workouts == [(18,)]
+
+
+def test_every_half_year_window_contains_a_trip_and_a_finished_morning():
+    for offset in range(0, 400, 9):
+        today = TODAY + offset * DAY
+        assert len(hosted_data.trips(today - 182 * DAY, today)) >= 2
+        morning = hosted_data.records(today)[0]["cycles"][-1]
+        assert morning["end"] <= hosted_data.stamp(datetime.combine(today, time(10), hosted_data.ROME))
 
 
 def test_job_adds_one_forecast_a_day_and_keeps_the_old_ones(tmp_path):

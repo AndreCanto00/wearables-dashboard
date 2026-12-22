@@ -1,38 +1,75 @@
-# Case study: Garmin and WHOOP dashboard
+# Case study: training and recovery dashboard
 
-## Product question
+**[Live demo](https://wearables-demo-pajm64kjjq-ew.a.run.app)** with generated data · [Architecture](ARCHITECTURE.md) · [Model card](ml/MODEL-CARD.md)
 
-When training load changes, I want to see how sleep and recovery change without rebuilding every week by hand. The dashboard compares up to eight complete weeks. Each week uses the median of the previous four as a reference; insufficient coverage is never displayed as zero.
+## Problem
 
-## Technical decisions
+I train with a Garmin watch and a WHOOP strap. I want to see how sleep and recovery change when training load changes, without rebuilding each week by hand. The hard part is trust: two providers, missing nights, time zones, and values that providers correct later.
 
-Garmin supplies running metrics; WHOOP supplies gym time, sleep, and recovery. The demo generates both sources from fixtures: a synthetic **5 km** run appears on both devices but contributes **once** to weekly distance. The project uses DuckDB for local views, FastAPI and React for the interface, and Firestore with versioned snapshots for the private dashboard. Six weekly trend charts show absolute values and leave missing measurements blank. See the [architecture](ARCHITECTURE.md) for boundaries.
+## What I built
 
-The initial WHOOP import came from CSV. Before enabling API v2, reconciliation uniquely matched **449 cycles, 448 recoveries, 452 sleeps, and 426 workouts** from the CSV. For 244 sleeps and 239 workouts with one-hour timestamp differences, start and end moved together, and the CSV offset differed from the API offset by one hour. This comparison prevented duplicate historical records. Three activity names differ between API and CSV even though duration and Strain agree in the matched records. The API then became the only WHOOP source, and the CSV importer, upload form, and matching code were removed.
+- **A private dashboard** with daily syncs from both APIs, behind a Google login.
+- **A public demo** with generated data and a daily forecast job, in a separate project.
+- **A next-night HRV model** trained on LifeSnaps, a public research dataset. No personal data was used.
 
-Before removing them, I compared the CSV-assisted and API-only views on the private snapshots. All **455 cycles, 458 sleeps, and 430 workouts** kept identical health values, and all 66 weeks were retained. Only three nights changed their displayed time: each crossed a daylight-saving transition, where the export had applied one offset to the whole night. One weekly metric changed: a synced week without runs now reads 0 km instead of "no data".
+## Results
 
-## Observed evidence
+| Question | Evidence |
+| --- | --- |
+| Is the data consistent? | Removing the CSV source changed none of the health values in 455 cycles, 458 sleeps, and 430 workouts |
+| Does the model help? | Error 7.11 ms against 7.42 ms for a 7-day mean on later dates, and 7.06 against 7.39 on unseen people |
+| Is that more than noise? | Yes: gains of 0.30 ms [0.17, 0.45] and 0.33 ms [0.16, 0.50], resampling people |
+| Does the demo handle load? | About 80 to 100 requests per second and no errors with up to 40 simultaneous users, on a local container |
+| Are failures noticed? | A deliberate job failure sent an email about two minutes after it was recorded |
+| Is the code checked? | 120 Python and 9 frontend tests, lint, types, and a model release gate in CI |
 
-| Check | Result | Scope |
-| --- | --- | --- |
-| Automated tests | **118 Python and 9 frontend passed** | Fixtures and simulated clients; no real account |
-| Frontend build | Succeeded with Vite | Public code |
-| Two-source demo | UI and API views respond; 5 km, one run in the total | Synthetic data only |
-| Clean checkout smoke | Demo generation, frontend build, week detail, and both device views responded | Synthetic data in a temporary checkout |
-| First private WHOOP API snapshot | 452 cycles, 451 recoveries, 455 sleeps, 429 workouts | Aggregate counts only |
-| First scheduled WHOOP run, 20 December 2026 | One successful task; new active version, unchanged counts | Private cloud; no records or tokens published |
+## Three decisions
 
-## AI decision
+1. [One API source with versioned snapshots](docs/decisions/001-api-snapshots.md)
+2. [A small model with a fallback](docs/decisions/002-small-model-with-fallback.md)
+3. [A separate project for the public demo](docs/decisions/003-separate-public-demo.md)
 
-I compared a deterministic template with a variant that uses local Ollama to choose the editorial lead. Code still computes the numbers and renders the facts. Across **12 synthetic scenarios**, both variants reported **36/36 correct numerical facts**. The template chose the expected lead in **5/12** cases, the AI variant in **6/12**; median latency was **0.011 ms** and **273.8 ms**, respectively, in a local run. The template remains the default. The [offline benchmark](portfolio/index.html) and [per-case results](portfolio/benchmark.json) show examples, errors, and method.
+## What I learned
 
-## Open limitations
+### A small gain can still be the right result
 
-- One historical API workout was absent from the former CSV export and remains unclassified. It is kept as a distinct API record.
-- A WHOOP run is hidden on any day that also has a Garmin run, even if they were two different sessions.
-- Private access has been tested with the owner account and anonymous requests. A test using a second authenticated but unauthorized user is still missing.
-- A cold start can delay the private dashboard. The service scales to zero to avoid an idle instance; a request then reconstructs a local read model from Firestore. Request logs showed about 15 seconds for the first week-list response and under 0.1 seconds for a warm week detail. Actual cloud costs and an operational run while the Mac is off have not yet been recorded. The public demo does not depend on the cloud.
-- The AI comparison still needs a deterministic baseline that applies the same editorial rubric, in addition to the already measured fixed-order template.
+Sleep and activity were plausible signals for the forecast. They did not add anything reliable, so the served model uses HRV history only. It also does not foresee bad nights: on the largest drops, the error of the full model was still 24 ms.
 
-The public repository contains code and fixtures to reproduce the synthetic checks. Dates, counts, and personal cloud results are shown only in aggregate.
+### Missing is not zero
+
+An early version counted a week without WHOOP records as zero gym time. Another hid runs recorded only by WHOOP. Each error now has a test that fails if it returns.
+
+### Cold start
+
+The private service stops when idle. In two real cold starts, the container took about 4.7 s, and the first data request took 9.7 s and 13.9 s. One cause was a database commit for every row. A single transaction cut the build from 2.6 s to 1.6 s on a local machine. That does not explain the whole delay, so the service now logs the duration of each step. The improvement in the cloud is not measured yet.
+
+### Overlapping runs happen
+
+On the first day of the demo, two job runs overlapped. The storage check refused the second write, the retry succeeded, and the issued forecast stayed unchanged.
+
+## Load test
+
+Local container limited to one CPU and 512 MB, as deployed. Eight seconds per step, with the requests of a normal visit. The computer emulated the cloud processor type, so cloud figures will differ.
+
+| Simultaneous users | Requests per second | Median | 95th percentile | Errors |
+| --- | --- | --- | --- | --- |
+| 1 | 67 | 18 ms | 21 ms | 0 |
+| 5 | 100 | 47 ms | 90 ms | 0 |
+| 20 | 79 | 225 ms | 623 ms | 0 |
+| 40 | 79 | 439 ms | 1,320 ms | 0 |
+
+Reproduce it with `python infra/demo/load_test.py http://127.0.0.1:8000`. The script refuses addresses that are not local.
+
+## AI report experiment
+
+A template and a small local language model chose the headline of a weekly report in 12 synthetic cases. Both reported 36 of 36 numbers correctly. The template chose the expected headline in 5 cases and the language model in 6, with a median time of 0.011 ms against 273.8 ms. The template stayed the default. See the [benchmark](portfolio/index.html). It still needs a fairer rule-based comparison.
+
+## Limits
+
+- The dashboard has one user. Nothing here shows that it would work for many.
+- Demo errors describe generated data, not real accuracy.
+- The model was trained on Fitbit data. It may not transfer to WHOOP.
+- An alert is sent when a job fails or the scheduler reports an error. A trigger that silently never fires is not detected.
+- Access with a second, unauthorized Google account has not been tested.
+- Actual monthly cloud costs are not recorded yet.
+- One historical workout from the API is still unclassified.

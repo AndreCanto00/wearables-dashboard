@@ -9,6 +9,9 @@ flowchart LR
     FS --> WEB[FastAPI + React, private access]
     FIX[Synthetic API responses] --> DB[(Demo DuckDB)] --> API[Demo FastAPI + React]
     DB --> BM[Template benchmark / local Ollama]
+    LS[LifeSnaps public dataset] --> ML[Offline training] --> MF[Checked model file]
+    MF --> DJ[Daily demo job]
+    GEN[Generated history] --> DJ --> BK[(Demo bucket)] --> DW[Public demo website]
 ```
 
 ## Data model and invariants
@@ -29,6 +32,8 @@ flowchart LR
 | API and dashboard | `backend/api.py`, `frontend/src/` |
 | WHOOP API identity and snapshots | `backend/whoop_api_identity.py`, `backend/whoop_api_window.py`, `backend/whoop_api_snapshot.py` |
 | Cloud sync and private reads | `backend/cloud_sync_garmin.py`, `backend/cloud_sync_whoop.py`, `backend/cloud_rollback_whoop.py`, `backend/cloud_web.py` |
-| Demo and benchmark | `portfolio_demo/synthetic_dashboard.py`, `portfolio_demo/fixtures.py`, `portfolio_demo/reports.py` |
+| HRV model | `ml/`, `backend/forecast.py`, `backend/forecast_store.py`, `backend/forecast_job.py` |
+| Hosted demo | `portfolio_demo/hosted_data.py`, `portfolio_demo/hosted_job.py`, `portfolio_demo/hosted_web.py`, `infra/demo/` |
+| Local demo and benchmark | `portfolio_demo/synthetic_dashboard.py`, `portfolio_demo/fixtures.py`, `portfolio_demo/reports.py` |
 
-Cloud code is included to show implementation decisions and synthetic tests. Personal deployment and its Terraform configuration are excluded from this public copy. Run the [local demo](README.md#run-the-dashboard-without-an-account-or-credentials) for a reproducible path without external providers.
+Cloud code is included to show implementation decisions and synthetic tests. The Terraform for the public demo is in `infra/demo/`. Personal deployment and its Terraform configuration are excluded from this public copy. Run the [local demo](README.md#run-the-dashboard-without-an-account-or-credentials) for a reproducible path without external providers.

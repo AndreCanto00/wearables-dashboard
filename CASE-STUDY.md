@@ -22,7 +22,7 @@ I train with a Garmin watch and a WHOOP strap. I want to see how sleep and recov
 | Does the demo handle load? | About 80 to 100 requests per second and no errors with up to 40 simultaneous users, on a local container |
 | Does the assistant answer correctly? | 37 of 40 unseen questions, with no invented numbers. On my own 132 questions, an earlier version got all of them |
 | Are failures noticed? | A deliberate job failure sent an email about two minutes after it was recorded |
-| Is the code checked? | 165 Python and 9 frontend tests, lint, types, and a model release gate in CI |
+| Is the code checked? | 169 Python and 9 frontend tests, lint, types, and a model release gate in CI |
 
 ## Three decisions
 
@@ -42,7 +42,21 @@ An early version counted a week without WHOOP records as zero gym time. Another 
 
 ### Cold start
 
-The private service stops when idle. In two real cold starts, the container took about 4.7 s, and the first data request took 9.7 s and 13.9 s. One cause was a database commit for every row. A single transaction cut the build from 2.6 s to 1.6 s on a local machine. That does not explain the whole delay, so the service now logs the duration of each step. The improvement in the cloud is not measured yet.
+The private service stops when idle, and the next visit waited about 15 s. Durations logged during a real cold start showed where the time went:
+
+| Step | Time |
+| --- | --- |
+| Start the container | 4.8 s |
+| Load the Firestore library | 3.7 s |
+| Read the snapshots | 0.2 s |
+| Build the DuckDB file | 6.3 s |
+
+My first guess, slow data reads, was wrong. Two causes appeared:
+
+- **DuckDB searched for pandas twice for every value inserted.** The library is not in the image, so thousands of values meant thousands of failed searches. Each table now goes in as one JSON value. In a local container the build fell from 1.3 s to 0.05 s, with identical data.
+- **The base image has no compiled standard library.** Python compiled it again at every start. The image now contains compiled files, and loading the application fell from 0.73 s to 0.42 s locally.
+
+An early comparison suggested another fix, but it only measured a slow first run. Alternating both versions exposed the mistake. The effect in the cloud is not measured yet.
 
 ### Overlapping runs happen
 

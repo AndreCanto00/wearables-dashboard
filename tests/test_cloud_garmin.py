@@ -4,15 +4,14 @@ from datetime import date
 from pathlib import Path
 
 import pytest
+from test_garmin_sync import Client
 
-from backend.cloud_garmin import sync_cloud
 from backend.cloud_bootstrap_garmin import read_private_snapshot
+from backend.cloud_garmin import sync_cloud
 from backend.cloud_web import CloudReadModel
 from backend.snapshot_garmin import decode_rows, encode_rows
 from backend.storage import connect
 from backend.sync_garmin import decode_api_activity
-from test_garmin_sync import Client
-
 
 PAGES = json.loads((Path(__file__).parent / "fixtures/garmin_api_pages.json").read_text())
 

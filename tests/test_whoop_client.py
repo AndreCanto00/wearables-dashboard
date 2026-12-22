@@ -1,10 +1,10 @@
 from email.message import Message
 from io import BytesIO
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 
 import pytest
 
-from backend.whoop_client import USER_AGENT, collection, oauth_error_summary
+from backend.whoop_client import USER_AGENT, WhoopError, collection, oauth_error
 
 
 def test_oauth_error_diagnostic_does_not_expose_response_details():
@@ -14,10 +14,46 @@ def test_oauth_error_diagnostic_does_not_expose_response_details():
         "https://api.prod.whoop.com/oauth/oauth2/token", 403, "Forbidden", headers,
         BytesIO(b'{"error":"invalid_client","error_description":"private credential"}'),
     )
-    summary = oauth_error_summary(error)
+    failure = oauth_error(error)
+    summary = str(failure)
     assert "HTTP 403" in summary
     assert "invalid_client" in summary
     assert "private credential" not in summary
+    assert failure.category == "app_credentials"
+
+
+@pytest.mark.parametrize(("status", "body", "category"), [
+    (400, b'{"error":"invalid_grant"}', "authorization"),
+    (400, b"{}", "request"),
+    (429, b"{}", "rate_limit"),
+    (503, b"{}", "unavailable"),
+])
+def test_oauth_errors_have_distinct_categories(status, body, category):
+    headers = Message()
+    headers["Content-Type"] = "application/json"
+    assert oauth_error(HTTPError("https://example.test", status, "", headers, BytesIO(body))).category == category
+
+
+@pytest.mark.parametrize(("outcome", "category"), [
+    (HTTPError("https://example.test", 401, "", Message(), None), "authorization"),
+    (HTTPError("https://example.test", 429, "", Message(), None), "rate_limit"),
+    (HTTPError("https://example.test", 502, "", Message(), None), "unavailable"),
+    (URLError("private host detail"), "unavailable"),
+    (TimeoutError(), "unavailable"),
+    (BytesIO(b"<html>"), "invalid_response"),
+    (BytesIO(b"[]"), "invalid_response"),
+])
+def test_collection_errors_have_distinct_categories(monkeypatch, outcome, category):
+    def respond(request, timeout):
+        if isinstance(outcome, Exception):
+            raise outcome
+        return outcome
+
+    monkeypatch.setattr("backend.whoop_client.urllib.request.urlopen", respond)
+    with pytest.raises(WhoopError) as caught:
+        collection("synthetic-token", "cycles", "/developer/v2/cycle", "start", "end")
+    assert caught.value.category == category
+    assert "private" not in str(caught.value) and "synthetic-token" not in str(caught.value)
 
 
 @pytest.mark.parametrize("host", ["127.0.0.1", "::1"])

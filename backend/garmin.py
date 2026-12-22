@@ -65,10 +65,11 @@ def add_running_comparisons(connection, weeks, today):
     period = garmin_coverage(connection)
     if not weeks or not period:
         return weeks
+    first, last = period
     runs = running_records(connection, weeks[-1]["start"] - 4 * WEEK, weeks[0]["end"] + DAY)
     by_week = group_by_week(runs)
     for week in weeks:
-        week["metrics"]["run_km"] = weekly_running(week["start"], *period, today, by_week)
+        week["metrics"]["run_km"] = weekly_running(week["start"], first, last, today, by_week)
     return weeks
 
 
@@ -76,10 +77,11 @@ def add_running_detail(connection, week, today):
     period = garmin_coverage(connection)
     if not period:
         return week
+    first, last = period
     start = week["start"]
     runs = running_records(connection, start - 4 * WEEK, start + WEEK)
-    week["metrics"]["run_km"] = weekly_running(start, *period, today, group_by_week(runs))
-    week["garmin_coverage"] = {"from": period[0], "to": period[1]}
+    week["metrics"]["run_km"] = weekly_running(start, first, last, today, group_by_week(runs))
+    week["garmin_coverage"] = {"from": first, "to": last}
     for day in week["days"]:
         day["runs"] = [run for run in runs if run["day"] == day["date"]]
         if day["runs"]:

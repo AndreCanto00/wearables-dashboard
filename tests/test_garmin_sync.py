@@ -8,7 +8,6 @@ from backend.probe_garmin import compare_archive, fetch_recent
 from backend.storage import connect, initialize
 from backend.sync_garmin import sync_window
 
-
 PAGES = json.loads((Path(__file__).parent / "fixtures/garmin_api_pages.json").read_text())
 
 

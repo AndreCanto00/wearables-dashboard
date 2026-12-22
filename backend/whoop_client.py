@@ -5,6 +5,7 @@ No OAuth tokens or API payloads are written to disk or printed.
 
 import argparse
 import getpass
+import http.client
 import json
 import os
 import secrets
@@ -17,7 +18,6 @@ import urllib.request
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-
 
 PRIVATE_DIR = Path.home() / ".config/wearables-dashboard"
 CONFIG_PATH = PRIVATE_DIR / "whoop-oauth.json"
@@ -38,7 +38,26 @@ OAUTH_ERROR_CODES = {
 }
 
 
-def oauth_error_summary(error):
+class WhoopError(ValueError):
+    """A WHOOP failure with a category that is safe to log and display."""
+
+    def __init__(self, message, category):
+        super().__init__(message)
+        self.category = category
+
+
+def http_category(status):
+    if status in (401, 403):
+        return "authorization"
+    if status == 429:
+        return "rate_limit"
+    if status == 408 or status >= 500:
+        return "unavailable"
+    return "request"
+
+
+def oauth_error(error):
+    """Describe a failed token request without its response details."""
     media_type = error.headers.get("Content-Type", "").split(";", 1)[0].strip().lower()
     is_json = media_type == "application/json" or media_type.endswith("+json")
     content_type = media_type if is_json or media_type in {"text/html", "text/plain"} else "other"
@@ -51,7 +70,14 @@ def oauth_error_summary(error):
         except (ValueError, UnicodeDecodeError):
             pass
     detail = f", OAuth error {code}" if code else ""
-    return f"WHOOP HTTP {error.code} during OAuth token exchange (response {content_type}{detail})"
+    if code == "invalid_grant":
+        category = "authorization"
+    elif code in ("invalid_client", "unauthorized_client"):
+        category = "app_credentials"
+    else:
+        category = http_category(error.code)
+    return WhoopError(
+        f"WHOOP HTTP {error.code} during OAuth token exchange (response {content_type}{detail})", category)
 
 
 def setup():
@@ -149,7 +175,7 @@ def oauth_code(client_id, cert, key, *, scopes=SCOPES):
             raise ValueError(result["error"])
         return result["code"]
     finally:
-        for server, thread in zip(servers, threads):
+        for server, thread in zip(servers, threads, strict=False):
             server.shutdown()
             thread.join(timeout=3)
         for server in servers:
@@ -176,15 +202,21 @@ def collection(token, name, path, start, end, *, max_pages=10):
             with urllib.request.urlopen(request, timeout=20) as response:
                 page = json.load(response)
         except urllib.error.HTTPError as error:
-            raise ValueError(f"WHOOP HTTP {error.code} while reading {name}") from None
+            raise WhoopError(f"WHOOP HTTP {error.code} while reading {name}", http_category(error.code)) from None
+        except (OSError, http.client.HTTPException):
+            raise WhoopError(f"WHOOP connection failed while reading {name}", "unavailable") from None
+        except ValueError:
+            raise WhoopError(f"WHOOP returned invalid JSON for {name}", "invalid_response") from None
+        if not isinstance(page, dict):
+            raise WhoopError(f"WHOOP returned an unexpected page for {name}", "invalid_response")
         records.extend(page.get("records", []))
         next_token = page.get("next_token")
         if not next_token:
             return records
         if next_token in seen_tokens:
-            raise ValueError(f"{name} pagination: repeated cursor")
+            raise WhoopError(f"{name} pagination: repeated cursor", "invalid_response")
         seen_tokens.add(next_token)
-    raise ValueError(f"{name} pagination: exceeded the {max_pages}-page limit")
+    raise WhoopError(f"{name} pagination: exceeded the {max_pages}-page limit", "invalid_response")
 
 
 def main():

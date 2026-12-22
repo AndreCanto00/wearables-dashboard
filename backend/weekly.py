@@ -1,5 +1,5 @@
 from collections import defaultdict
-from datetime import date, datetime, timedelta
+from datetime import datetime, timedelta
 from statistics import median
 from zoneinfo import ZoneInfo
 
@@ -66,7 +66,7 @@ def full_week(start, first, last, today):
 def records(connection, query, params):
     cursor = connection.execute(query, params)
     fields = [column[0] for column in cursor.description]
-    return [dict(zip(fields, row)) for row in cursor.fetchall()]
+    return [dict(zip(fields, row, strict=True)) for row in cursor.fetchall()]
 
 
 def activity_key(value):

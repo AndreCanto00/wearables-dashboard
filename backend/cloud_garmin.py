@@ -18,7 +18,7 @@ def sync_cloud(client, store, *, end, overlap_days=7, window_days=30, fetch=fetc
     start = cursor - timedelta(days=overlap_days - 1)
     if start > end:
         start = end - timedelta(days=overlap_days)
-    batch = {}
+    batch: dict = {}
     windows = 0
     while start <= end:
         finish = min(end, start + timedelta(days=window_days - 1))

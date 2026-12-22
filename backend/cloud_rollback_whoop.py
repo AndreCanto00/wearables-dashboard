@@ -2,7 +2,8 @@
 
 import argparse
 
-from infra.gcp.guard import PROJECT, main as guard
+from infra.gcp.guard import PROJECT
+from infra.gcp.guard import main as guard
 
 from .cloud_whoop_api import FirestoreWhoopApiStore
 from .whoop_sync_lease import FirestoreWhoopLease

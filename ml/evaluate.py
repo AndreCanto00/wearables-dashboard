@@ -111,15 +111,15 @@ def difference_interval(result, name, reference=PRIMARY, repeats=2000):
     return {"difference": float(gain.mean()), "low": float(low), "high": float(high)}
 
 
-def summarize(result):
-    summary = {"nights": len(result), "people": int(result["id"].nunique()),
+def summarize(result, models=("ridge", "gradient boosting")):
+    summary: dict = {"nights": len(result), "people": int(result["id"].nunique()),
                "folds": int(result["fold"].nunique()), "methods": {}}
-    for name in (*BASELINES, *candidates()):
+    for name in (*BASELINES, *models):
         error = (result[name] - result["target"]).abs()
         entry = {"mae": float(error.mean()), "median_error": float(error.median())}
         if name != PRIMARY:
             entry["versus_7_day_mean"] = difference_interval(result, name)
-        if name in candidates():
+        if name in models:
             entry["interval_coverage"] = float((error <= result[f"{name} half width"]).mean())
             entry["interval_half_width"] = float(result[f"{name} half width"].mean())
         summary["methods"][name] = entry
@@ -133,7 +133,8 @@ def hrv_history_only(rows, folds):
     result = predictions(rows, folds, models=("ridge",))
     reduced = predictions(rows[["id", "date", "target", *hrv]], folds, models=("ridge",))
     result["HRV history only"] = reduced["ridge"]
-    return {"mae": float((reduced["ridge"] - reduced["target"]).abs().mean()),
+    served = summarize(reduced, models=("ridge",))["methods"]["ridge"]
+    return {**served,
             "full_ridge_versus_this": difference_interval(result, "ridge", "HRV history only")}
 
 

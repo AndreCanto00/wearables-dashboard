@@ -1,14 +1,14 @@
-from datetime import date
 import os
+from datetime import date
 from pathlib import Path
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.staticfiles import StaticFiles
 
+from .devices import device_records
 from .forecast_store import current
 from .garmin import add_running_comparisons, add_running_detail
-from .devices import device_records
 from .storage import connect, database_path
 from .weekly import current_day, monday, recent_comparison, weekly_report, weeks
 
@@ -73,11 +73,15 @@ if os.environ.get("WEARABLES_CLOUD") == "1":
         manifest = firestore.Client(project=cloud_project()).collection("wearables").document("manifest").get()
         if not manifest.exists:
             raise HTTPException(status_code=503, detail="Private data temporarily unavailable")
-        state = manifest.to_dict()
+        state = manifest.to_dict() or {}
         return {
             "garmin_status": state.get("garmin_status"),
             "garmin_last_attempt": state.get("garmin_last_attempt"),
             "garmin_last_success": state.get("garmin_last_success"),
+            "garmin_error_category": state.get("garmin_error_category"),
+            "whoop_status": state.get("whoop_api_status"),
+            "whoop_last_attempt": state.get("whoop_api_last_attempt"),
+            "whoop_error_category": state.get("whoop_api_error_category"),
             "whoop_api_last_success": state.get("whoop_api_candidate_last_success"),
         }
 

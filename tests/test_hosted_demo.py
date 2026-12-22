@@ -8,8 +8,8 @@ from types import SimpleNamespace
 import pytest
 
 from backend.storage import connect
-from portfolio_demo.bucket import BucketObject
 from portfolio_demo import hosted_data, hosted_job, hosted_web
+from portfolio_demo.bucket import BucketObject
 
 TODAY = date(2026, 4, 15)  # The window crosses the change to summer time.
 DAY = timedelta(days=1)

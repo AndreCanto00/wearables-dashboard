@@ -5,16 +5,15 @@ import random
 from datetime import datetime, timezone
 from pathlib import Path
 
-from backend.import_garmin import import_garmin
-from backend.storage import connect
-from backend.weekly import weekly_report
 from backend.forecast import DAY
 from backend.forecast_job import run as run_forecast
 from backend.garmin import add_running_detail
+from backend.import_garmin import import_garmin
 from backend.read_model import build_database
+from backend.storage import connect
+from backend.weekly import weekly_report
 
 from .fixtures import CASES, EVALUATION_DAY, FOCUS_WEEK, whoop_responses, whoop_state, workout
-
 
 OUTPUT = Path(".demo-dashboard")
 

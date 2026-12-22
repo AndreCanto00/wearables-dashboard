@@ -1,8 +1,9 @@
 """Build a WHOOP API candidate snapshot only after complete collection reads."""
 
-from .whoop_client import COLLECTIONS as API_PATHS, collection
 from .whoop_api_snapshot import encode_snapshot
 from .whoop_api_window import apply_complete_window
+from .whoop_client import COLLECTIONS as API_PATHS
+from .whoop_client import collection
 
 
 def sync_candidate(token, store, *, start_utc, end_utc, fetch=collection):

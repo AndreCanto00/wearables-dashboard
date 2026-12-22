@@ -24,7 +24,7 @@ def parse_travel(value):
 
     Instants rather than dates, because a travel day spans two time zones.
     """
-    periods = []
+    periods: list[tuple[datetime, datetime, ZoneInfo]] = []
     for item in json.loads(value) if value else []:
         first, last = _instant(item["from"]), _instant(item["to"])
         if last <= first or any(first < end and start < last for start, end, _ in periods):

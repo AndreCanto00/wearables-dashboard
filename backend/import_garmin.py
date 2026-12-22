@@ -49,7 +49,7 @@ def import_garmin(folder, target):
     paths = sorted(folder.rglob("*_summarizedActivities.json"))
     if not paths:
         raise ValueError("No *_summarizedActivities.json file found in the Garmin archive.")
-    batch = {}
+    batch: dict = {}
     for number, path in enumerate(paths, start=1):
         try:
             groups = json.loads(path.read_text(encoding="utf-8-sig"))

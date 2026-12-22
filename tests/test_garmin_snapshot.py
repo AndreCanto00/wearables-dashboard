@@ -3,9 +3,9 @@ import hashlib
 import json
 
 import pytest
+from test_garmin_sync import db_with_archive
 
 from backend.snapshot_garmin import export_snapshot
-from test_garmin_sync import db_with_archive
 
 
 def test_snapshot_is_minimal_deterministic_and_private(tmp_path):

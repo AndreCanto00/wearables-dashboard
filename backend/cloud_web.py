@@ -1,9 +1,11 @@
 """Private Cloud Run entry point backed by the active Firestore snapshots."""
 
 import hashlib
+import json
 import os
 import tempfile
 import threading
+import time
 from pathlib import Path
 
 from fastapi.responses import JSONResponse
@@ -37,6 +39,7 @@ class CloudReadModel:
             version = (identifier, state.get("garmin_cursor"), api_identifier)
             if version == self.active and self.path.is_file():
                 return
+            started = time.perf_counter()
             snapshot = self.client.collection("garmin_snapshots").document(identifier).get()
             if not snapshot.exists:
                 raise ValueError("Active Garmin snapshot is missing")
@@ -52,6 +55,7 @@ class CloudReadModel:
                     raise ValueError("Active WHOOP API snapshot is missing")
                 api_data = api.to_dict()
                 whoop_api_state = decode_snapshot(api_data.get("compressed"), api_data.get("sha256"))
+            fetched = time.perf_counter()
             self.path.parent.mkdir(parents=True, exist_ok=True)
             with tempfile.TemporaryDirectory(prefix=".wearables-", dir=self.path.parent) as folder:
                 temporary = Path(folder) / "read-model.duckdb"
@@ -62,6 +66,9 @@ class CloudReadModel:
                 os.replace(temporary, self.path)
                 os.environ["WEARABLES_DATABASE"] = str(self.path)
                 self.active = version
+            # Durations only: they show where a cold start spends its time.
+            print(json.dumps({"message": "read_model_ready", "fetch_seconds": round(fetched - started, 3),
+                              "build_seconds": round(time.perf_counter() - fetched, 3)}), flush=True)
 
 
 model = None
@@ -73,8 +80,11 @@ async def refresh_private_read_model(request, call_next):
     if request.url.path.startswith("/api/") and request.url.path != "/api/source-status":
         global model
         if model is None:
+            started = time.perf_counter()
             from google.cloud import firestore
             model = CloudReadModel(firestore.Client(project=os.environ["WEARABLES_GCP_PROJECT"]))
+            print(json.dumps({"message": "firestore_client_ready",
+                              "seconds": round(time.perf_counter() - started, 3)}), flush=True)
         try:
             model.refresh()
         except Exception:

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light" />
+    <title>Training assistant</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="page.css" />
+    <script src="page.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <span class="mark" aria-hidden="true">T</span><strong>Training assistant</strong>
+        <span id="status" role="status">Starting…</span>
+      </div>
+    </header>
+    <main>
+      <section class="intro">
+        <h1>Ask about training and recovery</h1>
+        <p>The model chooses which functions to call. Code computes every number and checks the answer before you see it.</p>
+        <p class="muted">All records are computer-generated. <span id="today"></span> Each question stands alone: the assistant does not remember the one before. <span id="paid"></span></p>
+      </section>
+      <section id="examples" aria-label="Example questions"></section>
+      <ol id="answers" aria-label="Questions and answers" aria-live="polite"></ol>
+    </main>
+    <form id="ask">
+      <div class="bar">
+        <label class="hidden" for="question">Your question</label>
+        <input id="question" autocomplete="off" required placeholder="For example: how was my sleep last week?" />
+        <button>Ask</button>
+      </div>
+    </form>
+  </body>
+</html>

@@ -33,6 +33,7 @@ flowchart LR
 | WHOOP API identity and snapshots | `backend/whoop_api_identity.py`, `backend/whoop_api_window.py`, `backend/whoop_api_snapshot.py` |
 | Cloud sync and private reads | `backend/cloud_sync_garmin.py`, `backend/cloud_sync_whoop.py`, `backend/cloud_rollback_whoop.py`, `backend/cloud_web.py` |
 | HRV model | `ml/`, `backend/forecast.py`, `backend/forecast_store.py`, `backend/forecast_job.py` |
+| Assistant (offline) | `assistant/` |
 | Hosted demo | `portfolio_demo/hosted_data.py`, `portfolio_demo/hosted_job.py`, `portfolio_demo/hosted_web.py`, `infra/demo/` |
 | Local demo and benchmark | `portfolio_demo/synthetic_dashboard.py`, `portfolio_demo/fixtures.py`, `portfolio_demo/reports.py` |
 

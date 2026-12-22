@@ -37,7 +37,7 @@ This second command writes to `.demo/`. The dashboard and tests work without Oll
 ```sh
 uv sync --locked --extra cloud --extra ml --group dev
 uv run --no-sync ruff check .
-uv run --no-sync mypy backend ml portfolio_demo infra
+uv run --no-sync mypy backend ml portfolio_demo infra assistant
 uv run --no-sync python -m pytest -q
 npm --prefix frontend ci
 npm --prefix frontend run lint
@@ -45,7 +45,7 @@ npm --prefix frontend test
 npm --prefix frontend run build
 ```
 
-The 120 Python and 9 frontend tests use fixtures and simulated clients. GitHub Actions runs these checks and generates the synthetic demo database; it has no secrets or access to personal accounts.
+The 151 Python and 9 frontend tests use fixtures and simulated clients. GitHub Actions runs these checks and generates the synthetic demo database; it has no secrets or access to personal accounts.
 A temporary clean checkout also passed demo generation, frontend build, week detail, and both device views.
 
 ## HRV model
@@ -59,6 +59,10 @@ uv run --locked python -m backend.forecast_job --db .demo-dashboard/dashboard.du
 ```
 
 The [live demo](https://wearables-demo-pajm64kjjq-ew.a.run.app) uses generated data only, and a daily job issues the next forecast. See [how it is hosted](infra/demo/README.md).
+
+## Training assistant
+
+[`assistant/`](assistant/README.md) lets a language model answer questions through five read-only functions, while code checks every number. It answered 132 of 132 synthetic test questions correctly, against 106 for fixed rules. It is evaluated offline and is not on the live demo.
 
 ## How it works
 

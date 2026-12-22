@@ -44,19 +44,22 @@ An early version counted a week without WHOOP records as zero gym time. Another 
 
 The private service stops when idle, and the next visit waited about 15 s. Durations logged during a real cold start showed where the time went:
 
-| Step | Time |
-| --- | --- |
-| Start the container | 4.8 s |
-| Load the Firestore library | 3.7 s |
-| Read the snapshots | 0.2 s |
-| Build the DuckDB file | 6.3 s |
+| Step | Before | After the fixes |
+| --- | --- | --- |
+| Start the container | 4.8 s | 4.0 s |
+| Load the Firestore library | 3.7 s | 2.5 s |
+| Read the snapshots | 0.2 s | 0.2 s |
+| Build the DuckDB file | 6.3 s | 0.5 s |
+| Whole wait, until the data arrived | about 15 s | about 8 s |
 
 My first guess, slow data reads, was wrong. Two causes appeared:
 
 - **DuckDB searched for pandas twice for every value inserted.** The library is not in the image, so thousands of values meant thousands of failed searches. Each table now goes in as one JSON value. In a local container the build fell from 1.3 s to 0.05 s, with identical data.
 - **The base image has no compiled standard library.** Python compiled it again at every start. The image now contains compiled files, and loading the application fell from 0.73 s to 0.42 s locally.
 
-An early comparison suggested another fix, but it only measured a slow first run. Alternating both versions exposed the mistake. The effect in the cloud is not measured yet.
+An early comparison suggested another fix, but it only measured a slow first run. Alternating both versions exposed the mistake.
+
+The last column is one real visit in the cloud after both fixes. The large drop in the build step is clear, but one visit cannot separate small differences from chance.
 
 ### Overlapping runs happen
 

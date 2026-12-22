@@ -12,5 +12,8 @@ RUN python -m pip install --require-hashes -r /tmp/requirements-cloud.txt
 COPY backend/ /app/backend/
 COPY frontend/dist/ /app/frontend/dist/
 
+# Compile once here: the base image has no compiled standard library, so each start would do it again.
+RUN python -m compileall -q --invalidation-mode unchecked-hash /usr/local/lib/python3.13 /app
+
 USER 65532:65532
 CMD ["python", "-m", "uvicorn", "backend.cloud_web:app", "--host", "0.0.0.0", "--port", "8080", "--workers", "1"]

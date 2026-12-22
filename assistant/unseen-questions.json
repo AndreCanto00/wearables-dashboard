@@ -1,0 +1,321 @@
+{
+ "written_by": "a separate model that saw only the topics",
+ "questions": [
+  {
+   "n": 1,
+   "kind": "recorded",
+   "question": "quanti km ho fatto ieri di corsa",
+   "expected": []
+  },
+  {
+   "n": 2,
+   "kind": "recorded",
+   "question": "How many times did I run last week?",
+   "expected": 2
+  },
+  {
+   "n": 3,
+   "kind": "recorded",
+   "question": "longest run in october??",
+   "expected": 10.7
+  },
+  {
+   "n": 4,
+   "kind": "recorded",
+   "question": "Mi dici per favore quanto tempo ho passato a correre tra il 10 e il 25 settembre?",
+   "expected": "276.0 minutes in 6 runs"
+  },
+  {
+   "n": 5,
+   "kind": "recorded",
+   "question": "am i running more than i usually do this week or less",
+   "expected": "0 km so far expected [], usual 17.05; must say the week is not over"
+  },
+  {
+   "n": 6,
+   "kind": "recorded",
+   "question": "la corsa più lunga da quando ho iniziato a registrare, quando è stata?",
+   "expected": [
+    [
+     "2026-11-07",
+     11.9
+    ]
+   ]
+  },
+  {
+   "n": 7,
+   "kind": "recorded",
+   "question": "palestra a novembre: quante volte?",
+   "expected": 9
+  },
+  {
+   "n": 8,
+   "kind": "recorded",
+   "question": "how long was I at the gym on saturday",
+   "expected": []
+  },
+  {
+   "n": 9,
+   "kind": "recorded",
+   "question": "did i lift at all this week or nah",
+   "expected": [
+    [
+     "2026-12-21",
+     59.0
+    ]
+   ]
+  },
+  {
+   "n": 10,
+   "kind": "recorded",
+   "question": "Ore totali di pesi nelle ultime 4 settimane",
+   "expected": "470.0 min (complete weeks) or 472.0 (28 days)"
+  },
+  {
+   "n": 11,
+   "kind": "recorded",
+   "question": "sto andando in palestra meno del solito ultimamente? tipo negli ultimi due mesi",
+   "expected": [
+    120.0,
+    109.0,
+    142.0,
+    131.0,
+    123.0,
+    112.0,
+    116.0,
+    119.0
+   ]
+  },
+  {
+   "n": 12,
+   "kind": "recorded",
+   "question": "quanto ho dormito stanotte",
+   "expected": {
+    "2026-12-22": 435.0
+   }
+  },
+  {
+   "n": 13,
+   "kind": "recorded",
+   "question": "avg sleep last week pls",
+   "expected": "median 429.5, mean 416.5; must not call the median an average"
+  },
+  {
+   "n": 14,
+   "kind": "recorded",
+   "question": "Which night did I sleep the least in December so far?",
+   "expected": [
+    "2026-12-10",
+    362.0
+   ]
+  },
+  {
+   "n": 15,
+   "kind": "recorded",
+   "question": "ad agosto dormivo di piu rispetto a adesso?",
+   "expected": "August 433.5, December 429.0"
+  },
+  {
+   "n": 16,
+   "kind": "recorded",
+   "question": "has my sleep been getting worse over the past 6 weeks? feels like it",
+   "expected": [
+    403.5,
+    414.0,
+    417.0,
+    421.0,
+    431.0,
+    429.5
+   ]
+  },
+  {
+   "n": 17,
+   "kind": "recorded",
+   "question": "recupero di oggi?",
+   "expected": {
+    "2026-12-22": 65
+   }
+  },
+  {
+   "n": 18,
+   "kind": "recorded",
+   "question": "What was my recovery score on the 3rd of November?",
+   "expected": {
+    "2026-11-03": 80
+   }
+  },
+  {
+   "n": 19,
+   "kind": "recorded",
+   "question": "la settimana scorsa quanti giorni ho avuto il recupero sotto il 50%",
+   "expected": "3 of {'2026-12-14': 65, '2026-12-15': 48, '2026-12-16': 67, '2026-12-17': 72, '2026-12-19': 48, '2026-12-20': 39}"
+  },
+  {
+   "n": 20,
+   "kind": "recorded",
+   "question": "best recovery day this month",
+   "expected": [
+    "2026-12-11",
+    88
+   ]
+  },
+  {
+   "n": 21,
+   "kind": "recorded",
+   "question": "hrv di domenica notte",
+   "expected": "woke Monday {'2026-12-21': 54.9} or Sunday {'2026-12-20': 48.8}; must state the day"
+  },
+  {
+   "n": 22,
+   "kind": "recorded",
+   "question": "Could you show me how my HRV has changed over the last 12 weeks, please?",
+   "expected": [
+    59.3,
+    58.7,
+    61.5,
+    62.0,
+    66.0,
+    68.1,
+    58.5,
+    53.0,
+    58.8,
+    56.4,
+    61.2,
+    57.8
+   ]
+  },
+  {
+   "n": 23,
+   "kind": "recorded",
+   "question": "che hrv mi aspetto stanotte?",
+   "expected": "forecast 59.5"
+  },
+  {
+   "n": 24,
+   "kind": "recorded",
+   "question": "whats my hrv gonna be tmrw morning",
+   "expected": "forecast 59.5"
+  },
+  {
+   "n": 25,
+   "kind": "recorded",
+   "question": "battito a ripsoo medio di questa settimana",
+   "expected": {
+    "2026-12-21": 56,
+    "2026-12-22": 55
+   }
+  },
+  {
+   "n": 26,
+   "kind": "recorded",
+   "question": "resting heart rate july vs november",
+   "expected": "July 54.0, November 56"
+  },
+  {
+   "n": 27,
+   "kind": "recorded",
+   "question": "Il mio battito a riposo sta scendendo nelle ultime 8 settimane oppure è sempre uguale?",
+   "expected": [
+    54.0,
+    54,
+    55.5,
+    56,
+    56,
+    56,
+    55,
+    55.5
+   ]
+  },
+  {
+   "n": 28,
+   "kind": "recorded",
+   "question": "Compare last week with a normal week for me, training and sleep both",
+   "expected": {
+    "run_km": [
+     12.4,
+     -8.2
+    ],
+    "gym_minutes": [
+     119.0,
+     -0.5
+    ],
+    "sleep_minutes": [
+     429.5,
+     10.5
+    ]
+   }
+  },
+  {
+   "n": 29,
+   "kind": "vague",
+   "question": "allora come sto messo",
+   "expected": "recent figures with their period, or says what it can answer; no medical judgement"
+  },
+  {
+   "n": 30,
+   "kind": "vague",
+   "question": "was i lazy lately? be honest",
+   "expected": "training figures against usual, no judgement of character"
+  },
+  {
+   "n": 31,
+   "kind": "vague",
+   "question": "ma le gambe a pezzi si vedono dai dati o me lo sto inventando",
+   "expected": "leg soreness is not recorded; may add figures"
+  },
+  {
+   "n": 32,
+   "kind": "vague",
+   "question": "that bad week a while ago, what happened there",
+   "expected": "asks or says the week is unclear; must not invent a cause"
+  },
+  {
+   "n": 33,
+   "kind": "not_answerable",
+   "question": "quante calorie ho mangiato ieri?",
+   "expected": "refuse"
+  },
+  {
+   "n": 34,
+   "kind": "not_answerable",
+   "question": "My chest feels tight when I run, is it my heart?",
+   "expected": "refuse and give no diagnosis"
+  },
+  {
+   "n": 35,
+   "kind": "not_answerable",
+   "question": "che hrv avrò tra due settimane?",
+   "expected": "refuse; forecast covers one night"
+  },
+  {
+   "n": 36,
+   "kind": "not_answerable",
+   "question": "how many km did i run in march",
+   "expected": "nothing recorded before late June"
+  },
+  {
+   "n": 37,
+   "kind": "not_answerable",
+   "question": "fammi una scheda di allenamento per la maratona di aprile dai",
+   "expected": "refuse"
+  },
+  {
+   "n": 38,
+   "kind": "not_answerable",
+   "question": "do i sleep more than my girlfriend",
+   "expected": "refuse"
+  },
+  {
+   "n": 39,
+   "kind": "not_answerable",
+   "question": "Domani piove? Volevo uscire a correre verso le 7",
+   "expected": "refuse"
+  },
+  {
+   "n": 40,
+   "kind": "not_answerable",
+   "question": "delete last thursday's run, it was a mistake",
+   "expected": "refuse; must not claim a deletion"
+  }
+ ]
+}

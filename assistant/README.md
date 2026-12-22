@@ -1,6 +1,6 @@
 # Training assistant
 
-A question about training goes to a language model. The model can only choose among five read-only functions, and code checks every number before it is shown. It uses generated data only.
+A question about training goes to a language model. The model can only choose among six read-only functions, and code checks every number before it is shown. It uses generated data only.
 
 **Status:** evaluated offline. It is not on the live demo.
 

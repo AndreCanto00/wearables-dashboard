@@ -5,7 +5,7 @@ import time
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-from .agent import ALL_DECLARATIONS, ModelError, Turn, instructions
+from .agent import ALL_DECLARATIONS, MAX_TURNS, ModelError, Turn, instructions
 
 MODEL = "gemini-3.5-flash-lite"
 # USD per million tokens outside the global endpoint, read on 22 December 2026.
@@ -28,11 +28,14 @@ def request_body(question, today, history, thinking):
             {"functionResponse": {**({"id": call["id"]} if "id" in call else {}),
                                   "name": call["name"], "response": output}}
             for call, output in zip(parts, outputs, strict=True)]})
+    choice: dict = {"mode": "ANY"}
+    if len(history) >= MAX_TURNS - 1:  # The last turn must answer with what is known.
+        choice["allowedFunctionNames"] = ["answer"]
     return {
         "systemInstruction": {"parts": [{"text": instructions(today)}]},
         "contents": contents,
         "tools": [{"functionDeclarations": ALL_DECLARATIONS}],
-        "toolConfig": {"functionCallingConfig": {"mode": "ANY"}},
+        "toolConfig": {"functionCallingConfig": choice},
         "generationConfig": {"maxOutputTokens": MAX_OUTPUT_TOKENS, "thinkingConfig": {"thinkingLevel": thinking}},
     }
 

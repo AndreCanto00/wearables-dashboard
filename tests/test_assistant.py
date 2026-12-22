@@ -69,7 +69,9 @@ def test_functions_reproduce_every_expected_value(items, tools):
     ("night", {"wake_day": None}), ("metric_trend", {"metric": "hrv", "weeks": 5000}),
     ("metric_trend", {"metric": "hrv", "weeks": True}), ("night", "2026-12-16"),
     ("activities", {"kind": "run", "first_day": "2026-12-10", "last_day": "2026-12-01"}),
-    ("activities", {"kind": "run", "first_day": "2020-01-01", "last_day": "2026-12-01"}),
+    ("period_summary", {"metric": "hrv", "first_day": "2026-12-01"}),
+    ("period_summary", {"metric": "hrv", "first_day": "2026-12-01", "last_day": "2026-12-05", "threshold": "5"}),
+    ("period_summary", {"metric": "hrv", "first_day": "2026-12-01", "last_day": "2026-12-05", "sql": "x"}),
     ("hrv_forecast", {"sql": "SELECT 1"}),
 ])
 def test_invalid_calls_return_an_error(tools, name, arguments):
@@ -158,6 +160,9 @@ def test_gemini_request_returns_model_parts_unchanged(tools):
     assert body["contents"][1] == content
     assert body["contents"][2]["parts"][0]["functionResponse"]["id"] == "1"
     assert body["toolConfig"]["functionCallingConfig"]["mode"] == "ANY"
+    assert "allowedFunctionNames" not in body["toolConfig"]["functionCallingConfig"]
+    last = gemini.request_body("HRV?", dataset.TODAY, [(turn, [{}])] * (agent.MAX_TURNS - 1), "LOW")
+    assert last["toolConfig"]["functionCallingConfig"]["allowedFunctionNames"] == ["answer"]
     assert "Tuesday" in body["systemInstruction"]["parts"][0]["text"]
     assert gemini.parse({}).calls == []
 
@@ -169,6 +174,40 @@ def test_trend_compares_the_recent_half_with_the_earlier_half(tools):
     assert result["change"] == pytest.approx(median(weeks[:4]) - median(weeks[4:]), abs=0.11)
     assert result["change"] < 0 and result["meaning"] == "total for the week"
     assert tools.call("metric_trend", {"metric": "sleep_minutes", "weeks": 3})["meaning"] == "median minutes per night"
+
+
+@pytest.mark.parametrize("metric", list(dataset.NAMES))
+def test_period_summary_matches_the_source_records(tools, metric):
+    records, first, last = dataset.Records(), dataset.date(2026, 12, 1), dataset.TODAY
+    if metric in ("run_km", "gym_minutes"):
+        days = dict(records.between(records.runs if metric == "run_km" else records.gym, first, last))
+    else:
+        days = {day: night[metric] for day, night in records.nights.items() if first <= day <= last}
+    limit = median(days.values())
+    result = tools.call("period_summary", {
+        "metric": metric, "first_day": str(first), "last_day": str(last), "threshold": limit})
+    assert result["days"] == len(days) and result["typical"] == pytest.approx(limit, abs=0.11)
+    assert result["days_below"] == sum(value < limit for value in days.values())
+    for name, pick in (("highest", max), ("lowest", min)):
+        wanted = pick(days.values())
+        assert result[name]["days"] == [str(day) for day in sorted(days) if days[day] == wanted]
+        assert result[name]["value"] == pytest.approx(wanted, abs=0.11)
+    if metric in ("run_km", "gym_minutes"):
+        assert result["total"] == pytest.approx(sum(days.values()), abs=0.11)
+
+
+def test_long_and_missing_periods(tools):
+    everything = tools.call("period_summary", {"metric": "run_km", "first_day": "2000-01-01", "last_day": "2100-01-01"})
+    assert everything["highest"]["value"] == round(max(km for _, km in dataset.Records().runs), 1)
+    assert everything["last_day"] == str(dataset.TODAY)
+    for name, extra in (("period_summary", {"metric": "hrv"}), ("activities", {"kind": "run"})):
+        assert "reason" in tools.call(name, {**extra, "first_day": "2026-03-01", "last_day": "2026-03-31"})
+
+
+def test_week_in_progress_is_not_compared_with_a_full_week(tools):
+    week = tools.call("weekly_metric", {"metric": "run_km", "day": str(dataset.TODAY)})
+    assert "usual" not in week and week["difference"] is None and "not over" in week["note"]
+    assert "note" not in tools.call("weekly_metric", {"metric": "run_km", "day": "2026-12-20"})
 
 
 def test_model_failure_gives_the_safe_message(tools):

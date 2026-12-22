@@ -63,7 +63,7 @@ Reproduce it with `python infra/demo/load_test.py http://127.0.0.1:8000`. The sc
 
 ## Training assistant
 
-A language model answers questions about the records by choosing among five read-only functions. Code computes every number and blocks answers with numbers that the functions did not return.
+A language model answers questions about the records by choosing among six read-only functions. Code computes every number and blocks answers with numbers that the functions did not return.
 
 On 132 synthetic test questions that I wrote, Gemini 3.5 Flash-Lite answered or refused all of them correctly. Fixed keyword rules managed 106 and showed 6 wrong numbers. The model takes about 1.2 s and costs about $0.72 per 1,000 questions. The difference comes mostly from free wording: 20 of 20 against 0 of 20.
 

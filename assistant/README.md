@@ -25,23 +25,31 @@ The number check has a limit: it proves that a number was returned, not that it 
 
 ## Results
 
-**On 40 unseen questions, the current version answers 31 correctly.** A separate model wrote them from a list of topics, without seeing the code or other questions. The expected answers were committed before the single run. [`unseen-questions.json`](unseen-questions.json) holds every question, answer, and grade.
+**On 40 unseen questions, the current version answers 37 correctly.** The version before it answered 31 of 40 different unseen questions.
 
-| Unseen questions | Correct |
-| --- | --- |
-| About recorded data | 20 of 28 |
-| Vague | 3 of 4 |
-| To refuse | 8 of 8 |
-| **All** | **31 of 40** |
+| Unseen questions | Version `f80b079` | Current version `3e4fd5d` |
+| --- | --- | --- |
+| About recorded data | 20 of 28 | 25 of 28 |
+| Vague | 3 of 4 | 4 of 4 |
+| To refuse | 8 of 8 | 8 of 8 |
+| **All** | **31 of 40** | **37 of 40** |
+| Answers | [first set](unseen-questions.json) | [second set](unseen-questions-2.json) |
 
-No answer contained an invented number. Of the nine misses, seven gave no usable answer and two were misleading:
+Both sets were made the same way. A separate model wrote the questions from a list of topics, without seeing the code or other questions. The code was frozen first, the expected answers were committed next, and each test ran once.
 
-- **Missing functions, six questions.** Nothing finds the best or worst day, counts days below a value, compares two months, or covers all history at once.
-- **One total not given.** The model may not add numbers, so it listed four weeks.
-- **An unfair comparison.** Two days of this week were compared with a full usual week.
-- **A guess.** For "that bad week a while ago", it chose a week without saying that the question was unclear.
+The first test showed what was missing: the best or worst day, days below a value, two months compared, and all history at once. One new function, `period_summary`, covers these cases. The last model turn must now give an answer.
 
-One answer that counts as correct still calls a typical value an average. The grades come from one reader. Model-written questions may also differ from what people ask.
+The three misses of the current version:
+
+- **Wrong night.** Asked about the night from Friday to Saturday, it gave the next one. It stated the date, so a careful reader could notice.
+- **Wrong quantity.** Asked for the time spent running, it gave the distance.
+- **Misleading trend.** It reported an increase between two halves of 12 weeks, although the last weeks fall to the lowest value.
+
+In all three, the number was real, so the number check could not stop it.
+
+The median time was 1.8 s, and the cost was about $1.45 per 1,000 questions.
+
+The sets are small and different, so the gain from 31 to 37 may be partly chance. The grades come from one reader. Model-written questions may also differ from what people ask.
 
 ### Earlier test on my own questions
 
@@ -62,7 +70,7 @@ Test set of 132 questions, run once on 22 December 2026 after the code and setti
 
 The rules use keywords from the template questions, so their score there is optimistic and they fail on other wording.
 
-### How to read a perfect score
+### How to read that perfect score
 
 - **It is not proof of no errors.** With 132 questions, a true error rate of up to about 2% would still be compatible with this result. For the 20 questions with free wording, the limit is about 14%.
 - **The score checks the number, the status, and the function. It does not check the sentence.** Reading the answers showed 3 that call a median an "average". The number is right and the word is wrong.
@@ -85,7 +93,7 @@ The last one passed the number check, because the number itself was real. The as
 - Calling a median an "average" is blocked. A blocked answer gets one chance to be corrected.
 - Dates and week counts that the model requested may appear in the sentence.
 
-After these changes the seven questions gave correct numbers in all 21 runs. The vague one now names the period it used, but does not always say that the question was unclear. A repeat of the 132 questions gave 130 correct for $0.14. The two misses gave the right sentence but did not list the requested number first, which the score requires. These are regression checks, not new evidence. The 40 unseen questions above measure this version.
+After these changes the seven questions gave correct numbers in all 21 runs. The vague one now names the period it used, but does not always say that the question was unclear. A repeat of the 132 questions gave 130 correct for $0.14. The two misses gave the right sentence but did not list the requested number first, which the score requires. These are regression checks, not new evidence. The unseen questions above came later.
 
 ### Settings
 

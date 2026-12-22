@@ -34,7 +34,7 @@ def test_refresh_error_does_not_expose_provider_body():
 def test_refresh_requires_rotated_token_and_scopes():
     def opener(request, timeout):
         return BytesIO(b'{"access_token":"access","expires_in":3600,"scope":"offline"}')
-    with pytest.raises(ValueError, match="incompleto"):
+    with pytest.raises(ValueError, match="Incomplete"):
         refresh_tokens("synthetic-client", "synthetic-secret", "old-refresh", opener=opener)
 
 

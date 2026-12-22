@@ -11,10 +11,9 @@ ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
 TAG = "wearables-whoop:local"
 JOB_MODULES = {
-    "cloud_sync_whoop.py", "cloud_whoop.py", "cloud_whoop_api.py",
-    "import_whoop.py", "probe_whoop.py", "storage.py", "sync_whoop_candidate.py",
+    "cloud_sync_whoop.py", "cloud_whoop_api.py", "sync_whoop_candidate.py",
     "whoop_api_identity.py", "whoop_api_normalize.py", "whoop_api_snapshot.py",
-    "whoop_api_window.py", "whoop_oauth_refresh.py", "whoop_sync_lease.py",
+    "whoop_api_window.py", "whoop_client.py", "whoop_oauth_refresh.py", "whoop_sync_lease.py",
     "whoop_token_store.py",
 }
 

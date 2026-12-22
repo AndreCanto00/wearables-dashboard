@@ -34,7 +34,7 @@ def get_week(start: date):
     if start != monday(start):
         raise HTTPException(status_code=422, detail="Select the Monday of the week.")
     if not database_path().is_file():
-        raise HTTPException(status_code=404, detail="Import WHOOP CSVs to get started.")
+        raise HTTPException(status_code=404, detail="No data has been synced yet.")
     with connect(read_only=True) as connection:
         today = current_day()
         choices = weeks(connection, today)["weeks"]
@@ -57,8 +57,6 @@ def get_device_records(
 
 
 if os.environ.get("WEARABLES_CLOUD") == "1":
-    from fastapi import File, Request, UploadFile
-
     @app.get("/api/source-status")
     def source_status():
         from google.cloud import firestore
@@ -71,48 +69,8 @@ if os.environ.get("WEARABLES_CLOUD") == "1":
             "garmin_status": state.get("garmin_status"),
             "garmin_last_attempt": state.get("garmin_last_attempt"),
             "garmin_last_success": state.get("garmin_last_success"),
-            "whoop_imported_at": state.get("whoop_imported_at"),
-            "whoop_source": "api" if state.get("whoop_api_active") else "csv",
             "whoop_api_last_success": state.get("whoop_api_candidate_last_success"),
         }
-
-    @app.post("/api/whoop/import")
-    async def upload_whoop(
-        request: Request,
-        physiological_cycles: UploadFile = File(...),
-        sleeps: UploadFile = File(...),
-        workouts: UploadFile = File(...),
-    ):
-        from tempfile import TemporaryDirectory
-
-        from google.cloud import firestore
-        from .cloud_whoop import FirestoreWhoopStore, encode_batch, parse_batch
-
-        origin = request.headers.get("origin")
-        host = request.headers.get("host")
-        if not host or origin != f"https://{host}":
-            raise HTTPException(status_code=403, detail="Request origin is not authorized")
-        length = request.headers.get("content-length", "0")
-        if not length.isdecimal() or int(length) > 16 * 1024 * 1024:
-            raise HTTPException(status_code=413, detail="WHOOP CSV files are too large")
-        uploads = {
-            "physiological_cycles.csv": physiological_cycles,
-            "sleeps.csv": sleeps,
-            "workouts.csv": workouts,
-        }
-        with TemporaryDirectory(prefix="whoop-import-") as temporary:
-            folder = Path(temporary)
-            for name, upload in uploads.items():
-                content = await upload.read(5 * 1024 * 1024 + 1)
-                if len(content) > 5 * 1024 * 1024:
-                    raise HTTPException(status_code=413, detail="WHOOP CSV file is too large")
-                (folder / name).write_bytes(content)
-            try:
-                batch = parse_batch(folder)
-                compressed, checksum = encode_batch(batch)
-            except (OSError, ValueError) as error:
-                raise HTTPException(status_code=422, detail=str(error)) from None
-        return FirestoreWhoopStore(firestore.Client(project=cloud_project())).publish(compressed, checksum)
 
 
 frontend = Path(__file__).resolve().parents[1] / "frontend/dist"

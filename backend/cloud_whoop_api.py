@@ -1,4 +1,8 @@
-"""Versioned WHOOP API candidate snapshots; no automatic dashboard cutover."""
+"""Versioned WHOOP API snapshots with atomic publication and one-step rollback.
+
+Manifest fields keep their original `whoop_api_candidate*` names so that
+existing deployments need no data migration.
+"""
 
 import uuid
 from datetime import datetime, timezone
@@ -44,61 +48,53 @@ class FirestoreWhoopApiStore:
             if not current.exists or current.to_dict().get("whoop_api_candidate_version", 0) != expected_version:
                 raise RuntimeError("Concurrent WHOOP API sync: version changed")
             previous = current.to_dict().get("whoop_api_candidate")
-            active = current.to_dict().get("whoop_api_active")
-            if active and active != previous:
-                raise RuntimeError("Active WHOOP API snapshot differs from the candidate")
             tx.set(reference, {"compressed": compressed, "sha256": checksum,
                                "schema_version": 2, "created_at": datetime.now(timezone.utc)})
             update = {"whoop_api_candidate": identifier,
                       "whoop_api_candidate_version": expected_version + 1,
                       "whoop_api_candidate_cursor": state["cursor_end_utc"],
-                      "whoop_api_candidate_last_success": datetime.now(timezone.utc)}
-            if active:
-                update["whoop_api_active"] = identifier
+                      "whoop_api_candidate_last_success": datetime.now(timezone.utc),
+                      "whoop_api_active": identifier,
+                      "whoop_api_previous": previous}
             tx.set(self.manifest, update, merge=True)
 
         commit(transaction)
         return {kind: len(rows) for kind, rows in state["records"].items()}
 
-    def activate_candidate(self, *, expected_version):
-        """Point the private dashboard at a validated, version-checked candidate."""
+    def rollback(self, *, expected_version):
+        """Serve the previous API snapshot and resume syncing from its cursor.
+
+        The version increases, so a sync that started earlier cannot publish.
+        """
         from google.cloud import firestore
 
-        version, state = self.read_candidate()
-        if version != expected_version or not state["records"]["cycles"]:
-            raise ValueError("WHOOP API candidate is missing or changed")
+        manifest = self.manifest.get()
+        previous = manifest.to_dict().get("whoop_api_previous") if manifest.exists else None
+        if not previous:
+            raise ValueError("No previous WHOOP API snapshot is available")
+        snapshot = self.snapshots.document(previous).get()
+        if not snapshot.exists:
+            raise ValueError("Previous WHOOP API snapshot is missing")
+        data = snapshot.to_dict()
+        state = decode_snapshot(data.get("compressed"), data.get("sha256"))
 
         @firestore.transactional
         def commit(tx):
-            current = self.manifest.get(transaction=tx)
-            if not current.exists:
-                raise ValueError("WHOOP manifest is missing")
-            data = current.to_dict()
-            if (data.get("whoop_api_candidate_version", 0) != expected_version
-                    or not data.get("whoop_api_candidate") or not data.get("whoop_active")):
-                raise RuntimeError("WHOOP API candidate changed or CSV is missing")
-            tx.set(self.manifest, {"whoop_api_active": data["whoop_api_candidate"],
-                                   "whoop_api_presentation_csv": data["whoop_active"],
-                                   "whoop_api_activated_at": datetime.now(timezone.utc)}, merge=True)
-
-        commit(self.client.transaction())
-
-    def rollback_active(self):
-        """Restore the CSV view while retaining API candidate data for review."""
-        from google.cloud import firestore
-
-        @firestore.transactional
-        def commit(tx):
-            current = self.manifest.get(transaction=tx)
-            if not current.exists or not current.to_dict().get("whoop_active"):
-                raise ValueError("WHOOP CSV snapshot is missing")
-            tx.set(self.manifest, {"whoop_api_active": None,
-                                   "whoop_api_presentation_csv": None}, merge=True)
+            current = self.manifest.get(transaction=tx).to_dict()
+            if (current.get("whoop_api_candidate_version", 0) != expected_version
+                    or current.get("whoop_api_previous") != previous):
+                raise RuntimeError("WHOOP API state changed during rollback")
+            tx.set(self.manifest, {"whoop_api_active": previous,
+                                   "whoop_api_candidate": previous,
+                                   "whoop_api_previous": None,
+                                   "whoop_api_candidate_version": expected_version + 1,
+                                   "whoop_api_candidate_cursor": state["cursor_end_utc"],
+                                   "whoop_api_rolled_back_at": datetime.now(timezone.utc)}, merge=True)
 
         commit(self.client.transaction())
 
     def purge_all(self, *, expected_version):
-        """Clear active and candidate API pointers before deleting API snapshots."""
+        """Clear every API pointer before deleting API snapshots."""
         from google.cloud import firestore
 
         @firestore.transactional
@@ -107,31 +103,8 @@ class FirestoreWhoopApiStore:
             if not current.exists or current.to_dict().get("whoop_api_candidate_version", 0) != expected_version:
                 raise RuntimeError("WHOOP API state changed during deletion")
             tx.set(self.manifest, {"whoop_api_active": None,
-                                   "whoop_api_presentation_csv": None,
+                                   "whoop_api_previous": None,
                                    "whoop_api_candidate": None,
-                                   "whoop_api_candidate_version": 0,
-                                   "whoop_api_candidate_cursor": None,
-                                   "whoop_api_candidate_last_success": None}, merge=True)
-
-        clear(self.client.transaction())
-        deleted = 0
-        for reference in self.snapshots.list_documents():
-            reference.delete()
-            deleted += 1
-        return deleted
-
-    def purge_candidate(self, *, expected_version):
-        """Clear the candidate pointer, then delete all API snapshot documents."""
-        from google.cloud import firestore
-
-        @firestore.transactional
-        def clear(tx):
-            current = self.manifest.get(transaction=tx)
-            if not current.exists or current.to_dict().get("whoop_api_candidate_version", 0) != expected_version:
-                raise RuntimeError("WHOOP API state changed during deletion")
-            if current.to_dict().get("whoop_api_active"):
-                raise RuntimeError("Active WHOOP API snapshot makes deletion unsafe")
-            tx.set(self.manifest, {"whoop_api_candidate": None,
                                    "whoop_api_candidate_version": 0,
                                    "whoop_api_candidate_cursor": None,
                                    "whoop_api_candidate_last_success": None}, merge=True)

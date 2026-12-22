@@ -116,7 +116,7 @@ def run(output, model, watts, price):
         },
         "method": {
             "repetitions_per_case": 1, "warmup_requests_excluded": 1,
-            "latency_scope": "report generation from prepared facts through validation and formatting; end-to-end loopback for AI; excludes CSV import and metrics SQL",
+            "latency_scope": "report generation from prepared facts through validation and formatting; end-to-end loopback for AI; excludes data import and metrics SQL",
             "energy_assumption_watts": watts, "energy_price_eur_per_kwh": price,
             "energy_scope": "estimate assumes constant power during measured report latency; excludes electricity measurement, warm-up, idle power, hardware and model download",
         },

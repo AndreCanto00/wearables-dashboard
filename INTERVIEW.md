@@ -2,7 +2,7 @@
 
 ## Two-minute story
 
-I built a private training dashboard that combines Garmin running with WHOOP workouts, sleep, and recovery. The problem was not drawing charts: it was making weekly numbers trustworthy across two providers. I started from local exports, reconciled WHOOP API v2 against the CSV history, and used stable API IDs so replay updates records without duplicating them. The public repository uses fictional data only, but exercises the same import, weekly metrics, and interface code.
+I built a private training dashboard that combines Garmin running with WHOOP workouts, sleep, and recovery. The problem was not drawing charts: it was making weekly numbers trustworthy across two providers. I started from local exports, reconciled WHOOP API v2 against that history, then removed the CSV path once the API-only view reproduced every health value. Stable API IDs let a replay update records without duplicating them. The public repository uses fictional data only, but exercises the same import, weekly metrics, and interface code.
 
 The dashboard shows six weekly trends and a day-by-day source view. Running totals come only from Garmin; other activity types come from WHOOP. Missing measurements remain missing. I also benchmarked a local LLM against a fixed template for choosing a report headline. Both rendered 36/36 numerical facts correctly in 12 synthetic cases; the AI chose the expected headline in 6/12 cases versus 5/12 for the template, while adding far more latency. I kept the template as the default.
 
@@ -19,7 +19,7 @@ The dashboard shows six weekly trends and a day-by-day source view. Running tota
 | Question | Evidence and answer |
 | --- | --- |
 | How do you avoid duplicates? | Garmin and WHOOP API IDs are the upsert keys. Snapshot and cursor publication are atomic; replay updates mutable fields. A duplicate fictional run across providers contributes once to running metrics. |
-| How do you handle time zones? | Keep UTC instants and record offsets. Historical CSV/API reconciliation identified one-hour differences linked to offsets, daylight-saving changes, and travel. No blanket one-hour correction is applied to new API data. |
+| How do you handle time zones? | Keep UTC instants and record offsets. Historical CSV/API reconciliation identified one-hour differences linked to offsets, daylight-saving changes, and travel. Display uses `Europe/Rome` with explicit travel periods, never a blanket one-hour correction. |
 | What does “no data” mean? | It stays distinct from a measured zero. The weekly view requires enough observations for a comparison; trend charts leave missing points blank. |
 | How is personal data protected? | The public demo and CI use synthetic fixtures. The private dashboard uses IAP, scoped service identities, and personal Firestore snapshots. No credentials or health records enter this repository. |
 | Did AI help? | On 12 declared synthetic cases, AI gained one expected headline over the fixed template, with much higher latency. This is insufficient to replace the deterministic default; a stronger deterministic editorial baseline is still planned. |

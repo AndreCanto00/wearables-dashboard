@@ -16,7 +16,7 @@ def test_cloud_project_requires_explicit_destination(monkeypatch):
     assert api.cloud_project() == "test-project"
 
 
-def test_source_status_and_upload_skip_read_model_refresh(monkeypatch):
+def test_source_status_skips_read_model_refresh(monkeypatch):
     calls = []
 
     class Model:
@@ -34,7 +34,10 @@ def test_source_status_and_upload_skip_read_model_refresh(monkeypatch):
         return await cloud_web.refresh_private_read_model(value, next_handler)
 
     assert asyncio.run(request("/api/source-status")) == "ok"
-    assert asyncio.run(request("/api/whoop/import")) == "ok"
     assert calls == []
     assert asyncio.run(request("/api/weeks")) == "ok"
     assert calls == ["refresh"]
+
+
+def test_whoop_upload_route_no_longer_exists():
+    assert not any("import" in getattr(route, "path", "") for route in api.app.routes)

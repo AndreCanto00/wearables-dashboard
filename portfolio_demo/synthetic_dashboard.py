@@ -1,17 +1,16 @@
 """Build a two-source dashboard database using invented records only."""
 
-import csv
 import json
 from datetime import datetime, timezone
 from pathlib import Path
 
 from backend.import_garmin import import_garmin
-from backend.import_whoop import FORMATS, import_whoop
 from backend.storage import connect
 from backend.weekly import weekly_report
 from backend.garmin import add_running_detail
+from backend.read_model import build_database
 
-from .fixtures import CASES, FOCUS_WEEK, EVALUATION_DAY, make_csvs
+from .fixtures import CASES, EVALUATION_DAY, FOCUS_WEEK, whoop_responses, whoop_state, workout
 
 
 OUTPUT = Path(".demo-dashboard")
@@ -19,30 +18,18 @@ OUTPUT = Path(".demo-dashboard")
 
 def build():
     if OUTPUT.exists() and not (OUTPUT / ".synthetic-only").is_file():
-        raise RuntimeError("Output esistente senza marker sintetico; scegli una cartella libera")
+        raise RuntimeError("Output exists without the synthetic marker; choose an empty folder")
     OUTPUT.mkdir(exist_ok=True)
     (OUTPUT / ".synthetic-only").write_text("Generated exclusively from portfolio_demo fixtures.\n")
     database = OUTPUT / "dashboard.duckdb"
     if database.exists():
         database.unlink()
 
-    csv_folder = OUTPUT / "whoop-csv"
     case = next(case for case in CASES if case.name == "more-gym")
-    make_csvs(case, csv_folder)
-    workout_file = csv_folder / FORMATS["workouts"][0]
-    fields = [name for name, _, _ in FORMATS["workouts"][2]]
-    with workout_file.open("a", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=fields)
-        writer.writerow({
-            "Cycle start time": "2026-02-02 07:00:00",
-            "Cycle timezone": "UTC+01:00",
-            "Workout start time": "2026-02-02 07:00:00",
-            "Workout end time": "2026-02-02 07:30:00",
-            "Activity name": "Running",
-            "Duration (min)": 30,
-            "Activity Strain": 9,
-        })
-    import_whoop(csv_folder, database)
+    raw = whoop_responses(case)
+    raw["workouts"].append(workout(
+        "run-both-devices", "cycle-2026-02-02", datetime(2026, 2, 2, 7), 30, "running"))
+    build_database(database, [], whoop_state(raw))
 
     garmin_folder = OUTPUT / "garmin-export"
     garmin_folder.mkdir(exist_ok=True)
@@ -68,8 +55,8 @@ def build():
         assert report["metrics"]["run_km"]["value"] == 5
         assert report["metrics"]["run_km"]["samples"] == 1
         assert db.execute("SELECT count(*) FROM garmin_activities").fetchone()[0] == 1
-        assert db.execute("SELECT count(*) FROM whoop_workouts WHERE activity = 'Running'").fetchone()[0] == 1
-    print(f"Dashboard sintetica pronta: {database}")
+        assert db.execute("SELECT count(*) FROM whoop_workouts WHERE activity = 'running'").fetchone()[0] == 1
+    print(f"Synthetic dashboard ready: {database}")
     print("A 5 km run appears in both sources: 5 km and one run in the weekly total.")
 
 

@@ -230,7 +230,7 @@ function MetricCard({ definition, metric }) {
   );
 }
 
-function Workout({ workout }) {
+function Workout({ workout, note }) {
   const name = activityLabel(workout.activity);
   return (
     <details className="workout">
@@ -242,6 +242,7 @@ function Workout({ workout }) {
         <p>At {workout.starts_at.slice(11, 16)}
           {workout.strain === null ? "" : ` · Strain ${numberFormat.format(workout.strain)}`}
         </p>
+        {note && <p>{note}</p>}
         {workout.following_sleep && (
           <p>Following sleep · {dateFormat(shortDate, workout.following_sleep.day)}
             {workout.following_sleep.asleep_minutes === null ? "" : ` · ${duration(workout.following_sleep.asleep_minutes)}`}
@@ -302,7 +303,7 @@ function Timeline({ days, showRuns }) {
     <section className="timeline" aria-labelledby="timeline-title">
       <div className="timeline-heading">
         <div><span className="eyebrow">Activity / 03</span><h2 id="timeline-title">Day by day</h2></div>
-        <p>WHOOP activities excluding runs. Sleep is shown on the day you wake up.</p>
+        <p>WHOOP runs appear only on days without a Garmin run. Sleep is shown on the day you wake up.</p>
       </div>
       <table className={showRuns ? "with-runs" : undefined}>
         <thead><tr><th>Day</th>{showRuns && <th>Garmin run</th>}<th>WHOOP activities</th><th>Sleep</th><th>Recovery</th></tr></thead>
@@ -318,9 +319,14 @@ function Timeline({ days, showRuns }) {
                   : <span className="empty-cell">—</span>}
               </td>}
               <td data-label="WHOOP activities">
-                {day.workouts.length ? day.workouts.map((workout, index) => (
+                {day.workouts.map((workout, index) => (
                   <Workout key={`${workout.starts_at}-${index}`} workout={workout} />
-                )) : <span className="empty-cell">—</span>}
+                ))}
+                {day.whoop_runs.map((run, index) => (
+                  <Workout key={`run-${run.starts_at}-${index}`} workout={run}
+                    note="Recorded by WHOOP only. Not included in Garmin distance." />
+                ))}
+                {!day.workouts.length && !day.whoop_runs.length && <span className="empty-cell">—</span>}
               </td>
               <td data-label="Sleep"><SleepCell nights={day.nights} /></td>
               <td data-label="Recovery"><RecoveryCell nights={day.nights} /></td>
@@ -396,7 +402,7 @@ function WeekView() {
       </section>
       {listError && <p className="notice" role="alert">{listError}</p>}
       {!listError && !choices && <p className="notice" role="status">Loading…</p>}
-      {choices?.length === 0 && <p className="notice">Import WHOOP data to view your first week.</p>}
+      {choices?.length === 0 && <p className="notice">No WHOOP data yet. The first week appears after a sync.</p>}
       {index >= 0 && (
         <section id="week-detail" className="week-detail" aria-labelledby="detail-title">
           <div className="summary-heading">

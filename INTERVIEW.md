@@ -28,7 +28,7 @@ I then trained a next-night HRV model on a public research dataset and tested it
 | Why serve such a small gain? | To show the whole path from evaluation to monitoring. The model card states that the gain is about 4% and that bad nights are not foreseen. The 7-day mean would be a defensible choice, and it remains the fallback. |
 | How do you know there is no leakage? | Features use earlier days only. A test changes all later values and checks that the features stay identical. People and dates are also kept apart between training and test. |
 | How good is the assistant? | On my own 132 questions it was perfect, so I did not trust the test. Seven questions from a user exposed three failures. After fixing them, I ran 40 unseen questions once and got 31. The misses showed a missing function. I added it and got 37 on 40 other unseen questions. The sets are small, so part of the gain may be chance. The remaining risk is a real number for the wrong question, which my number check cannot see. |
-| What would you improve next? | Measure the cold-start change in the cloud, link weekly values to exact source records, add focused boundary tests, and record actual cloud cost and a Mac-off scheduled run. |
+| What would you improve next? | Link weekly values to exact source records, add focused boundary tests, and record actual cloud cost and a Mac-off scheduled run. |
 
 ## Before the interview
 

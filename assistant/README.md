@@ -9,7 +9,7 @@ A question about training goes to a language model. The model can only choose am
 1. The model receives the question, today's date, and the function descriptions. It receives no records.
 2. It calls functions such as `weekly_metric` or `night`. Code checks the arguments and computes the result with the dashboard's own metrics.
 3. It ends with `answer`: a status, a sentence, and the numbers copied from the results.
-4. Code rejects the answer if a number in it does not appear in the results. The visitor then sees a fixed message.
+4. Code rejects the answer if a number in it does not appear in the results. The model may correct it once. After that, the visitor sees a fixed message.
 
 One question allows at most 300 characters, 4 model turns, and 6 function calls.
 
@@ -43,8 +43,27 @@ The rules use keywords from the template questions, so their score there is opti
 ### How to read a perfect score
 
 - **It is not proof of no errors.** With 132 questions, a true error rate of up to about 2% would still be compatible with this result. For the 20 questions with free wording, the limit is about 14%.
-- **The score checks the number, the status, and the function. It does not check the sentence.** Reading the answers showed 3 that call a median an "average". The number is right and the word is wrong. This is not fixed yet, because changing the instructions requires new test questions.
+- **The score checks the number, the status, and the function. It does not check the sentence.** Reading the answers showed 3 that call a median an "average". The number is right and the word is wrong.
 - **The test is easier than real use.** One author wrote everything, had seen the test questions, and used clean generated data.
+
+### Seven real questions found more
+
+A user then wrote seven questions in Italian. Each ran three times on the tested version, with the expected answer fixed first. Four were fine. Three failed every time:
+
+| Question | Problem |
+| --- | --- |
+| "Are you increasing your weekly running volume over the last 2 months?" | A correct answer was blocked |
+| "Do you recover well, or are you often tired in the morning?" | It gave recovery scores without saying that tiredness is not recorded |
+| "How much do you sleep on average in the last few hours?" | It reported about 430 minutes of sleep per week. That is the value per night |
+
+The last one passed the number check, because the number itself was real. The assistant now differs from the tested version:
+
+- Function results state what each number means, such as "median minutes per night".
+- Trends include a computed change between the earlier and the recent half.
+- Calling a median an "average" is blocked. A blocked answer gets one chance to be corrected.
+- Dates and week counts that the model requested may appear in the sentence.
+
+After these changes the seven questions gave correct numbers in all 21 runs. The vague one now names the period it used, but does not always say that the question was unclear. A repeat of the 132 questions gave 130 correct for $0.14. The two misses gave the right sentence but did not list the requested number first, which the score requires. These are regression checks, not new evidence: new questions are needed to measure this version.
 
 ### Settings
 

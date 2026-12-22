@@ -5,12 +5,16 @@ so a model can neither write data nor reach anything beyond these functions.
 """
 
 from datetime import date
+from statistics import median
 
 from backend.forecast_store import current
 from backend.garmin import add_running_detail, running_records
 from backend.weekly import DAY, activity_records, is_gym_activity, monday, weekly_report, weeks
 
 UNITS = {"run_km": "km", "gym_minutes": "min", "sleep_minutes": "min", "recovery": "%", "hrv": "ms", "resting_hr": "bpm"}
+MEANING = {"run_km": "total for the week", "gym_minutes": "total for the week",
+           "sleep_minutes": "median minutes per night", "recovery": "median of the daily scores",
+           "hrv": "median of the nights", "resting_hr": "median of the nights"}
 MAX_WEEKS = 12
 MAX_DAYS = 100
 
@@ -29,7 +33,8 @@ DECLARATIONS = [
     declaration("weekly_metric", "One metric for one Monday-to-Sunday week: total or median, the usual value from the "
                 "previous four weeks, and the difference from it.",
                 metric=METRIC, day={**DAY_ARGUMENT, "description": "Any day of the week, as YYYY-MM-DD"}),
-    declaration("metric_trend", "One metric over the most recent complete weeks, with the highest and lowest week.",
+    declaration("metric_trend", "One metric over the most recent complete weeks, with the highest and lowest week "
+                "and the change from the earlier half to the recent half. Use it for questions about increases or decreases.",
                 metric=METRIC, weeks={"type": "integer", "description": f"Number of complete weeks, 2 to {MAX_WEEKS}"}),
     declaration("activities", "Runs or strength sessions between two days, both included: count, totals, and the longest.",
                 kind={"type": "string", "enum": ["run", "gym"]}, first_day=DAY_ARGUMENT, last_day=DAY_ARGUMENT),
@@ -95,17 +100,23 @@ class MetricTools:
         if start not in {week["start"] for week in self.weeks}:
             return {"metric": metric, "unit": unit, "value": None, "reason": "outside the recorded weeks",
                     "first_week": str(self.weeks[-1]["start"]), "last_week": str(self.weeks[0]["start"])}
-        return {"metric": metric, "unit": unit, **self._row(self._week(start), metric)}
+        return {"metric": metric, "unit": unit, "meaning": MEANING[metric], **self._row(self._week(start), metric)}
 
     def metric_trend(self, metric, weeks):
         unit = self._metric(metric)
         if type(weeks) is not int or not 2 <= weeks <= MAX_WEEKS:
             raise ToolError(f"weeks must be a whole number from 2 to {MAX_WEEKS}")
         complete = [week["start"] for week in self.weeks if week["complete"]][:weeks]
-        rows = [{key: row[key] for key in ("week_start", "value")}
+        rows = [{key: row[key] for key in ("week_start", "week_end", "value")}
                 for row in (self._row(self._week(start), metric) for start in complete)]
         known = [row for row in rows if row["value"] is not None]
-        return {"metric": metric, "unit": unit, "weeks": rows,
+        half = len(rows) // 2  # Newest first; a middle week belongs to neither half.
+        recent, earlier = ([row["value"] for row in part if row["value"] is not None]
+                           for part in (rows[:half], rows[len(rows) - half:]))
+        change = median(recent) - median(earlier) if recent and earlier else None
+        return {"metric": metric, "unit": unit, "meaning": MEANING[metric], "weeks": rows,
+                "typical_recent_half": rounded(median(recent)) if recent else None,
+                "typical_earlier_half": rounded(median(earlier)) if earlier else None, "change": rounded(change),
                 "highest": max(known, key=lambda row: row["value"], default=None),
                 "lowest": min(known, key=lambda row: row["value"], default=None)}
 

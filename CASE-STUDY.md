@@ -22,7 +22,7 @@ I train with a Garmin watch and a WHOOP strap. I want to see how sleep and recov
 | Does the demo handle load? | About 80 to 100 requests per second and no errors with up to 40 simultaneous users, on a local container |
 | Does the assistant answer correctly? | 132 of 132 synthetic test questions, against 106 for fixed rules |
 | Are failures noticed? | A deliberate job failure sent an email about two minutes after it was recorded |
-| Is the code checked? | 151 Python and 9 frontend tests, lint, types, and a model release gate in CI |
+| Is the code checked? | 155 Python and 9 frontend tests, lint, types, and a model release gate in CI |
 
 ## Three decisions
 
@@ -67,7 +67,7 @@ A language model answers questions about the records by choosing among five read
 
 On 132 synthetic test questions, Gemini 3.5 Flash-Lite answered or refused all of them correctly. Fixed keyword rules managed 106 and showed 6 wrong numbers. The model takes about 1.2 s and costs about $0.72 per 1,000 questions. The difference comes mostly from free wording: 20 of 20 against 0 of 20.
 
-The score misses wording errors: some answers call a median an "average". The [assistant page](assistant/README.md) explains the method and its limits. An [earlier experiment](portfolio/index.html) used a local model to choose report headlines; a fixed template stayed the default there.
+The score misses errors of meaning. Seven questions from a user exposed three failures that my 132 had not, including a value per night reported as a value per week. These are fixed, but the new version still needs new test questions. The [assistant page](assistant/README.md) explains the method and its limits. An [earlier experiment](portfolio/index.html) used a local model to choose report headlines; a fixed template stayed the default there.
 
 ## Limits
 

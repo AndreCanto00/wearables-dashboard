@@ -1,7 +1,7 @@
 """Issue the next-night HRV forecast for the synthetic demo database.
 
-The job refuses any database without the synthetic marker. Personal WHOOP data
-must not reach the model unless the published privacy policy changes first.
+The job refuses any database without the synthetic marker, so personal data
+cannot enter the public demo. The private dashboard calculates its own forecasts.
 """
 
 import argparse

@@ -1,3 +1,4 @@
+import json
 import os
 from pathlib import Path
 
@@ -63,3 +64,17 @@ def initialize(connection):
 
 def connect(path=None, *, read_only=False):
     return duckdb.connect(str(path or database_path()), read_only=read_only)
+
+
+def insert(database, table, rows):
+    """Insert all rows through one JSON parameter.
+
+    DuckDB looks for pandas twice for every bound value. It is not installed in
+    the cloud image, so thousands of values meant thousands of failed searches.
+    """
+    if rows:
+        columns = ", ".join(f"item->>{index}" for index in range(len(rows[0])))
+        database.execute(
+            f"INSERT INTO {table} SELECT {columns} FROM (SELECT unnest(?::JSON[]) AS item)",
+            [json.dumps(rows, default=str, allow_nan=False)],
+        )

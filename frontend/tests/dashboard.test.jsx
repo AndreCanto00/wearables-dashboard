@@ -34,6 +34,15 @@ test("a model forecast shows its range, last night used and limits", () => {
   expect(screen.getByText(/not medical advice/)).toBeTruthy();
 });
 
+test("the private dashboard says that past forecasts are recalculated", () => {
+  const { unmount } = render(<Forecast forecast={issued} />);
+  expect(screen.queryByText(/are recalculated/)).toBeNull();
+  unmount();
+  vi.stubEnv("VITE_CLOUD", "1");
+  render(<Forecast forecast={issued} />);
+  expect(screen.getByText(/are recalculated/)).toBeTruthy();
+});
+
 test("a fallback explains itself and is not presented as a model forecast", () => {
   render(<Forecast forecast={{ ...issued, method: "baseline", reason: "invalid_model", low: null, high: null,
     monitoring: { errors: null, warnings: ["missing_nights"] } }} />);

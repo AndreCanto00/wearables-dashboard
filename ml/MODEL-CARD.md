@@ -44,12 +44,13 @@ Ranges built to contain 80% of nights contained 82% on later dates and 80% on un
 - **Monitoring:** missing nights, a shift from the person's own earlier level, recent errors, and how often the range contains the measured value.
 - **Release gate:** CI fails if the served file does not match the published evaluation, if its gain is within noise, or if its 80% range covers less than 75% or more than 87% of nights. CI checks the committed results and does not retrain.
 - **Thresholds** are engineering choices. They were not tuned on data.
-- **Synthetic data only:** the forecast job refuses a database without the synthetic marker. Demo errors describe generated data and say nothing about real accuracy.
+- **Two uses:** the public demo stores each forecast before the night is known. The private dashboard recalculates recent forecasts from earlier nights at start-up.
+- **Synthetic data in the demo:** the forecast job refuses a database without the synthetic marker. Demo errors describe generated data and say nothing about real accuracy.
 
 ## Limits
 
 - This is not medical advice, and associations here are not causes.
-- The study is small and measured by one device. Results may not transfer to WHOOP, whose HRV method and Recovery score differ. No WHOOP or Garmin data was used.
+- The study is small and measured by one device. Results may not transfer to WHOOP, whose HRV method and Recovery score differ. No WHOOP or Garmin data was used for training or for the results above. The private dashboard shows how the model does for its owner, and those numbers stay private.
 - HRV is missing on many nights, and probably not at random.
 
 ## Reproduce

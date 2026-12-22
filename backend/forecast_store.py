@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 from statistics import fmean, stdev
 
 from .forecast import DAY, forecast
+from .storage import insert
 from .weekly import records
 
 SCORED_WINDOW = 28
@@ -11,6 +12,7 @@ MIN_SCORED = 14
 ERROR_TOLERANCE = 1.10
 RECENT_DAYS = 14
 HISTORY_DAYS = 28
+REPLAY_DAYS = HISTORY_DAYS + SCORED_WINDOW
 MIN_RECENT_COVERAGE = 0.7
 LEVEL_SHIFT_SD = 1.5
 MIN_INTERVAL_COVERAGE = 0.6
@@ -81,12 +83,35 @@ def issue(connection, target, load, *, now=None):
         return None
     paused = underperforms(errors(scored(connection, target)))
     result = forecast(hrv_history(connection, target), target, load, recent_error=paused)
-    row = {**result, "issued_at": now or datetime.now(timezone.utc)}
-    connection.execute(
-        f"INSERT INTO hrv_forecasts ({', '.join(COLUMNS)}) VALUES ({', '.join('?' for _ in COLUMNS)})",
-        [row[name] for name in COLUMNS],
-    )
+    save(connection, [result], now)
     return result
+
+
+def save(connection, results, now=None):
+    issued_at = now or datetime.now(timezone.utc)
+    insert(connection, f"hrv_forecasts ({', '.join(COLUMNS)})",
+           [[{**row, "issued_at": issued_at}[name] for name in COLUMNS] for row in results])
+
+
+def replay(connection, load):
+    """Fill an empty table with the next forecast and the recalculated recent ones.
+
+    The private read model is rebuilt from a snapshot and keeps no issued
+    forecasts. Each night uses only earlier nights, but with the values known
+    today, so later provider corrections are included.
+    """
+    history = hrv_history(connection)
+    if not history:
+        return
+    initialize(connection)
+    target = max(history) + DAY
+    results: list[dict] = []
+    for offset in range(REPLAY_DAYS, -1, -1):
+        night = target - offset * DAY
+        known = [{**row, "actual": history[row["target_date"]]} for row in results
+                 if row["model_value"] is not None and row["target_date"] in history]
+        results.append(forecast(history, night, load, recent_error=underperforms(errors(known[-SCORED_WINDOW:]))))
+    save(connection, results)
 
 
 def monitor(connection, target):

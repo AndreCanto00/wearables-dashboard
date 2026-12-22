@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
 TAG = "wearables-web:local"
 WEB_MODULES = {
-    "api.py", "cloud_web.py", "devices.py", "forecast.py", "forecast_store.py", "garmin.py", "read_model.py",
+    "api.py", "cloud_web.py", "devices.py", "forecast.py", "forecast_store.py", "garmin.py", "models/hrv_ridge.json", "read_model.py",
     "snapshot_garmin.py", "storage.py", "weekly.py", "whoop_api_identity.py",
     "whoop_api_projection.py", "whoop_api_snapshot.py",
 }
@@ -37,7 +37,7 @@ def main():
         subprocess.run(["npm", "run", "build"], cwd=frontend, env=environment, check=True)
 
         context = build / "context"
-        (context / "backend").mkdir(parents=True)
+        (context / "backend/models").mkdir(parents=True)
         for name in sorted(WEB_MODULES):
             shutil.copyfile(ROOT / "backend" / name, context / "backend" / name)
         shutil.copytree(frontend / "dist", context / "frontend/dist")

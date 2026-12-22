@@ -3,7 +3,7 @@ from datetime import date, datetime, timedelta, timezone
 import duckdb
 import pytest
 
-from backend.read_model import insert
+from backend.storage import insert
 
 COLUMNS = "id BIGINT PRIMARY KEY, value DOUBLE, name VARCHAR, nap BOOLEAN, starts_at TIMESTAMP, starts_at_utc TIMESTAMPTZ, day DATE"
 

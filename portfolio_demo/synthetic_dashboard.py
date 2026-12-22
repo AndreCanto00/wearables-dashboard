@@ -1,12 +1,15 @@
 """Build a two-source dashboard database using invented records only."""
 
 import json
+import random
 from datetime import datetime, timezone
 from pathlib import Path
 
 from backend.import_garmin import import_garmin
 from backend.storage import connect
 from backend.weekly import weekly_report
+from backend.forecast import DAY
+from backend.forecast_job import run as run_forecast
 from backend.garmin import add_running_detail
 from backend.read_model import build_database
 
@@ -14,6 +17,22 @@ from .fixtures import CASES, EVALUATION_DAY, FOCUS_WEEK, whoop_responses, whoop_
 
 
 OUTPUT = Path(".demo-dashboard")
+
+
+def vary_hrv(raw):
+    """Give the demo plausible nightly HRV; the benchmark cases stay constant."""
+    generator, level = random.Random(7), 0.0
+    for row in raw["recovery"]:
+        level = 0.6 * level + generator.gauss(0, 4)
+        row["score"]["hrv_rmssd_milli"] = round(62 + level + generator.gauss(0, 5), 1)
+
+
+def replay_forecasts(database):
+    """Issue every forecast in order, each with only the nights before it."""
+    target, end = FOCUS_WEEK - 28 * DAY + 3 * DAY, FOCUS_WEEK + 7 * DAY
+    while target <= end:
+        run_forecast(database, target=target)
+        target += DAY
 
 
 def build():
@@ -29,7 +48,9 @@ def build():
     raw = whoop_responses(case)
     raw["workouts"].append(workout(
         "run-both-devices", "cycle-2026-02-02", datetime(2026, 2, 2, 7), 30, "running"))
+    vary_hrv(raw)
     build_database(database, [], whoop_state(raw))
+    replay_forecasts(database)
 
     garmin_folder = OUTPUT / "garmin-export"
     garmin_folder.mkdir(exist_ok=True)

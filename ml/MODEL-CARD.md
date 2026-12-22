@@ -36,6 +36,15 @@ Ranges built to contain 80% of nights contained 82% on later dates and 80% on un
 - **Tuning and ranges:** chosen inside the training data only.
 - **Selection rule, set in advance:** use a model only if its whole interval beats the 7-day mean.
 
+## Serving
+
+`python -m ml.export` trains the HRV-history ridge on all eligible nights and writes [hrv_ridge.json](../backend/models/hrv_ridge.json): coefficients, training data checksum, and evaluation errors in one file. The first 12 characters of its checksum are the model version. Serving uses plain Python, and tests check that it gives the same result as scikit-learn.
+
+- **Fallback to the 7-day mean:** damaged model file, HRV outside the training range, unusable output, or a recent error more than 10% above the mean's.
+- **Monitoring:** missing nights, a shift from the person's own earlier level, recent errors, and how often the range contains the measured value.
+- **Thresholds** are engineering choices. They were not tuned on data.
+- **Synthetic data only:** the forecast job refuses a database without the synthetic marker. Demo errors describe generated data and say nothing about real accuracy.
+
 ## Limits
 
 - This is not medical advice, and associations here are not causes.

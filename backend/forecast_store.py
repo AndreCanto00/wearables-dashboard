@@ -160,11 +160,11 @@ def history_before(connection, target):
     first = target - HISTORY_DAYS * DAY
     actual = hrv_history(connection, target)
     issued = {} if not has_forecasts(connection) else {row["target_date"]: row for row in records(connection, """
-        SELECT target_date, value, low, high FROM hrv_forecasts WHERE target_date >= ? AND target_date < ?
+        SELECT target_date, method, reason, value, low, high FROM hrv_forecasts WHERE target_date >= ? AND target_date < ?
     """, [first, target])}
     days = [first + offset * DAY for offset in range(HISTORY_DAYS)]
     return [{"date": day, "actual": actual.get(day),
-             **{key: issued.get(day, {}).get(key) for key in ("value", "low", "high")}} for day in days]
+             **{key: issued.get(day, {}).get(key) for key in ("method", "reason", "value", "low", "high")}} for day in days]
 
 
 def current(connection):

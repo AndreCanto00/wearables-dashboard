@@ -47,6 +47,7 @@ const topRounded = (x, y, width, height) => {
  *
  * labels: [{ short, full, key }] for each position.
  * series: [{ name, type: "bar" | "line", color, values, format, dots, endLabel }]; bars are stacked.
+ * names replaces the series name at single points; a label note explains a point in the tooltip.
  * An optional series is left out of the tooltip where it has no value.
  * Without dots, only the last point has a marker. endLabel writes its value.
  * band: { name, color, low, high, format } draws a range.
@@ -73,12 +74,12 @@ export function Chart({ title, labels, series, band, reference, tick = String, h
   const place = (values) => values.map((value, index) => value == null ? null : { x: x(index), y: y(value), index });
 
   const readout = (index) => [
-    ...series.filter(({ values, optional }) => values[index] != null || !optional).map(({ name, color, values, format }) => ({ name, color, text: values[index] == null ? "No data" : format(values[index]) })),
+    ...series.filter(({ values, optional }) => values[index] != null || !optional).map(({ name, names, color, values, format }) => ({ name: names?.[index] ?? name, color, text: values[index] == null ? "No data" : format(values[index]) })),
     ...(band && band.low[index] != null ? [{ name: band.name, color: band.color, text: `${band.format(band.low[index])} – ${band.format(band.high[index])}` }] : []),
     ...(reference ? [{ name: reference.label, text: reference.text, dashed: true }] : []),
   ];
   const summary = labels.map(({ full }, index) =>
-    `${full}: ${series.map(({ name, values, format }) => `${name} ${values[index] == null ? "no data" : format(values[index])}`).join(", ")}`).join("; ");
+    `${full}: ${series.map(({ name, names, values, format }) => `${names?.[index] ?? name} ${values[index] == null ? "no data" : format(values[index])}`).join(", ")}`).join("; ");
 
   function move(event) {
     const box = event.currentTarget.getBoundingClientRect();
@@ -116,7 +117,10 @@ export function Chart({ title, labels, series, band, reference, tick = String, h
           part.length > 1 ? (
             <path key={part[0].index} className="chart-band" fill={band.color}
               d={`M${part.map(({ index }) => `${x(index)} ${y(band.high[index])}`).join("L")}L${[...part].reverse().map(({ index }) => `${x(index)} ${y(band.low[index])}`).join("L")}Z`} />
-          ) : null
+          ) : (
+            <rect key={part[0].index} className="chart-band" fill={band.color} x={x(part[0].index) - slot / 4} width={slot / 2}
+              y={y(band.high[part[0].index])} height={y(band.low[part[0].index]) - y(band.high[part[0].index])} />
+          )
         ))}
         {active !== null && <line className="chart-crosshair" x1={x(active)} x2={x(active)} y1={margin.top} y2={margin.top + inner.height} />}
         {labels.map(({ key }, index) => {
@@ -157,6 +161,7 @@ export function Chart({ title, labels, series, band, reference, tick = String, h
             <div key={name}><span className={dashed ? "line-key is-dashed" : "line-key"} style={color && { background: color }} />
               <strong>{text}</strong><span>{name}</span></div>
           ))}
+          {labels[active].note && <p className="chart-note">{labels[active].note}</p>}
         </div>
       )}
     </div>

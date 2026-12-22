@@ -9,6 +9,14 @@ const fallbackReasons = {
   invalid_prediction: "The model gave an unusable value, so the 7-day average is shown.",
   recent_error: "The model has been less accurate than the 7-day average recently, so the average is shown.",
 };
+// Short reasons for past nights, where the 7-day average took the place of the model.
+const pastReasons = {
+  not_enough_nights: "too few recent nights",
+  invalid_model: "the model file failed its checks",
+  outside_training_range: "recent HRV was outside the range the model learned from",
+  invalid_prediction: "the model gave an unusable value",
+  recent_error: "the model had been less accurate than the average",
+};
 const monitoringWarnings = {
   missing_nights: "many recent nights are missing",
   level_shift: "HRV has moved away from its earlier level",
@@ -21,16 +29,20 @@ const exact = (value) => `${numberFormat.format(value)} ms`;
 
 /** Past nights against what was forecast, followed by the next night. */
 function ForecastChart({ forecast, isModel }) {
-  const nights = [...forecast.history, { date: forecast.target_date, actual: null, value: forecast.value, low: forecast.low, high: forecast.high }];
+  const nights = [...forecast.history, { date: forecast.target_date, actual: null, value: forecast.value, low: forecast.low, high: forecast.high,
+    method: forecast.method, reason: forecast.reason }];
+  const hasBand = nights.some(({ low }) => low != null);
+  const averaged = nights.map(({ method }) => hasBand && method === "baseline");
+  const pastReason = ({ reason }) => pastReasons[reason] ?? "the model was not used";
   const labels = nights.map(({ date }, index) => ({
     key: date, short: index === nights.length - 1 ? "Next" : dateFormat(shortDate, date),
     full: `${index === nights.length - 1 ? "Next night, waking " : ""}${dateFormat(shortDay, date)} ${dateFormat(longDate, date)}`,
+    note: averaged[index] ? `No range: ${pastReason(nights[index])}.` : undefined,
   }));
-  const hasBand = nights.some(({ low }) => low != null);
   const series = [
     { name: "Measured", type: "line", color: "var(--measured)", format: exact, values: nights.map(({ actual }) => actual) },
     { name: isModel ? "Forecast" : "7-day average", type: "line", color: "var(--forecast)", format: milliseconds, dots: false, endLabel: true, optional: true,
-      values: nights.map(({ value }) => value) },
+      values: nights.map(({ value }) => value), names: averaged.map((average) => average ? "7-day average" : undefined) },
   ];
   return (
     <figure className="forecast-chart">
@@ -40,12 +52,13 @@ function ForecastChart({ forecast, isModel }) {
       <Chart title="HRV, measured and forecast" labels={labels} height={250} series={series}
         band={hasBand ? { name: "Range", color: "var(--forecast)", format: milliseconds,
           low: nights.map(({ low }) => low), high: nights.map(({ high }) => high) } : undefined} />
+      {averaged.includes(true) && <p className="chart-gaps">Gaps in the range: on those nights the model was not used, so the line shows the 7-day average, which has no range.</p>}
       <details className="chart-data"><summary>Show the numbers</summary>
         <div className="table-scroll"><table>
           <thead><tr><th scope="col">Waking day</th><th scope="col">Measured</th><th scope="col">{series[1].name}</th><th scope="col">Range</th></tr></thead>
-          <tbody>{[...nights].reverse().map(({ date, actual, value, low, high }) => (
+          <tbody>{[...nights].reverse().map(({ date, actual, value, low, high, method, reason }) => (
             <tr key={date}><th scope="row">{dateFormat(longDate, date)}</th><td>{actual == null ? "—" : exact(actual)}</td>
-              <td>{value == null ? "—" : exact(value)}</td><td>{low == null ? "—" : `${milliseconds(low)} – ${milliseconds(high)}`}</td></tr>
+              <td>{value == null ? "—" : exact(value)}</td><td>{low == null ? (hasBand && method === "baseline" ? `7-day average: ${pastReason({ reason })}` : "—") : `${milliseconds(low)} – ${milliseconds(high)}`}</td></tr>
           ))}</tbody>
         </table></div>
       </details>

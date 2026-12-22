@@ -74,6 +74,26 @@ test("the forecast table shows past nights and keeps a missing night missing", (
   expect(rows[3]).toContain("61.2 ms");
 });
 
+test("a past night without a range says that the average was used and why", () => {
+  const history = [
+    { date: "2026-02-06", actual: 60, value: 58, low: 47, high: 69, method: "model", reason: null },
+    { date: "2026-02-07", actual: 61.2, value: 59, low: null, high: null, method: "baseline", reason: "outside_training_range" },
+    { date: "2026-02-08", actual: 57, value: 57, low: 46, high: 68, method: "model", reason: null },
+  ];
+  const { container, unmount } = render(<Forecast forecast={{ ...issued, history }} />);
+  expect(screen.getByText(/Gaps in the range/)).toBeTruthy();
+  const rows = screen.getAllByRole("row", { hidden: true }).map((row) => row.textContent);
+  expect(rows[3]).toContain("7-day average: recent HRV was outside the range");
+  const chart = screen.getByRole("group", { name: /HRV, measured and forecast/ });
+  for (let step = 0; step < 3; step += 1) fireEvent.keyDown(chart, { key: "ArrowLeft" });
+  expect(container.querySelector(".chart-tooltip").textContent).toMatch(/59 ms7-day average.*No range: recent HRV was outside/);
+  fireEvent.keyDown(chart, { key: "ArrowRight" });
+  expect(container.querySelector(".chart-tooltip").textContent).not.toContain("No range");
+  unmount();
+  render(<Forecast forecast={{ ...issued, history: history.filter(({ method }) => method === "model") }} />);
+  expect(screen.queryByText(/Gaps in the range/)).toBeNull();
+});
+
 test("axis ticks are round and cover the data", () => {
   for (const [low, high] of [[0, 25.2], [47, 77], [54, 56], [0, 0], [56, 56], [6.7, 7.9]]) {
     const ticks = niceTicks(low, high);

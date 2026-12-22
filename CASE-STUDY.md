@@ -21,7 +21,7 @@ I train with a Garmin watch and a WHOOP strap. I want to see how sleep and recov
 | Is that more than noise? | Yes: gains of 0.30 ms [0.17, 0.45] and 0.33 ms [0.16, 0.50], resampling people |
 | Does the demo handle load? | About 80 to 100 requests per second and no errors with up to 40 simultaneous users, on a local container |
 | Are failures noticed? | A deliberate job failure sent an email about two minutes after it was recorded |
-| Is the code checked? | 120 Python and 9 frontend tests, lint, types, and a model release gate in CI |
+| Is the code checked? | 149 Python and 9 frontend tests, lint, types, and a model release gate in CI |
 
 ## Three decisions
 

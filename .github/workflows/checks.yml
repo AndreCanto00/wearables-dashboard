@@ -24,7 +24,7 @@ jobs:
       - name: Lint
         run: uv run --no-sync ruff check .
       - name: Check types
-        run: uv run --no-sync mypy backend ml portfolio_demo infra
+        run: uv run --no-sync mypy backend ml portfolio_demo infra assistant
       - name: Test synthetic data, cloud logic and model quality
         run: uv run --no-sync python -m pytest -q
       - name: Generate the two-source demo

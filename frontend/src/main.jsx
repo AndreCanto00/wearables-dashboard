@@ -503,6 +503,9 @@ function App() {
 
   return (
     <>
+      {import.meta.env.VITE_DEMO === "1" && (
+        <p className="demo-banner">Public demo · every record is computer-generated · <a href="https://github.com/AndreCanto00/wearables-dashboard">Source code</a></p>
+      )}
       <header className="app-header">
         <div className="header-inner">
           <a className="brand" href="#settimana" aria-label="Training and Recovery, weekly overview">

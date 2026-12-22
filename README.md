@@ -35,12 +35,17 @@ This second command writes to `.demo/`. The dashboard and tests work without Oll
 ## Checks
 
 ```sh
-uv run --locked --extra cloud --extra ml --with pytest python -m pytest -q
+uv sync --locked --extra cloud --extra ml --group dev
+uv run --no-sync ruff check .
+uv run --no-sync mypy backend ml portfolio_demo infra
+uv run --no-sync python -m pytest -q
 npm --prefix frontend ci
+npm --prefix frontend run lint
+npm --prefix frontend test
 npm --prefix frontend run build
 ```
 
-The 97 tests use fixtures and simulated clients. GitHub Actions runs these checks and generates the synthetic demo database; it has no secrets or access to personal accounts.
+The 118 Python tests use fixtures and simulated clients. GitHub Actions runs these checks and generates the synthetic demo database; it has no secrets or access to personal accounts.
 A temporary clean checkout also passed demo generation, frontend build, week detail, and both device views.
 
 ## HRV model

@@ -4,6 +4,10 @@ import secrets
 from datetime import datetime, timedelta, timezone
 
 
+class WhoopSyncBusy(RuntimeError):
+    category = "already_running"
+
+
 class FirestoreWhoopLease:
     def __init__(self, client):
         self.client = client
@@ -25,7 +29,7 @@ class FirestoreWhoopLease:
                 raise ValueError("Cloud manifest is missing")
             current = snapshot.to_dict().get("whoop_api_lease_until")
             if current is not None and current > now:
-                raise RuntimeError("WHOOP API sync is already running")
+                raise WhoopSyncBusy("WHOOP API sync is already running")
             tx.set(self.manifest, {"whoop_api_lease_owner": owner,
                                    "whoop_api_lease_until": expires}, merge=True)
 

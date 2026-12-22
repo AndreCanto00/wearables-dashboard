@@ -72,7 +72,7 @@ def features(history, target):
         "hrv_sd7": stdev(known) if len(known) >= MIN_NIGHTS else None,
         "hrv_nights7": len(known),
         "hrv_past_mean": past_mean,
-        "hrv_trend": mean7 - past_mean if mean7 is not None else None,
+        "hrv_trend": mean7 - past_mean if mean7 is not None and past_mean is not None else None,
     }
 
 
@@ -81,7 +81,7 @@ def apply_model(model, inputs):
               for index, name in enumerate(FEATURES)]
     change = model["intercept"] + sum(
         weight * (value - mean) / scale
-        for weight, value, mean, scale in zip(model["coefficient"], values, model["mean"], model["scale"])
+        for weight, value, mean, scale in zip(model["coefficient"], values, model["mean"], model["scale"], strict=True)
     )
     return inputs["hrv_mean7"] + change
 

@@ -10,8 +10,16 @@ dependencies = [
   "pytz>=2024.1",
 ]
 
+[dependency-groups]
+dev = [
+  "mypy>=1.13,<3",
+  "pytest>=8,<10",
+  "ruff>=0.8,<1",
+]
+
 [tool.uv]
 package = false
+default-groups = []
 
 [project.optional-dependencies]
 cloud = [
@@ -23,3 +31,18 @@ ml = [
   "pandas>=2.2,<3",
   "scikit-learn>=1.5,<2",
 ]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "I"]
+ignore = ["E501"]  # A few existing SQL and HTML strings are longer.
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E402"]  # Optional dependencies are checked before the imports.
+
+[tool.mypy]
+explicit_package_bases = true
+ignore_missing_imports = true
+check_untyped_defs = true

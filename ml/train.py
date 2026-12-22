@@ -7,7 +7,16 @@ from pathlib import Path
 import sklearn
 
 from .dataset import DAILY_SHA256, load
-from .evaluate import PRIMARY, candidates, date_folds, error_analysis, hrv_history_only, people_folds, predictions, summarize
+from .evaluate import (
+    PRIMARY,
+    candidates,
+    date_folds,
+    error_analysis,
+    hrv_history_only,
+    people_folds,
+    predictions,
+    summarize,
+)
 from .features import build, feature_names
 
 OUTPUT = Path(__file__).with_name("results.json")
@@ -17,7 +26,7 @@ def choose(later):
     """Prefer a model only when it beats the primary baseline beyond noise."""
     better = {name: later["methods"][name]["mae"] for name in candidates()
               if later["methods"][name]["versus_7_day_mean"]["high"] < 0}
-    return min(better, key=better.get) if better else PRIMARY
+    return min(better, key=lambda name: better[name]) if better else PRIMARY
 
 
 def run(path):

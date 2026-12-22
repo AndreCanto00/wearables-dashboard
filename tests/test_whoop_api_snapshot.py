@@ -2,9 +2,9 @@ import gzip
 
 import pytest
 
+from backend.whoop_api_identity import COLLECTIONS
 from backend.whoop_api_snapshot import decode_snapshot, encode_snapshot
 from backend.whoop_api_window import apply_complete_window, empty_state
-from backend.whoop_api_identity import COLLECTIONS
 
 
 def test_snapshot_is_deterministic_and_contains_only_normalized_fields():

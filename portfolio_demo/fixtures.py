@@ -62,7 +62,7 @@ def workout(identifier, cycle, start, minutes, name, strain=9):
 
 def whoop_responses(case):
     """Return one complete batch in the WHOOP v2 response format."""
-    raw = {kind: [] for kind in COLLECTIONS}
+    raw: dict[str, list] = {kind: [] for kind in COLLECTIONS}
     for week_index in range(5):
         focus = week_index == 4
         gym, asleep, recovery = (case.gym, case.sleep, case.recovery) if focus else (120, 420, 65)

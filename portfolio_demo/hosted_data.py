@@ -56,7 +56,8 @@ def activities(day):
 
 def records(today):
     """Return WHOOP-shaped responses and Garmin rows up to this morning."""
-    raw, garmin = {kind: [] for kind in COLLECTIONS}, []
+    raw: dict[str, list] = {kind: [] for kind in COLLECTIONS}
+    garmin: list[tuple] = []
     start = today - HISTORY_DAYS * DAY
     start -= start.weekday() * DAY
     for index in range((today - start).days + 1):

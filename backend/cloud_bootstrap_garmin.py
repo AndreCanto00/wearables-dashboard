@@ -43,6 +43,7 @@ def main():
 
     verify_cloud_identity()
     from google.cloud import firestore
+
     from .cloud_garmin import FirestoreGarminStore
 
     result = FirestoreGarminStore(firestore.Client(project=PROJECT)).bootstrap(content)

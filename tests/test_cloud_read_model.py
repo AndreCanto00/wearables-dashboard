@@ -6,9 +6,9 @@ import pytest
 from backend import cloud_web
 from backend.read_model import build_database
 from backend.storage import connect
+from backend.whoop_api_identity import COLLECTIONS
 from backend.whoop_api_projection import parse_travel, project_api_to_dashboard
 from backend.whoop_api_window import apply_complete_window, empty_state
-from backend.whoop_api_identity import COLLECTIONS
 
 
 def whoop_state(day="2026-07-01", offset="+01:00"):

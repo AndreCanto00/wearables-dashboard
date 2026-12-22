@@ -13,7 +13,7 @@ from .weekly import current_day
 
 
 def fetch_recent(client, start, end, *, sleep=time.sleep):
-    activities = {}
+    activities: dict = {}
     for page_number in range(100):
         for attempt in range(3):
             try:
@@ -121,7 +121,10 @@ def main():
 
     try:
         from garmin_personal_api import (
-            GarminPersonalApiClient, GarminPersonalApiError, PersonalApiAuthenticator, resolve_api_key,
+            GarminPersonalApiClient,
+            GarminPersonalApiError,
+            PersonalApiAuthenticator,
+            resolve_api_key,
         )
     except ImportError:
         parser.exit(1, "Use uv run --with garmin-connect-personal-api-python python -m backend.probe_garmin.\n")

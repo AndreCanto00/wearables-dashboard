@@ -6,9 +6,8 @@ import hashlib
 import json
 import os
 import tempfile
+from datetime import datetime, timezone
 from io import BytesIO
-from datetime import datetime
-from datetime import timezone
 from pathlib import Path
 
 from .storage import connect, database_path
@@ -74,7 +73,7 @@ def decode_rows(compressed):
         # Re-encode to enforce ID uniqueness and canonical row structure.
         encode_rows(rows)
         return rows
-    except (OSError, EOFError, KeyError, TypeError, UnicodeDecodeError, json.JSONDecodeError) as error:
+    except (OSError, EOFError, KeyError, TypeError, UnicodeDecodeError, json.JSONDecodeError):
         raise ValueError("Invalid Garmin snapshot") from None
 
 

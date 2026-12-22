@@ -145,6 +145,36 @@ function DeviceRecords({ view }) {
   );
 }
 
+const syncProblems = {
+  authorization: "WHOOP access has expired or was revoked. Authorize the app again.",
+  app_credentials: "WHOOP rejected the app credentials. Check the client ID and secret.",
+  token_storage: "The renewed WHOOP token could not be read or saved. If the next sync fails too, authorize the app again.",
+  rate_limit: "The provider limited the number of requests. The next sync will try again.",
+  unavailable: "WHOOP could not be reached. The next sync will try again.",
+  transient: "The provider was temporarily unavailable. The next sync will try again.",
+  credential: "Garmin rejected the access key. Check or replace it.",
+  invalid_response: "WHOOP sent an unexpected response. The previous data is still shown.",
+  request: "WHOOP rejected the request. The previous data is still shown.",
+};
+
+function SyncStatus({ name, status, problem, lastAttempt, lastSuccess }) {
+  const label = { ok: "successful", failed: "failed", running: "running" }[status];
+  return (
+    <>
+      <p className="source-status">{name} sync: {label && `${label} · Last attempt ${localTime(lastAttempt)} · `}Last success {localTime(lastSuccess)}</p>
+      {status === "failed" && (
+        <p className="source-status" role="alert">{syncProblems[problem] ?? "The sync stopped before saving new data. The previous data is still shown."}</p>
+      )}
+    </>
+  );
+}
+
+function localTime(value) {
+  return value ? new Date(value).toLocaleString("en-GB", {
+    timeZone: "Europe/Rome", dateStyle: "medium", timeStyle: "short",
+  }) : "—";
+}
+
 export function DeviceView({ device }) {
   const [whoopView, setWhoopView] = useState("whoop_activities");
   const [sourceStatus, setSourceStatus] = useState(null);
@@ -157,12 +187,6 @@ export function DeviceView({ device }) {
     return () => controller.abort();
   }, []);
 
-  function localTime(value) {
-    return value ? new Date(value).toLocaleString("en-GB", {
-      timeZone: "Europe/Rome", dateStyle: "medium", timeStyle: "short",
-    }) : "—";
-  }
-
   return (
     <>
       <section className="week-heading" aria-labelledby="device-title">
@@ -171,9 +195,11 @@ export function DeviceView({ device }) {
           <h1 id="device-title">{isGarmin ? "Garmin" : "WHOOP"}<span>.</span></h1>
           <p>{isGarmin ? "Sessions, distance and heart rate when available."
             : "Sleep, recovery cycles and workouts recorded by WHOOP."}</p>
-          {sourceStatus && <p className="source-status">{isGarmin
-            ? `Garmin sync: ${sourceStatus.garmin_status === "ok" ? "successful" : sourceStatus.garmin_status === "failed" ? "failed" : "running"} · Last attempt ${localTime(sourceStatus.garmin_last_attempt)} · Last success ${localTime(sourceStatus.garmin_last_success)}`
-            : `WHOOP sync: last success ${localTime(sourceStatus.whoop_api_last_success)}`}</p>}
+          {sourceStatus && (isGarmin
+            ? <SyncStatus name="Garmin" status={sourceStatus.garmin_status} problem={sourceStatus.garmin_error_category}
+                lastAttempt={sourceStatus.garmin_last_attempt} lastSuccess={sourceStatus.garmin_last_success} />
+            : <SyncStatus name="WHOOP" status={sourceStatus.whoop_status} problem={sourceStatus.whoop_error_category}
+                lastAttempt={sourceStatus.whoop_last_attempt} lastSuccess={sourceStatus.whoop_api_last_success} />)}
         </div>
         {!isGarmin && (
           <div className="comparison-controls" role="group" aria-label="WHOOP data">

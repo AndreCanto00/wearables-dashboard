@@ -61,6 +61,12 @@ class FirestoreWhoopApiStore:
         commit(transaction)
         return {kind: len(rows) for kind, rows in state["records"].items()}
 
+    def record_attempt(self, status, error_category=None):
+        """Keep the latest sync outcome; categories never contain provider text."""
+        self.manifest.set({"whoop_api_last_attempt": datetime.now(timezone.utc),
+                           "whoop_api_status": status,
+                           "whoop_api_error_category": error_category}, merge=True)
+
     def rollback(self, *, expected_version):
         """Serve the previous API snapshot and resume syncing from its cursor.
 
@@ -107,7 +113,10 @@ class FirestoreWhoopApiStore:
                                    "whoop_api_candidate": None,
                                    "whoop_api_candidate_version": 0,
                                    "whoop_api_candidate_cursor": None,
-                                   "whoop_api_candidate_last_success": None}, merge=True)
+                                   "whoop_api_candidate_last_success": None,
+                                   "whoop_api_last_attempt": None,
+                                   "whoop_api_status": None,
+                                   "whoop_api_error_category": None}, merge=True)
 
         clear(self.client.transaction())
         deleted = 0

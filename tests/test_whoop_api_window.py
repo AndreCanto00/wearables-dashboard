@@ -1,7 +1,7 @@
 import pytest
 
-from backend.whoop_api_window import apply_complete_window, empty_state
 from backend.whoop_api_identity import COLLECTIONS
+from backend.whoop_api_window import apply_complete_window, empty_state
 
 
 def batch(*, workouts=()):

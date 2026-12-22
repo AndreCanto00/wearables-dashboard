@@ -51,7 +51,7 @@ def sync_window(client, db_path, *, end, overlap_days=7, window_days=30, fetch=f
         finish = min(end, start + timedelta(days=window_days - 1))
         windows.append((start, finish))
         start = finish + timedelta(days=1)
-    batch = {}
+    batch: dict = {}
     for first, last in windows:
         for raw in fetch(client, first, last).values():
             record = decode_api_activity(raw)

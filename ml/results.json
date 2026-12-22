@@ -113,6 +113,14 @@
   "follow_up_hrv_history_only": {
     "later_dates": {
       "mae": 7.113,
+      "median_error": 4.848,
+      "versus_7_day_mean": {
+        "difference": -0.304,
+        "low": -0.448,
+        "high": -0.174
+      },
+      "interval_coverage": 0.823,
+      "interval_half_width": 11.598,
       "full_ridge_versus_this": {
         "difference": -0.067,
         "low": -0.133,
@@ -121,6 +129,14 @@
     },
     "unseen_people": {
       "mae": 7.063,
+      "median_error": 4.799,
+      "versus_7_day_mean": {
+        "difference": -0.328,
+        "low": -0.496,
+        "high": -0.159
+      },
+      "interval_coverage": 0.801,
+      "interval_half_width": 10.661,
       "full_ridge_versus_this": {
         "difference": 0.027,
         "low": -0.054,

@@ -4,7 +4,8 @@ import argparse
 import json
 import subprocess
 
-from infra.gcp.guard import ACCOUNT, PROJECT, main as guard
+from infra.gcp.guard import ACCOUNT, PROJECT
+from infra.gcp.guard import main as guard
 
 from .cloud_whoop_api import FirestoreWhoopApiStore
 from .whoop_sync_lease import FirestoreWhoopLease

@@ -6,7 +6,6 @@ This command reads identities and destinations only. It never prints credentials
 import json
 import os
 import subprocess
-import sys
 from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen

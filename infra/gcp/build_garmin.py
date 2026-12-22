@@ -1,7 +1,7 @@
 """Build a local job image from Python code and locked dependencies only."""
 
-import os
 import argparse
+import os
 import shutil
 import subprocess
 import tempfile

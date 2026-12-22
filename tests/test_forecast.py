@@ -69,11 +69,12 @@ def test_serving_features_match_the_training_code():
 
 def test_exported_coefficients_reproduce_scikit_learn(tmp_path):
     pytest.importorskip("sklearn")
+    from test_hrv_model import raw_days
+
     from ml.dataset import clean
     from ml.evaluate import HrvModel
     from ml.export import content, write
     from ml.features import build
-    from test_hrv_model import raw_days
 
     rows = build(clean(raw_days(people=8, days=40)))
     results = {"data": {"source": "synthetic"}, "follow_up_hrv_history_only": {}}

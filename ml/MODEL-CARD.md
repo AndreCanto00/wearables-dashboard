@@ -17,7 +17,7 @@ Mean absolute error in ms. Brackets show a 95% interval for the difference from 
 | Gradient boosting | 7.22 (−0.19 [−0.34, −0.02]) | 7.17 (−0.22 [−0.34, −0.10]) |
 | Ridge, HRV history only* | 7.11 | 7.06 |
 
-*Follow-up check added after seeing the first results. Adding all other signals changes its error by −0.07 [−0.13, 0.00] on later dates and +0.03 [−0.05, +0.12] on unseen people. The simpler model is therefore the better candidate for deployment.
+*Follow-up check added after seeing the first results. Adding all other signals changes its error by −0.07 [−0.13, 0.00] on later dates and +0.03 [−0.05, +0.12] on unseen people. The simpler model is therefore the one served. It beats the 7-day mean by 0.30 ms [0.17, 0.45] on later dates and 0.33 ms [0.16, 0.50] on unseen people.
 
 Ranges built to contain 80% of nights contained 82% on later dates and 80% on unseen people. They are wide: about ±11 ms.
 
@@ -42,6 +42,7 @@ Ranges built to contain 80% of nights contained 82% on later dates and 80% on un
 
 - **Fallback to the 7-day mean:** damaged model file, HRV outside the training range, unusable output, or a recent error more than 10% above the mean's.
 - **Monitoring:** missing nights, a shift from the person's own earlier level, recent errors, and how often the range contains the measured value.
+- **Release gate:** CI fails if the served file does not match the published evaluation, if its gain is within noise, or if its 80% range covers less than 75% or more than 87% of nights. CI checks the committed results and does not retrain.
 - **Thresholds** are engineering choices. They were not tuned on data.
 - **Synthetic data only:** the forecast job refuses a database without the synthetic marker. Demo errors describe generated data and say nothing about real accuracy.
 

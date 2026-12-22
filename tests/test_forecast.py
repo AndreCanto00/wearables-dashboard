@@ -9,7 +9,7 @@ import pytest
 from backend import api
 from backend.forecast import FEATURES, MODEL_PATH, ModelError, apply_model, checksum, features, forecast, load_model
 from backend.forecast_job import MARKER, run
-from backend.forecast_store import current, issue, monitor
+from backend.forecast_store import HISTORY_DAYS, current, issue, monitor
 from backend.storage import connect, initialize
 
 DAY = timedelta(days=1)
@@ -159,6 +159,19 @@ def test_monitoring_reports_missing_nights_and_level_shift(db):
     assert "missing_nights" in monitor(db, START + 40 * DAY)["warnings"]
 
 
+def test_history_pairs_each_night_with_its_forecast_and_keeps_gaps(db):
+    history = nights(40)
+    del history[START + 35 * DAY]
+    add_nights(db, history)
+    issued = {START + index * DAY: issue(db, START + index * DAY, load_model) for index in range(30, 41)}
+    rows = {row["date"]: row for row in current(db)["history"]}
+    assert list(rows) == [START + index * DAY for index in range(40 - HISTORY_DAYS, 40)]
+    assert rows[START + 35 * DAY]["actual"] is None
+    assert rows[START + 35 * DAY]["value"] == pytest.approx(issued[START + 35 * DAY]["value"])
+    assert rows[START + 36 * DAY]["actual"] == pytest.approx(history[START + 36 * DAY])
+    assert rows[START + 20 * DAY]["value"] is None
+
+
 def test_steady_data_raises_no_warning(db):
     add_nights(db, nights(60))
     for index in range(10, 60):
@@ -187,6 +200,8 @@ def test_private_view_uses_only_the_mean_and_never_loads_the_model(db, monkeypat
     result = current(db)
     assert (result["method"], result["reason"], result["model_version"]) == ("baseline", None, None)
     assert result["target_date"] == START + 20 * DAY
+    assert len(result["history"]) == HISTORY_DAYS
+    assert all(row["value"] is None for row in result["history"])
 
 
 def test_forecast_route_handles_empty_and_missing_databases(tmp_path, monkeypatch):

@@ -10,6 +10,15 @@ export function dateFormat(format, date) {
 }
 
 
+export function weekLabel(week) {
+  return [dateFormat(shortDate, week.start), dateFormat(longDate, week.end)].join(" – ");
+}
+
+export function signed(value, unit) {
+  const sign = value < 0 ? "−" : value > 0 ? "+" : "";
+  return `${sign}${numberFormat.format(Math.abs(value))} ${unit}`;
+}
+
 export function duration(minutes) {
   const rounded = Math.round(minutes);
   const hours = Math.floor(rounded / 60);

@@ -10,6 +10,7 @@ SCORED_WINDOW = 28
 MIN_SCORED = 14
 ERROR_TOLERANCE = 1.10
 RECENT_DAYS = 14
+HISTORY_DAYS = 28
 MIN_RECENT_COVERAGE = 0.7
 LEVEL_SHIFT_SD = 1.5
 MIN_INTERVAL_COVERAGE = 0.6
@@ -112,13 +113,27 @@ def monitor(connection, target):
     return {"recent_nights": len(recent), "expected_nights": RECENT_DAYS, "errors": result, "warnings": warnings}
 
 
+def history_before(connection, target):
+    """Return the measured HRV and the issued forecast for each night before `target`."""
+    first = target - HISTORY_DAYS * DAY
+    actual = hrv_history(connection, target)
+    issued = {} if not has_forecasts(connection) else {row["target_date"]: row for row in records(connection, """
+        SELECT target_date, value, low, high FROM hrv_forecasts WHERE target_date >= ? AND target_date < ?
+    """, [first, target])}
+    days = [first + offset * DAY for offset in range(HISTORY_DAYS)]
+    return [{"date": day, "actual": actual.get(day),
+             **{key: issued.get(day, {}).get(key) for key in ("value", "low", "high")}} for day in days]
+
+
 def current(connection):
     """Return the newest issued forecast, or the plain 7-day mean without a model."""
     if has_forecasts(connection):
         rows = records(connection, "SELECT * FROM hrv_forecasts ORDER BY target_date DESC LIMIT 1", [])
         if rows:
-            return {**rows[0], "monitoring": monitor(connection, rows[0]["target_date"])}
+            return {**rows[0], "monitoring": monitor(connection, rows[0]["target_date"]),
+                    "history": history_before(connection, rows[0]["target_date"])}
     history = hrv_history(connection)
     if not history:
         return None
-    return {**forecast(history, max(history) + DAY), "monitoring": None}
+    target = max(history) + DAY
+    return {**forecast(history, target), "monitoring": None, "history": history_before(connection, target)}

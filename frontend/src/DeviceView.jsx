@@ -104,7 +104,7 @@ function DeviceRecords({ view }) {
   return (
     <section className="device-records timeline" aria-label={config.title} aria-busy={pending}>
       <div className="timeline-heading">
-        <div><span className="eyebrow">Source records / {view === "garmin" ? "Garmin" : "WHOOP"}</span><h2>{config.title}</h2>
+        <div><h2>{config.title}</h2>
           {result && <p className="record-count">{result.total} records</p>}</div>
         {config.filter && !!types.length && (
           <label className="device-filter">
@@ -189,10 +189,9 @@ export function DeviceView({ device }) {
 
   return (
     <>
-      <section className="week-heading" aria-labelledby="device-title">
+      <section className="page-heading" aria-labelledby="device-title">
         <div>
-          <span className="eyebrow">Training dashboard / Data sources</span>
-          <h1 id="device-title">{isGarmin ? "Garmin" : "WHOOP"}<span>.</span></h1>
+          <h1 id="device-title">{isGarmin ? "Garmin" : "WHOOP"}</h1>
           <p>{isGarmin ? "Sessions, distance and heart rate when available."
             : "Sleep, recovery cycles and workouts recorded by WHOOP."}</p>
           {sourceStatus && (isGarmin

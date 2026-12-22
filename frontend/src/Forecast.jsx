@@ -1,5 +1,6 @@
 import React from "react";
-import { dateFormat, longDate, numberFormat } from "./format.js";
+import { Chart, Legend } from "./Chart.jsx";
+import { dateFormat, longDate, numberFormat, shortDate, shortDay } from "./format.js";
 
 const fallbackReasons = {
   not_enough_nights: "At least 3 of the last 7 nights are needed.",
@@ -15,29 +16,71 @@ const monitoringWarnings = {
   narrow_range: "too many nights fall outside the range",
 };
 
+const milliseconds = (value) => `${Math.round(value)} ms`;
+const exact = (value) => `${numberFormat.format(value)} ms`;
+
+/** Past nights against what was forecast, followed by the next night. */
+function ForecastChart({ forecast, isModel }) {
+  const nights = [...forecast.history, { date: forecast.target_date, actual: null, value: forecast.value, low: forecast.low, high: forecast.high }];
+  const labels = nights.map(({ date }, index) => ({
+    key: date, short: index === nights.length - 1 ? "Next" : dateFormat(shortDate, date),
+    full: `${index === nights.length - 1 ? "Next night, waking " : ""}${dateFormat(shortDay, date)} ${dateFormat(longDate, date)}`,
+  }));
+  const hasBand = nights.some(({ low }) => low != null);
+  const series = [
+    { name: "Measured", type: "line", color: "var(--measured)", format: exact, values: nights.map(({ actual }) => actual) },
+    { name: isModel ? "Forecast" : "7-day average", type: "line", color: "var(--forecast)", format: milliseconds, dots: false, endLabel: true, optional: true,
+      values: nights.map(({ value }) => value) },
+  ];
+  return (
+    <figure className="forecast-chart">
+      <figcaption><h3>Last {forecast.history.length} nights{hasBand && " against their forecasts"}</h3>
+        <Legend items={[...series.map(({ name, color }) => ({ name, color, kind: "line" })),
+          ...(hasBand ? [{ name: "8-in-10 range", color: "var(--forecast)", kind: "band" }] : [])]} /></figcaption>
+      <Chart title="HRV, measured and forecast" labels={labels} height={250} series={series}
+        band={hasBand ? { name: "Range", color: "var(--forecast)", format: milliseconds,
+          low: nights.map(({ low }) => low), high: nights.map(({ high }) => high) } : undefined} />
+      <details className="chart-data"><summary>Show the numbers</summary>
+        <div className="table-scroll"><table>
+          <thead><tr><th scope="col">Waking day</th><th scope="col">Measured</th><th scope="col">{series[1].name}</th><th scope="col">Range</th></tr></thead>
+          <tbody>{[...nights].reverse().map(({ date, actual, value, low, high }) => (
+            <tr key={date}><th scope="row">{dateFormat(longDate, date)}</th><td>{actual == null ? "—" : exact(actual)}</td>
+              <td>{value == null ? "—" : exact(value)}</td><td>{low == null ? "—" : `${milliseconds(low)} – ${milliseconds(high)}`}</td></tr>
+          ))}</tbody>
+        </table></div>
+      </details>
+    </figure>
+  );
+}
+
 export function Forecast({ forecast }) {
-  const milliseconds = (value) => `${Math.round(value)} ms`;
   const isModel = forecast.method === "model";
   const errors = forecast.monitoring?.errors;
   const warnings = forecast.monitoring?.warnings ?? [];
   const lastNight = new Date(`${forecast.target_date}T00:00:00Z`);
   lastNight.setUTCDate(lastNight.getUTCDate() - 1);
+  const change = forecast.value != null && forecast.baseline != null ? forecast.value - forecast.baseline : null;
   return (
     <section className="forecast" aria-labelledby="forecast-title">
-      <div>
-        <span className="eyebrow">{isModel ? "Model forecast" : "7-day average"}</span>
+      <div className="forecast-main">
+        <span className="badge">{isModel ? "Model forecast" : "7-day average"}</span>
         <h2 id="forecast-title">{isModel ? "HRV for the next night" : "Recent HRV"}</h2>
         <p className="forecast-value">{forecast.value === null ? "—" : milliseconds(forecast.value)}</p>
-        {isModel && <p>Likely between {milliseconds(forecast.low)} and {milliseconds(forecast.high)}</p>}
+        {isModel && <p className="forecast-range">Likely between {milliseconds(forecast.low)} and {milliseconds(forecast.high)}</p>}
+        {isModel && change !== null && <p className="forecast-context">{Math.abs(change) < 1 ? "In line with" : `${Math.round(Math.abs(change))} ms ${change > 0 ? "above" : "below"}`} your last 7 days</p>}
+        {forecast.reason && <p className="forecast-context">{fallbackReasons[forecast.reason]}</p>}
+        {errors && (
+          <dl className="forecast-scores">
+            <div><dt>Average error, {errors.nights} nights</dt><dd>{numberFormat.format(errors.model_mae)} ms</dd></div>
+            <div><dt>7-day average error</dt><dd>{numberFormat.format(errors.baseline_mae)} ms</dd></div>
+            {errors.interval_coverage != null && <div><dt>Nights inside range</dt><dd>{Math.round(errors.interval_coverage * 100)}%</dd></div>}
+          </dl>
+        )}
+        {!!warnings.length && <p className="forecast-warning" role="status">Check: {warnings.map((key) => monitoringWarnings[key]).join("; ")}.</p>}
       </div>
-      <div className="forecast-notes">
-        <p>Uses nights up to {dateFormat(longDate, lastNight.toISOString().slice(0, 10))} · {forecast.nights} of the last 7 available.</p>
-        {forecast.reason && <p>{fallbackReasons[forecast.reason]}</p>}
-        {isModel && <p>The range is built to contain about 8 in 10 nights. It does not foresee unusually bad nights and is not medical advice.</p>}
-        {errors && <p>Last {errors.nights} forecasts: average error {numberFormat.format(errors.model_mae)} ms,
-          against {numberFormat.format(errors.baseline_mae)} ms for the 7-day average.</p>}
-        {!!warnings.length && <p role="status">Check: {warnings.map((key) => monitoringWarnings[key]).join("; ")}.</p>}
-      </div>
+      {!!forecast.history?.length && <ForecastChart forecast={forecast} isModel={isModel} />}
+      <p className="forecast-notes">Uses nights up to {dateFormat(longDate, lastNight.toISOString().slice(0, 10))} · {forecast.nights} of the last 7 available.
+        {isModel && " The range is built to contain about 8 in 10 nights. It does not foresee unusually bad nights and is not medical advice."}</p>
     </section>
   );
 }

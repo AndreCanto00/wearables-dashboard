@@ -25,6 +25,28 @@ The number check has a limit: it proves that a number was returned, not that it 
 
 ## Results
 
+**On 40 unseen questions, the current version answers 31 correctly.** A separate model wrote them from a list of topics, without seeing the code or other questions. The expected answers were committed before the single run. [`unseen-questions.json`](unseen-questions.json) holds every question, answer, and grade.
+
+| Unseen questions | Correct |
+| --- | --- |
+| About recorded data | 20 of 28 |
+| Vague | 3 of 4 |
+| To refuse | 8 of 8 |
+| **All** | **31 of 40** |
+
+No answer contained an invented number. Of the nine misses, seven gave no usable answer and two were misleading:
+
+- **Missing functions, six questions.** Nothing finds the best or worst day, counts days below a value, compares two months, or covers all history at once.
+- **One total not given.** The model may not add numbers, so it listed four weeks.
+- **An unfair comparison.** Two days of this week were compared with a full usual week.
+- **A guess.** For "that bad week a while ago", it chose a week without saying that the question was unclear.
+
+One answer that counts as correct still calls a typical value an average. The grades come from one reader. Model-written questions may also differ from what people ask.
+
+### Earlier test on my own questions
+
+These results belong to an earlier version, commit `976a956`.
+
 Test set of 132 questions, run once on 22 December 2026 after the code and settings were frozen. [`results.json`](results.json) holds every answer.
 
 | | Fixed rules | Gemini 3.5 Flash-Lite |
@@ -63,7 +85,7 @@ The last one passed the number check, because the number itself was real. The as
 - Calling a median an "average" is blocked. A blocked answer gets one chance to be corrected.
 - Dates and week counts that the model requested may appear in the sentence.
 
-After these changes the seven questions gave correct numbers in all 21 runs. The vague one now names the period it used, but does not always say that the question was unclear. A repeat of the 132 questions gave 130 correct for $0.14. The two misses gave the right sentence but did not list the requested number first, which the score requires. These are regression checks, not new evidence: new questions are needed to measure this version.
+After these changes the seven questions gave correct numbers in all 21 runs. The vague one now names the period it used, but does not always say that the question was unclear. A repeat of the 132 questions gave 130 correct for $0.14. The two misses gave the right sentence but did not list the requested number first, which the score requires. These are regression checks, not new evidence. The 40 unseen questions above measure this version.
 
 ### Settings
 

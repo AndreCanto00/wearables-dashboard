@@ -1,0 +1,171 @@
+{
+  "data": {
+    "source": "LifeSnaps, doi:10.5281/zenodo.7229547, CC BY 4.0",
+    "sha256": "82c84ee495be4b0ff636a8a44271ffb124e2358d9dd52012b529b897f3d54963",
+    "nights": 2219,
+    "people": 42,
+    "features": 27
+  },
+  "scikit_learn": "1.10.0",
+  "selected": "ridge",
+  "later_dates": {
+    "nights": 1693,
+    "people": 39,
+    "folds": 7,
+    "methods": {
+      "last value": {
+        "mae": 8.222,
+        "median_error": 5.399,
+        "versus_7_day_mean": {
+          "difference": 0.805,
+          "low": 0.252,
+          "high": 1.468
+        }
+      },
+      "7-day mean": {
+        "mae": 7.417,
+        "median_error": 5.177
+      },
+      "all past mean": {
+        "mae": 7.524,
+        "median_error": 5.065,
+        "versus_7_day_mean": {
+          "difference": 0.107,
+          "low": -0.139,
+          "high": 0.362
+        }
+      },
+      "ridge": {
+        "mae": 7.045,
+        "median_error": 4.843,
+        "versus_7_day_mean": {
+          "difference": -0.371,
+          "low": -0.509,
+          "high": -0.238
+        },
+        "interval_coverage": 0.823,
+        "interval_half_width": 11.35
+      },
+      "gradient boosting": {
+        "mae": 7.225,
+        "median_error": 4.85,
+        "versus_7_day_mean": {
+          "difference": -0.192,
+          "low": -0.344,
+          "high": -0.018
+        },
+        "interval_coverage": 0.819,
+        "interval_half_width": 11.409
+      }
+    }
+  },
+  "unseen_people": {
+    "nights": 2219,
+    "people": 42,
+    "folds": 5,
+    "methods": {
+      "last value": {
+        "mae": 8.411,
+        "median_error": 5.506,
+        "versus_7_day_mean": {
+          "difference": 1.02,
+          "low": 0.462,
+          "high": 1.681
+        }
+      },
+      "7-day mean": {
+        "mae": 7.391,
+        "median_error": 5.181
+      },
+      "all past mean": {
+        "mae": 7.517,
+        "median_error": 5.123,
+        "versus_7_day_mean": {
+          "difference": 0.125,
+          "low": -0.079,
+          "high": 0.352
+        }
+      },
+      "ridge": {
+        "mae": 7.09,
+        "median_error": 4.883,
+        "versus_7_day_mean": {
+          "difference": -0.301,
+          "low": -0.454,
+          "high": -0.138
+        },
+        "interval_coverage": 0.796,
+        "interval_half_width": 10.687
+      },
+      "gradient boosting": {
+        "mae": 7.169,
+        "median_error": 4.961,
+        "versus_7_day_mean": {
+          "difference": -0.223,
+          "low": -0.339,
+          "high": -0.097
+        },
+        "interval_coverage": 0.798,
+        "interval_half_width": 10.713
+      }
+    }
+  },
+  "follow_up_hrv_history_only": {
+    "later_dates": {
+      "mae": 7.113,
+      "full_ridge_versus_this": {
+        "difference": -0.067,
+        "low": -0.133,
+        "high": 0.002
+      }
+    },
+    "unseen_people": {
+      "mae": 7.063,
+      "full_ridge_versus_this": {
+        "difference": 0.027,
+        "low": -0.054,
+        "high": 0.119
+      }
+    }
+  },
+  "error_analysis_later_dates": {
+    "model": "ridge",
+    "groups": {
+      "usual HRV: low": {
+        "nights": 573,
+        "7-day mean": 4.542,
+        "ridge": 4.177
+      },
+      "usual HRV: middle": {
+        "nights": 594,
+        "7-day mean": 7.13,
+        "ridge": 6.832
+      },
+      "usual HRV: high": {
+        "nights": 526,
+        "7-day mean": 10.872,
+        "ridge": 10.41
+      },
+      "3-4 recent nights": {
+        "nights": 201,
+        "7-day mean": 7.862,
+        "ridge": 7.461
+      },
+      "5-7 recent nights": {
+        "nights": 1492,
+        "7-day mean": 7.356,
+        "ridge": 6.989
+      },
+      "largest drops (10% most unusual nights)": {
+        "nights": 91,
+        "7-day mean": 26.175,
+        "ridge": 24.105
+      },
+      "largest rises (10% most unusual nights)": {
+        "nights": 79,
+        "7-day mean": 25.924,
+        "ridge": 23.935
+      }
+    }
+  }
+}

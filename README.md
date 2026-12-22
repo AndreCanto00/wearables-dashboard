@@ -2,7 +2,7 @@
 
 A weekly dashboard for Garmin running, WHOOP workouts, sleep, and recovery. Six trend charts show weekly running, gym time, sleep, recovery, HRV, and resting heart rate. This repository contains **code, tests, and synthetic data only**. Personal dashboard data and credentials are private.
 
-[Case study](CASE-STUDY.md) · [Interview guide](INTERVIEW.md) · [Architecture](ARCHITECTURE.md) · [Offline benchmark](portfolio/index.html) · [Per-case results](portfolio/benchmark.json)
+[Case study](CASE-STUDY.md) · [Interview guide](INTERVIEW.md) · [Architecture](ARCHITECTURE.md) · [HRV model card](ml/MODEL-CARD.md) · [Offline benchmark](portfolio/index.html) · [Per-case results](portfolio/benchmark.json)
 
 Published under the [MIT license](LICENSE).
 
@@ -35,13 +35,17 @@ This second command writes to `.demo/`. The dashboard and tests work without Oll
 ## Checks
 
 ```sh
-uv run --locked --extra cloud --with pytest python -m pytest -q
+uv run --locked --extra cloud --extra ml --with pytest python -m pytest -q
 npm --prefix frontend ci
 npm --prefix frontend run build
 ```
 
-The 65 tests use fixtures and simulated clients. GitHub Actions runs these checks and generates the synthetic demo database; it has no secrets or access to personal accounts.
+The 72 tests use fixtures and simulated clients. GitHub Actions runs these checks and generates the synthetic demo database; it has no secrets or access to personal accounts.
 A temporary clean checkout also passed demo generation, frontend build, week detail, and both device views.
+
+## HRV model
+
+[`ml/`](ml/MODEL-CARD.md) predicts the next night's HRV on the public LifeSnaps dataset. Ridge regression beats a 7-day mean by about 5% on later dates and 4% on unseen people. A follow-up check showed that sleep and activity add nothing reliable beyond HRV history. The model is not part of the dashboard yet.
 
 ## How it works
 

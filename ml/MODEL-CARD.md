@@ -1,0 +1,51 @@
+# Model card: next-night HRV
+
+**Question.** Can data known this evening predict tonight's heart rate variability (HRV, RMSSD in ms) better than a person's 7-day mean?
+
+**Answer.** Yes, slightly. Ridge regression lowers the average error by about 5% on later dates and 4% on unseen people. The gain comes from recent and long-term HRV history. Sleep, steps, activity, and resting heart rate add no reliable improvement.
+
+## Results
+
+Mean absolute error in ms. Brackets show a 95% interval for the difference from the 7-day mean, resampling people.
+
+| Method | Later dates (1,693 nights, 39 people) | Unseen people (2,219 nights, 42 people) |
+| --- | --- | --- |
+| Last value | 8.22 | 8.41 |
+| 7-day mean (primary baseline) | 7.42 | 7.39 |
+| All past mean | 7.52 | 7.52 |
+| **Ridge** | **7.04** (−0.37 [−0.51, −0.24]) | **7.09** (−0.30 [−0.45, −0.14]) |
+| Gradient boosting | 7.22 (−0.19 [−0.34, −0.02]) | 7.17 (−0.22 [−0.34, −0.10]) |
+| Ridge, HRV history only* | 7.11 | 7.06 |
+
+*Follow-up check added after seeing the first results. Adding all other signals changes its error by −0.07 [−0.13, 0.00] on later dates and +0.03 [−0.05, +0.12] on unseen people. The simpler model is therefore the better candidate for deployment.
+
+Ranges built to contain 80% of nights contained 82% on later dates and 80% on unseen people. They are wide: about ±11 ms.
+
+## Where it fails
+
+- **Unusual nights.** On the largest drops, the error is 24.1 ms, against 26.2 ms for the baseline. The model does not foresee bad nights.
+- **High-HRV people.** The error is 10.4 ms, against 4.2 ms for people with low HRV, and the range has the same width for everyone.
+
+## Method
+
+- **Data:** [LifeSnaps](https://doi.org/10.5281/zenodo.7229547), version 4, CC BY 4.0. 71 people wore a Fitbit Sense; 42 have enough HRV history. The dataset is not redistributed here.
+- **Target:** measured HRV, when at least 3 of the previous 7 nights have a value.
+- **Leakage:** features use rows up to the previous day only. A test changes all later values and checks that features stay identical.
+- **Later dates:** seven consecutive test periods of four weeks, each trained on earlier nights only.
+- **Unseen people:** five folds with no person in both train and test.
+- **Tuning and ranges:** chosen inside the training data only.
+- **Selection rule, set in advance:** use a model only if its whole interval beats the 7-day mean.
+
+## Limits
+
+- This is not medical advice, and associations here are not causes.
+- The study is small and measured by one device. Results may not transfer to WHOOP, whose HRV method and Recovery score differ. No WHOOP or Garmin data was used.
+- HRV is missing on many nights, and probably not at random.
+
+## Reproduce
+
+Download `rais_anonymized.zip` from Zenodo and extract `daily_fitbit_sema_df_unprocessed.csv`. The command checks the file's checksum and rewrites [results.json](results.json).
+
+```sh
+OMP_NUM_THREADS=1 uv run --locked --extra ml python -m ml.train --data /path/to/daily_fitbit_sema_df_unprocessed.csv
+```

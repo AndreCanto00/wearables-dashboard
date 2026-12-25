@@ -5,27 +5,44 @@ import json
 import math
 import time
 from datetime import date, datetime, timedelta, timezone
+from functools import partial
 from zoneinfo import ZoneInfo
 
 from .garmin import garmin_coverage
 from .storage import connect, database_path
 from .weekly import current_day
 
+TRANSIENT_STATUSES = (429, 500, 502, 503, 504)
+# Quick retries all failed on days when Garmin returned server errors for over a minute.
+RETRY_DELAYS = (5, 15, 30, 45)
+
+
+def connection_failed(error):
+    """Tell a dropped connection or timeout from invalid content.
+
+    Errors from requests are OSErrors; those about content are also ValueErrors.
+    """
+    return isinstance(error, OSError) and not isinstance(error, ValueError)
+
+
+def with_retries(call, *, sleep=time.sleep):
+    """Repeat one Garmin request after a temporary failure."""
+    for delay in RETRY_DELAYS:
+        try:
+            return call()
+        except Exception as error:
+            if getattr(error, "status_code", None) not in TRANSIENT_STATUSES and not connection_failed(error):
+                raise
+            retry_after = getattr(error, "retry_after", None)
+            sleep(delay if retry_after is None else min(60, max(0, float(retry_after))))
+    return call()
+
 
 def fetch_recent(client, start, end, *, sleep=time.sleep):
     activities: dict = {}
     for page_number in range(100):
-        for attempt in range(3):
-            try:
-                page = client.search_activities(start=page_number * 20, limit=20, start_date=start, end_date=end)
-                break
-            except Exception as error:
-                status = getattr(error, "status_code", None)
-                if status not in (429, 500, 502, 503, 504) or attempt == 2:
-                    raise
-                retry_after = getattr(error, "retry_after", None)
-                delay = min(60, max(0, float(retry_after))) if retry_after is not None else 2 ** attempt
-                sleep(delay)
+        page = with_retries(partial(client.search_activities, start=page_number * 20, limit=20,
+                                    start_date=start, end_date=end), sleep=sleep)
         if page == []:
             return activities
         if not isinstance(page, list) or not all(isinstance(item, dict) for item in page):

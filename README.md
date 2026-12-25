@@ -1,12 +1,30 @@
 # Training and recovery
 
-A weekly dashboard for Garmin running, WHOOP workouts, sleep, and recovery. Six trend charts show weekly running, gym time, sleep, recovery, HRV, and resting heart rate. This repository contains **code, tests, and synthetic data only**. Personal dashboard data and credentials are private.
+My runs are in Garmin; my sleep, recovery and gym sessions are in WHOOP. This project joins both into one weekly view with numbers that can be trusted, and forecasts the next night's heart rate variability (HRV).
 
-**[Live demo](https://wearables-demo-pajm64kjjq-ew.a.run.app)** · [Case study](CASE-STUDY.md) · [Decisions](docs/decisions) · [Interview guide](INTERVIEW.md) · [Architecture](ARCHITECTURE.md) · [HRV model card](ml/MODEL-CARD.md) · [Offline benchmark](portfolio/index.html) · [Per-case results](portfolio/benchmark.json)
-
-Published under the [MIT license](LICENSE).
+**[Live demo](https://wearables-demo-pajm64kjjq-ew.a.run.app)** with generated data · [Case study](CASE-STUDY.md) · [Architecture](ARCHITECTURE.md) · [Model card](ml/MODEL-CARD.md) · [Decisions](docs/decisions)
 
 ![Synthetic training dashboard preview](docs/dashboard-preview.png)
+
+## Results
+
+| | Measured result |
+| --- | --- |
+| **HRV forecast** | On 42 people the model never saw, the average error is 7.06 ms, against 7.39 ms for a 7-day mean. The gain is small but beyond noise: 0.33 ms [0.16, 0.50]. [Method](ml/MODEL-CARD.md) |
+| **Training assistant** | 37 of 40 unseen questions answered correctly. Code checks that every number shown came from the records. [Method and misses](assistant/README.md) |
+| **Cold start** | From about 15 s to about 8 s, after timing logs disproved my first guess. [Investigation](CASE-STUDY.md#cold-start) |
+
+## How data moves
+
+```mermaid
+flowchart LR
+    API[Garmin and WHOOP APIs] --> JOBS[Daily sync jobs] --> SNAP[(Versioned snapshots)] --> WEB[Private dashboard]
+    GEN[Generated history] --> DEMO[Daily demo job] --> PUB[Public demo]
+    LS[LifeSnaps public dataset] --> MODEL[HRV model] --> WEB
+    MODEL --> DEMO
+```
+
+A failed sync leaves the last good snapshot in place. The public demo runs in a separate cloud project with no access to personal data. This repository contains **code, tests, and synthetic data only**, under the [MIT license](LICENSE).
 
 ## Run the dashboard without an account or credentials
 
@@ -22,15 +40,6 @@ WEARABLES_DATABASE="$PWD/.demo-dashboard/dashboard.duckdb" \
 ```
 
 Open <http://127.0.0.1:8000>. The generator creates five fictional WHOOP weeks and one fictional Garmin run. The same run also appears among WHOOP activities: the week of **2 February 2026** shows **5 km and one run** in the combined total, while both device views retain their own record. Generated files stay in `.demo-dashboard/`, which Git ignores.
-
-The [HTML benchmark](portfolio/index.html) opens offline and shows 12 previously measured synthetic reports. To **rerun the AI variant**, install local Ollama with `qwen2.5:1.5b`:
-
-```sh
-ollama pull qwen2.5:1.5b
-uv run --locked python -m portfolio_demo
-```
-
-This second command writes to `.demo/`. The dashboard and tests work without Ollama.
 
 ## Checks
 
@@ -66,7 +75,7 @@ The [live demo](https://wearables-demo-pajm64kjjq-ew.a.run.app) uses generated d
 
 ![Assistant page with generated data](docs/assistant-preview.png)
 
-## How it works
+## Rules behind the numbers
 
 - Garmin supplies running distance and duration; WHOOP supplies gym time, sleep, and recovery. The weekly timeline shows WHOOP activities, while the gym metric counts weightlifting and bodybuilding. The WHOOP device view opens on Activities and lists every source workout, including runs.
 - Each week is compared with the median of the previous four weeks. Sleep and recovery metrics require at least five measurements; missing data stays distinct from zero.
@@ -75,6 +84,19 @@ The [live demo](https://wearables-demo-pajm64kjjq-ew.a.run.app) uses generated d
 - Real data is unnecessary for the demo and must not enter this repository, logs, or CI.
 
 Personal GCP configuration, credentials, snapshots, and account-specific operating procedures are excluded from this distribution. Cloud entry points require `WEARABLES_GCP_PROJECT`; using another project requires an explicit identity, permissions, secrets, and destination setup.
+
+## Earlier experiment
+
+Before the assistant, I tested whether a small local model chose better report headlines than a fixed template. It did not justify its delay, so the template stayed.
+
+The [HTML benchmark](portfolio/index.html) opens offline and shows 12 previously measured synthetic reports. To **rerun the AI variant**, install local Ollama with `qwen2.5:1.5b`:
+
+```sh
+ollama pull qwen2.5:1.5b
+uv run --locked python -m portfolio_demo
+```
+
+This second command writes to `.demo/`. The dashboard and tests work without Ollama.
 
 ## Status and limitations
 

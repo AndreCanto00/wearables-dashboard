@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from backend.probe_garmin import compare_archive, fetch_recent
+from backend.probe_garmin import RETRY_DELAYS, compare_archive, fetch_recent, with_retries
 from backend.storage import connect, initialize
 from backend.sync_garmin import sync_window
 
@@ -106,6 +106,27 @@ def test_retry_transient_and_reject_expired_key():
     with pytest.raises(HttpFailure):
         fetch_recent(client, date(2026, 12, 10), date(2026, 12, 12), sleep=sleeps.append)
     assert client.calls == 1
+
+
+def test_dropped_connections_are_retried_for_over_a_minute_then_raised():
+    class InvalidContent(OSError, ValueError):
+        pass
+
+    def failing(error):
+        def call():
+            calls.append(error)
+            raise error
+        return call
+
+    calls, sleeps = [], []
+    with pytest.raises(TimeoutError):
+        with_retries(failing(TimeoutError()), sleep=sleeps.append)
+    assert sleeps == list(RETRY_DELAYS) and sum(sleeps) > 60
+    assert len(calls) == len(RETRY_DELAYS) + 1
+    calls.clear()
+    with pytest.raises(InvalidContent):
+        with_retries(failing(InvalidContent()), sleep=sleeps.append)
+    assert len(calls) == 1
 
 
 def test_skipped_days_are_read_in_bounded_windows(tmp_path):

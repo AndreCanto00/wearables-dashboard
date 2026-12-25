@@ -22,7 +22,7 @@ I train with a Garmin watch and a WHOOP strap. I want to see how sleep and recov
 | Does the demo handle load? | About 80 to 100 requests per second and no errors with up to 40 simultaneous users, on a local container |
 | Does the assistant answer correctly? | 37 of 40 unseen questions, with no invented numbers. On my own 132 questions, an earlier version got all of them |
 | Are failures noticed? | A deliberate job failure sent an email about two minutes after it was recorded |
-| Is the code checked? | 183 Python and 18 frontend tests, lint, types, and a model release gate in CI |
+| Is the code checked? | 193 Python and 18 frontend tests, lint, types, and a model release gate in CI |
 
 ## Three decisions
 

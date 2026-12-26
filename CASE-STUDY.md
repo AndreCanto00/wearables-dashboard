@@ -19,10 +19,11 @@ I train with a Garmin watch and a WHOOP strap. I want to see how sleep and recov
 | Is the data consistent? | Removing the CSV source changed none of the health values in 455 cycles, 458 sleeps, and 430 workouts |
 | Does the model help? | Error 7.11 ms against 7.42 ms for a 7-day mean on later dates, and 7.06 against 7.39 on unseen people |
 | Is that more than noise? | Yes: gains of 0.30 ms [0.17, 0.45] and 0.33 ms [0.16, 0.50], resampling people |
+| Is its 80% range right for each person? | One width held 94% of nights for low-HRV people and 68% for high-HRV people. A personal range held 80% for both, on unseen people. It is not served yet |
 | Does the demo handle load? | About 80 to 100 requests per second and no errors with up to 40 simultaneous users, on a local container |
 | Does the assistant answer correctly? | 37 of 40 unseen questions, with no invented numbers. On my own 132 questions, an earlier version got all of them |
 | Are failures noticed? | A deliberate job failure sent an email about two minutes after it was recorded |
-| Is the code checked? | 193 Python and 18 frontend tests, lint, types, and a model release gate in CI |
+| Is the code checked? | 200 Python and 18 frontend tests, lint, types, and a model release gate in CI |
 
 ## Three decisions
 

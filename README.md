@@ -54,12 +54,14 @@ npm --prefix frontend test
 npm --prefix frontend run build
 ```
 
-The 193 Python and 18 frontend tests use fixtures and simulated clients. GitHub Actions runs these checks and generates the synthetic demo database; it has no secrets or access to personal accounts.
+The 200 Python and 18 frontend tests use fixtures and simulated clients. GitHub Actions runs these checks and generates the synthetic demo database; it has no secrets or access to personal accounts.
 A temporary clean checkout also passed demo generation, frontend build, week detail, and both device views.
 
 ## HRV model
 
 [`ml/`](ml/MODEL-CARD.md) predicts the next night's HRV on the public LifeSnaps dataset. Ridge regression beats a 7-day mean by about 5% on later dates and 4% on unseen people. A follow-up check showed that sleep and activity add nothing reliable beyond HRV history.
+
+A [second experiment](ml/MODEL-CARD.md#a-range-that-fits-the-person) sizes the 80% range for each person. One width for everyone held 94% of nights for people with low HRV and 68% for people with high HRV. A range that adapts to the person's level and own earlier errors held 80% for both, at about the same mean width, and needs about a week of nights. It is not served yet.
 
 The synthetic demo serves the simpler HRV-history model. The generator replays past nights in order: each forecast uses only earlier nights, is stored once, and is then checked against the generated value. If data is missing, the model file is damaged, the input is unusual, or recent errors are high, the demo shows the 7-day mean instead. A dashboard without issued forecasts shows only the 7-day mean.
 

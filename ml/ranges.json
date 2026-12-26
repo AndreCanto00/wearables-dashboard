@@ -1,0 +1,201 @@
+{
+  "data_sha256": "82c84ee495be4b0ff636a8a44271ffb124e2358d9dd52012b529b897f3d54963",
+  "nights": 2219,
+  "people": 42,
+  "methods": {
+    "fixed width": {
+      "interval_score": 37.899,
+      "coverage": 0.801,
+      "mean_width": 21.322,
+      "by_usual_hrv": {
+        "low": {
+          "coverage": 0.943,
+          "mean_width": 21.661
+        },
+        "middle": {
+          "coverage": 0.768,
+          "mean_width": 21.372
+        },
+        "high": {
+          "coverage": 0.678,
+          "mean_width": 20.879
+        }
+      },
+      "people_covered_70_to_90": {
+        "people": 8,
+        "of": 36
+      }
+    },
+    "scaled by level": {
+      "interval_score": 35.739,
+      "coverage": 0.802,
+      "mean_width": 22.789,
+      "versus_reference": {
+        "difference": -2.159,
+        "low": -4.73,
+        "high": 0.409
+      },
+      "by_usual_hrv": {
+        "low": {
+          "coverage": 0.816,
+          "mean_width": 14.336
+        },
+        "middle": {
+          "coverage": 0.743,
+          "mean_width": 20.024
+        },
+        "high": {
+          "coverage": 0.855,
+          "mean_width": 35.546
+        }
+      },
+      "people_covered_70_to_90": {
+        "people": 17,
+        "of": 36
+      }
+    },
+    "quantile model": {
+      "interval_score": 33.024,
+      "coverage": 0.813,
+      "mean_width": 22.824,
+      "versus_reference": {
+        "difference": -4.875,
+        "low": -8.055,
+        "high": -2.185
+      },
+      "by_usual_hrv": {
+        "low": {
+          "coverage": 0.839,
+          "mean_width": 15.29
+        },
+        "middle": {
+          "coverage": 0.801,
+          "mean_width": 23.781
+        },
+        "high": {
+          "coverage": 0.797,
+          "mean_width": 30.262
+        }
+      },
+      "people_covered_70_to_90": {
+        "people": 25,
+        "of": 36
+      }
+    },
+    "own errors after 28 nights": {
+      "interval_score": 34.434,
+      "coverage": 0.818,
+      "mean_width": 22.001,
+      "versus_reference": {
+        "difference": -3.465,
+        "low": -5.928,
+        "high": -1.334
+      },
+      "by_usual_hrv": {
+        "low": {
+          "coverage": 0.875,
+          "mean_width": 17.053
+        },
+        "middle": {
+          "coverage": 0.82,
+          "mean_width": 24.149
+        },
+        "high": {
+          "coverage": 0.751,
+          "mean_width": 25.14
+        }
+      },
+      "people_covered_70_to_90": {
+        "people": 23,
+        "of": 36
+      }
+    },
+    "scaled and personal": {
+      "interval_score": 32.29,
+      "coverage": 0.79,
+      "mean_width": 21.591,
+      "versus_reference": {
+        "difference": -5.609,
+        "low": -8.655,
+        "high": -3.041
+      },
+      "by_usual_hrv": {
+        "low": {
+          "coverage": 0.798,
+          "mean_width": 13.596
+        },
+        "middle": {
+          "coverage": 0.772,
+          "mean_width": 22.06
+        },
+        "high": {
+          "coverage": 0.803,
+          "mean_width": 30.109
+        }
+      },
+      "people_covered_70_to_90": {
+        "people": 29,
+        "of": 36
+      }
+    }
+  },
+  "selected": "scaled and personal",
+  "prior_nights_by_fold": [
+    7,
+    7,
+    7,
+    14,
+    7
+  ],
+  "nights_needed": {
+    "nights": 1177,
+    "people": 36,
+    "own_nights": {
+      "0": {
+        "interval_score": 35.599,
+        "coverage": 0.792,
+        "mean_width": 22.34
+      },
+      "3": {
+        "interval_score": 33.62,
+        "coverage": 0.803,
+        "mean_width": 22.518,
+        "versus_reference": {
+          "difference": -1.979,
+          "low": -4.325,
+          "high": -0.255
+        }
+      },
+      "7": {
+        "interval_score": 32.726,
+        "coverage": 0.79,
+        "mean_width": 22.714,
+        "versus_reference": {
+          "difference": -2.873,
+          "low": -6.211,
+          "high": -0.454
+        }
+      },
+      "14": {
+        "interval_score": 32.425,
+        "coverage": 0.807,
+        "mean_width": 22.825,
+        "versus_reference": {
+          "difference": -3.174,
+          "low": -7.121,
+          "high": -0.315
+        }
+      },
+      "28": {
+        "interval_score": 32.283,
+        "coverage": 0.806,
+        "mean_width": 22.589,
+        "versus_reference": {
+          "difference": -3.316,
+          "low": -7.298,
+          "high": -0.479
+        }
+      }
+    }
+  }
+}

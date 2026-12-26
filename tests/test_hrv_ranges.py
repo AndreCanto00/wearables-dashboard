@@ -1,5 +1,7 @@
 """Synthetic checks for the comparison of range methods."""
 
+import json
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -7,6 +9,8 @@ import pytest
 pytest.importorskip("sklearn")
 
 from ml import ranges
+from ml.dataset import DAILY_SHA256
+from ml.train import OUTPUT as MODEL_RESULTS
 
 
 def nights(people=20, days=60, seed=3):
@@ -63,3 +67,16 @@ def test_selection_needs_a_reliable_gain_and_correct_coverage():
     assert ranges.choose(methods(-0.1, 0.8)) == "scaled by level"
     assert ranges.choose(methods(0.1, 0.8)) == "fixed width"
     assert ranges.choose(methods(-0.1, 0.7)) == "fixed width"
+
+
+def test_published_comparison_follows_its_own_rule():
+    published = json.loads(ranges.OUTPUT.read_text())
+    assert published["data_sha256"] == DAILY_SHA256
+    assert published["selected"] == ranges.choose(published["methods"]) == "scaled and personal"
+
+
+def test_published_comparison_uses_the_served_model():
+    fixed = json.loads(ranges.OUTPUT.read_text())["methods"]["fixed width"]
+    served = json.loads(MODEL_RESULTS.read_text())["follow_up_hrv_history_only"]["unseen_people"]
+    assert fixed["coverage"] == served["interval_coverage"]
+    assert fixed["mean_width"] == pytest.approx(2 * served["interval_half_width"], abs=0.02)

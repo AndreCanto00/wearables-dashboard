@@ -21,6 +21,26 @@ Mean absolute error in ms. Brackets show a 95% interval for the difference from 
 
 Ranges built to contain 80% of nights contained 82% on later dates and 80% on unseen people. They are wide: about ±11 ms.
 
+## A range that fits the person
+
+One width for everyone gives a correct total and wrong ranges for most people: it held 94% of nights for people with low HRV and 68% for people with high HRV. A second experiment compared five ways to size the 80% range around the same forecast, on unseen people (2,219 nights, 42 people). The interval score adds the width and ten times any miss, so lower is better.
+
+| Range | Interval score | Versus fixed width | Coverage by usual HRV: low / middle / high | People covered 70% to 90% |
+| --- | --- | --- | --- | --- |
+| Fixed width | 37.9 | | 94% / 77% / 68% | 8 of 36 |
+| Scaled by the 7-day mean | 35.7 | −2.2 [−4.7, +0.4] | 82% / 74% / 86% | 17 of 36 |
+| Own errors after 28 nights | 34.4 | −3.5 [−5.9, −1.3] | 88% / 82% / 75% | 23 of 36 |
+| Quantile model (gradient boosting) | 33.0 | −4.9 [−8.1, −2.2] | 84% / 80% / 80% | 25 of 36 |
+| **Scaled and personal** | **32.3** | −5.6 [−8.7, −3.0] | 80% / 77% / 80% | 29 of 36 |
+
+- **The best method** divides each error by the 7-day mean, then mixes the person's own earlier errors with those of other people, who count as 7 or 14 nights. Its mean width is about the same as before (21.6 against 21.3 ms). It puts the width where it is needed.
+- **A new user needs about a week.** On the same 1,177 later nights, using only the person's latest 3, 7, 14 or 28 errors gave scores of 33.6, 32.7, 32.4 and 32.3, against 35.6 with none.
+- **Order of work.** The measure and the selection rule were committed before the comparison ran. The idea itself came from the error analysis below, on the same dataset, so another dataset should confirm it.
+- **Not shown.** The rule compares each method with the fixed width only. The small lead over the quantile model was not tested. The last column counts people with at least 28 nights.
+- **Not served yet.** The public demo still uses the fixed width, and the private dashboard uses the owner's errors after 28 nights.
+
+`python -m ml.ranges --data daily.csv` rewrites [ranges.json](ranges.json).
+
 ## Where it fails
 
 - **Unusual nights.** On the largest drops, the error is 24.1 ms, against 26.2 ms for the baseline. The model does not foresee bad nights.

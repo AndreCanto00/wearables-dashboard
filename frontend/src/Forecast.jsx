@@ -96,7 +96,8 @@ export function Forecast({ forecast }) {
       <p className="forecast-notes">Uses nights up to {dateFormat(longDate, lastNight.toISOString().slice(0, 10))} · {forecast.nights} of the last 7 available.
         {isPrivate && isModel && " Past forecasts are recalculated: each one uses only the nights before it."}
         {isModel && (isPrivate ? ` The range follows your own errors over the last 8 weeks and aims to contain 8 in 10 nights.${errors?.interval_coverage != null ? ` It contained ${Math.round(errors.interval_coverage * 100)}% of the last ${errors.nights}.` : ""}`
-          : " The range is built to contain about 8 in 10 nights.")}
+          : forecast.range_nights == null ? " The range is built to contain about 8 in 10 nights."
+            : ` The range ${forecast.range_nights ? `adapts to your own errors on ${forecast.range_nights} past nights` : "starts from other people's errors"} and aims to contain 8 in 10 nights.`)}
         {isModel && " It does not foresee unusually bad nights and is not medical advice."}</p>
     </section>
   );

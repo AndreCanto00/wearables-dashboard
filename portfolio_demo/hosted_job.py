@@ -20,14 +20,16 @@ FIRST_RUN_FORECASTS = 60
 
 def copy_forecasts(previous, database):
     """Carry issued forecasts over unchanged; the rest is generated again."""
-    names = ", ".join(COLUMNS)
     with connect(previous, read_only=True) as source:
+        known = {row[0] for row in source.execute("DESCRIBE hrv_forecasts").fetchall()}
+        columns = [name for name in COLUMNS if name in known]  # Older files lack newer columns.
+        names = ", ".join(columns)
         rows = source.execute(f"SELECT {names} FROM hrv_forecasts").fetchall()
     with connect(database) as target:
         initialize(target)
         if rows:
             target.executemany(
-                f"INSERT INTO hrv_forecasts ({names}) VALUES ({', '.join('?' for _ in COLUMNS)})", rows)
+                f"INSERT INTO hrv_forecasts ({names}) VALUES ({', '.join('?' for _ in columns)})", rows)
 
 
 def run(store, today):

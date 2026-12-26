@@ -37,9 +37,9 @@ One width for everyone gives a correct total and wrong ranges for most people: i
 - **A new user needs about a week.** On the same 1,177 later nights, using only the person's latest 3, 7, 14 or 28 errors gave scores of 33.6, 32.7, 32.4 and 32.3, against 35.6 with none.
 - **Order of work.** The measure and the selection rule were committed before the comparison ran. The idea itself came from the error analysis below, on the same dataset, so another dataset should confirm it.
 - **Not shown.** The rule compares each method with the fixed width only. The small lead over the quantile model was not tested. The last column counts people with at least 28 nights.
-- **Not served yet.** The public demo still uses the fixed width, and the private dashboard uses the owner's errors after 28 nights.
+- **Serving.** The public demo uses this range, from [hrv_range.json](../backend/models/hrv_range.json): 200 quantiles of other people's errors and the number of nights that they count for. Run on the same unseen people, the served code gave the same score and coverage after rounding (32.3 and 79%). Forecasts issued before the change keep their old width. If the file fails its checks, the fixed width is used and the job logs a warning. The private dashboard still uses the owner's errors after 28 nights.
 
-`python -m ml.ranges --data daily.csv` rewrites [ranges.json](ranges.json).
+`python -m ml.ranges --data daily.csv` rewrites [ranges.json](ranges.json) and the served file.
 
 ## Where it fails
 

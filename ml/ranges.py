@@ -25,6 +25,9 @@ import pandas as pd
 from sklearn.ensemble import HistGradientBoostingRegressor
 from sklearn.model_selection import GroupKFold
 
+from backend.forecast import checksum
+from backend.forecast_range import RANGE_PATH, SCHEMA_VERSION
+
 from .dataset import DAILY_SHA256, load
 from .evaluate import COVERAGE, SEED, HrvModel, people_folds
 from .features import build, feature_names
@@ -141,9 +144,13 @@ class Ranges:
         return bounds
 
 
+def history_only(rows):
+    return rows[["id", "date", "target", *(name for name in feature_names(rows) if name.startswith("hrv_"))]]
+
+
 def evaluate(rows):
     """Return every night once, as an unseen person, with all ranges."""
-    rows = rows[["id", "date", "target", *(name for name in feature_names(rows) if name.startswith("hrv_"))]]
+    rows = history_only(rows)
     parts, priors = [], []
     for train, test in people_folds(rows):
         held_out = rows.iloc[test].reset_index(drop=True)
@@ -207,6 +214,16 @@ def summarize(result, priors):
     }
 
 
+def serving(rows):
+    """Fit on all people and return what the public demo needs to size a range."""
+    fitted = Ranges().fit(history_only(rows).reset_index(drop=True))
+    # 200 evenly spaced quantiles stand for every error of the other people.
+    others = np.quantile(fitted.population, (np.arange(200) + 0.5) / 200)
+    return {"schema_version": SCHEMA_VERSION, "range_level": COVERAGE, "prior_nights": int(fitted.prior),
+            "own_nights": OWN_WINDOW, "others": [round(float(value), 6) for value in others],
+            "training": {"sha256": DAILY_SHA256, "nights": len(rows), "people": int(rows["id"].nunique())}}
+
+
 def rounded(value):
     if isinstance(value, dict):
         return {key: rounded(item) for key, item in value.items()}
@@ -217,9 +234,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--data", type=Path, required=True)
     parser.add_argument("--output", type=Path, default=OUTPUT)
+    parser.add_argument("--serving", type=Path, default=RANGE_PATH, help="File used by the public demo")
     args = parser.parse_args()
-    summary = rounded(summarize(*evaluate(build(load(args.data.expanduser())))))
+    rows = build(load(args.data.expanduser()))
+    summary = rounded(summarize(*evaluate(rows)))
     args.output.write_text(json.dumps({"data_sha256": DAILY_SHA256, **summary}, indent=2) + "\n")
+    content = serving(rows)
+    args.serving.write_text(json.dumps({"sha256": checksum(content), "range": content}, indent=2) + "\n")
     print(json.dumps(summary, indent=2))
 
 

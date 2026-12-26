@@ -10,13 +10,14 @@ from datetime import date
 from pathlib import Path
 
 from .forecast import DAY, MODEL_PATH, load_model
+from .forecast_range import RANGE_PATH, load_range
 from .forecast_store import hrv_history, issue, monitor
 from .storage import connect
 
 MARKER = ".synthetic-only"
 
 
-def run(database, *, target=None, model_path=MODEL_PATH):
+def run(database, *, target=None, model_path=MODEL_PATH, range_path=RANGE_PATH):
     database = Path(database)
     if not (database.parent / MARKER).is_file():
         raise ValueError("The database is not marked as synthetic")
@@ -25,12 +26,16 @@ def run(database, *, target=None, model_path=MODEL_PATH):
         if not history:
             raise ValueError("The database has no HRV")
         target = target or max(history) + DAY
-        result = issue(connection, target, lambda: load_model(model_path))
+        result = issue(connection, target, lambda: load_model(model_path),
+                       load_range=lambda: load_range(range_path))
         warnings = monitor(connection, target)["warnings"]
     if result is None:
         return {"status": "already_issued", "target_date": str(target), "warnings": warnings}
+    if result["model_value"] is not None and result["range_nights"] is None:
+        warnings = [*warnings, "fixed_range"]  # The range file failed its checks.
     return {"status": "issued", "target_date": str(target), "method": result["method"],
-            "reason": result["reason"], "model_version": result["model_version"], "warnings": warnings}
+            "reason": result["reason"], "model_version": result["model_version"],
+            "range_nights": result["range_nights"], "warnings": warnings}
 
 
 def main():

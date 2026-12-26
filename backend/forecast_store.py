@@ -4,7 +4,8 @@ import math
 from datetime import datetime, timezone
 from statistics import fmean, stdev
 
-from .forecast import DAY, forecast
+from .forecast import DAY, ModelError, forecast
+from .forecast_range import width_ratio
 from .storage import insert
 from .weekly import records
 
@@ -21,7 +22,7 @@ MIN_RECENT_COVERAGE = 0.7
 LEVEL_SHIFT_SD = 1.5
 MIN_INTERVAL_COVERAGE = 0.6
 COLUMNS = ("target_date", "issued_at", "method", "reason", "value", "low", "high", "baseline",
-           "model_value", "model_half_width", "model_version", "nights")
+           "model_value", "model_half_width", "model_version", "nights", "range_nights")
 
 
 def initialize(connection):
@@ -30,7 +31,7 @@ def initialize(connection):
             target_date DATE PRIMARY KEY, issued_at TIMESTAMPTZ NOT NULL,
             method VARCHAR NOT NULL, reason VARCHAR, value DOUBLE, low DOUBLE, high DOUBLE,
             baseline DOUBLE, model_value DOUBLE, model_half_width DOUBLE,
-            model_version VARCHAR, nights INTEGER NOT NULL
+            model_version VARCHAR, nights INTEGER NOT NULL, range_nights INTEGER
         )
     """)
 
@@ -50,8 +51,8 @@ def hrv_history(connection, before=None):
     """, [before, before]).fetchall())
 
 
-def scored(connection, before):
-    """Return recent nights that have a model value and a measured result."""
+def scored(connection, before, limit=SCORED_WINDOW):
+    """Return recent nights that have a model value and a measured result, newest first."""
     if not has_forecasts(connection):
         return []
     actual = hrv_history(connection, before)
@@ -60,7 +61,7 @@ def scored(connection, before):
         ORDER BY target_date DESC
     """, [before])
     return [{**row, "actual": actual[row["target_date"]]}
-            for row in rows if row["target_date"] in actual][:SCORED_WINDOW]
+            for row in rows if row["target_date"] in actual][:limit]
 
 
 def errors(rows):
@@ -80,13 +81,27 @@ def underperforms(result):
                 and result["model_mae"] > result["baseline_mae"] * ERROR_TOLERANCE)
 
 
-def issue(connection, target, load, *, now=None):
+def personal_range(connection, target, load_range):
+    """Return the width from this person's issued forecasts, or nothing to keep the fixed one."""
+    if load_range is None:
+        return {}
+    try:
+        content = load_range()
+    except ModelError:
+        return {}
+    rows = reversed(scored(connection, target, content["own_nights"]))
+    own = [abs(row["model_value"] - row["actual"]) / row["baseline"] for row in rows]
+    return {"width_ratio": width_ratio(content, own), "range_nights": len(own)}
+
+
+def issue(connection, target, load, *, load_range=None, now=None):
     """Issue the forecast for one night. An issued forecast is never rewritten."""
     initialize(connection)
     if connection.execute("SELECT 1 FROM hrv_forecasts WHERE target_date = ?", [target]).fetchone():
         return None
     paused = underperforms(errors(scored(connection, target)))
-    result = forecast(hrv_history(connection, target), target, load, recent_error=paused)
+    result = forecast(hrv_history(connection, target), target, load, recent_error=paused,
+                      **personal_range(connection, target, load_range))
     save(connection, [result], now)
     return result
 

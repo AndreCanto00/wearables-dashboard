@@ -119,6 +119,20 @@ def test_job_adds_one_forecast_a_day_and_keeps_the_old_ones(tmp_path):
     assert later[:-1] == first and later[-1][0] == TODAY + 4 * DAY
 
 
+def test_job_upgrades_a_file_from_before_personal_ranges(tmp_path):
+    store = MemoryStore()
+    hosted_job.run(store, TODAY)
+    path = tmp_path / "old.duckdb"
+    path.write_bytes(store.content)
+    with connect(path) as connection:
+        connection.execute("ALTER TABLE hrv_forecasts DROP COLUMN range_nights")
+    store.content = path.read_bytes()
+    before = forecasts(store, tmp_path)
+    assert hosted_job.run(store, TODAY + DAY)["range_nights"] > 40
+    after = forecasts(store, tmp_path)
+    assert after[:-1] == [(*row, None) for row in before]
+
+
 def test_two_simultaneous_runs_cannot_overwrite_each_other():
     store = MemoryStore()
     hosted_job.run(store, TODAY)

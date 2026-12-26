@@ -86,16 +86,18 @@ def apply_model(model, inputs):
     return inputs["hrv_mean7"] + change
 
 
-def forecast(history, target, load=None, *, recent_error=False, half_width=None):
+def forecast(history, target, load=None, *, recent_error=False, half_width=None, width_ratio=None, range_nights=None):
     """Return one forecast. Any doubt about the model falls back to the 7-day mean.
 
     `load` returns a validated model; without it only the mean is used.
-    `half_width` replaces the range width that comes with the model.
+    `half_width` replaces the range width that comes with the model. `width_ratio`
+    does so relative to the 7-day mean, and `range_nights` says how many of the
+    person's own nights it uses.
     """
     inputs = features(history, target)
     result = {
         "target_date": target, "method": "none", "reason": None, "value": None, "low": None, "high": None,
-        "baseline": None, "model_value": None, "model_half_width": None, "model_version": None,
+        "baseline": None, "model_value": None, "model_half_width": None, "model_version": None, "range_nights": None,
         "nights": inputs["hrv_nights7"],
     }
     if inputs["hrv_nights7"] < MIN_NIGHTS:
@@ -116,6 +118,9 @@ def forecast(history, target, load=None, *, recent_error=False, half_width=None)
     if not math.isfinite(value) or value <= 0:
         return {**result, "reason": "invalid_prediction"}
     # Kept even when the mean is served, so that a paused model can recover.
+    if width_ratio is not None:
+        half_width = width_ratio * baseline
+        result["range_nights"] = range_nights
     half_width = half_width or model["half_width"]
     result.update(model_value=value, model_half_width=half_width)
     if recent_error:

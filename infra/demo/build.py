@@ -10,9 +10,9 @@ ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
 TAG = "wearables-demo:local"
 BACKEND = {
-    "api.py", "devices.py", "forecast.py", "forecast_job.py", "forecast_store.py", "garmin.py", "read_model.py",
+    "api.py", "devices.py", "forecast.py", "forecast_job.py", "forecast_range.py", "forecast_store.py", "garmin.py", "read_model.py",
     "storage.py", "weekly.py", "whoop_api_identity.py", "whoop_api_normalize.py", "whoop_api_projection.py",
-    "whoop_api_window.py", "models/hrv_ridge.json",
+    "whoop_api_window.py", "models/hrv_range.json", "models/hrv_ridge.json",
 }
 DEMO = {"bucket.py", "hosted_data.py", "hosted_job.py", "hosted_web.py"}
 

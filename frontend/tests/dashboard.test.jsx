@@ -34,6 +34,13 @@ test("a model forecast shows its range, last night used and limits", () => {
   expect(screen.getByText(/not medical advice/)).toBeTruthy();
 });
 
+test("a personal range says how many own nights it uses", () => {
+  const { rerender } = render(<Forecast forecast={{ ...issued, range_nights: 56 }} />);
+  expect(screen.getByText(/adapts to your own errors on 56 past nights and aims to contain 8 in 10/)).toBeTruthy();
+  rerender(<Forecast forecast={{ ...issued, range_nights: 0 }} />);
+  expect(screen.getByText(/starts from other people's errors/)).toBeTruthy();
+});
+
 test("the private dashboard explains its recalculated forecasts and its real coverage", () => {
   const measured = { ...issued, monitoring: { warnings: [], errors: { ...issued.monitoring.errors, interval_coverage: 0.714 } } };
   const { unmount } = render(<Forecast forecast={measured} />);
